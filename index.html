@@ -590,9 +590,9 @@
           </h3>
         </div>
 
-        <!-- 已記憶客人資料提示條 -->
+        <!-- 已記憶／自動儲存草稿提示條 -->
         <div id="savedProfileBar" class="saved-badge-row hidden">
-          <span>✨ 已自動填寫你上次儲存的聯絡資料</span>
+          <span id="savedBadgeText">✨ 已自動保留你填寫的聯絡資料</span>
           <button type="button" class="clear-saved-btn" onclick="clearSavedProfile()">改用其他資料</button>
         </div>
 
@@ -646,7 +646,7 @@
   <script>
     // 請換返你部署好嘅 Google Apps Script Web App 網址（以 /exec 結尾）
     const API_URL = 'https://script.google.com/macros/s/AKfycbzGOHpsU_ylBW7maZhmcExMNjcOpmrG8qfatMbEdcZf6RAI6MI4Jidlq8rZb-vfb_TMYA/exec';
-    const CLIENT_PROFILE_KEY = 'NAP_CLINIC_CLIENT_PROFILE_V1';
+    const CLIENT_PROFILE_KEY = 'NAP_CLINIC_CLIENT_PROFILE_V2';
 
     const OPEN_DAYS = [1, 2, 3, 4, 5];
     let minDateStr = null;
@@ -667,39 +667,84 @@
 
       viewYear = now.getFullYear();
       viewMonth = now.getMonth();
+
+      bindAutoSaveDraftListeners();
       restoreClientProfile();
       renderCalendarSkeleton();
       loadMonthBundle(viewYear, viewMonth, null);
     });
 
-    // 讀取並自動回填客人上次儲存的資料
+    // 只要客人打字、瀏覽器自動填表或點選單選鈕，即時自動儲存草稿
+    function bindAutoSaveDraftListeners() {
+      ['clientName', 'clientPhone', 'clientEmail'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.addEventListener('input', () => saveClientDraft(false));
+        el.addEventListener('change', () => saveClientDraft(false));
+      });
+      document.querySelectorAll('input[name="firstVisit"]').forEach(radio => {
+        radio.addEventListener('change', () => saveClientDraft(false));
+      });
+      // 離開頁面或切換分頁前再保險存一次
+      window.addEventListener('pagehide', () => saveClientDraft(false));
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'hidden') saveClientDraft(false);
+      });
+    }
+
+    function saveClientDraft(isCompletedBooking) {
+      try {
+        const name = (document.getElementById('clientName').value || '').trim();
+        const phone = (document.getElementById('clientPhone').value || '').trim();
+        const email = (document.getElementById('clientEmail').value || '').trim();
+        const checkedRadio = document.querySelector('input[name="firstVisit"]:checked');
+        const firstVisit = checkedRadio ? checkedRadio.value : '';
+
+        if (!name && !phone && !email && !firstVisit) return;
+
+        let prevCompleted = false;
+        try {
+          const old = JSON.parse(localStorage.getItem(CLIENT_PROFILE_KEY) || '{}');
+          prevCompleted = Boolean(old.completedBooking);
+        } catch (e) {}
+
+        localStorage.setItem(CLIENT_PROFILE_KEY, JSON.stringify({
+          name: name,
+          phone: phone,
+          email: email,
+          firstVisit: firstVisit,
+          completedBooking: isCompletedBooking || prevCompleted,
+          updatedAt: Date.now()
+        }));
+      } catch (e) {}
+    }
+
     function restoreClientProfile() {
       try {
         const raw = localStorage.getItem(CLIENT_PROFILE_KEY);
         if (!raw) return;
         const profile = JSON.parse(raw);
-        if (!profile || (!profile.name && !profile.phone && !profile.email)) return;
+        if (!profile || (!profile.name && !profile.phone && !profile.email && !profile.firstVisit)) return;
 
         if (profile.name) document.getElementById('clientName').value = profile.name;
         if (profile.phone) document.getElementById('clientPhone').value = profile.phone;
         if (profile.email) document.getElementById('clientEmail').value = profile.email;
 
-        // 既然上次已成功預約過，今次預設幫佢揀「不是（第一次見面）」
-        const noRadio = document.querySelector('input[name="firstVisit"][value="no"]');
-        if (noRadio) noRadio.checked = true;
+        if (profile.completedBooking) {
+          // 之前已完成過預約，今次預設幫佢揀「不是（第一次見面）」
+          const noRadio = document.querySelector('input[name="firstVisit"][value="no"]');
+          if (noRadio) noRadio.checked = true;
+          document.getElementById('savedBadgeText').textContent = '✨ 已自動填寫你上次儲存的聯絡資料';
+        } else {
+          // 之前填到一半未確認就離開，還原返當時揀緊嘅選項
+          if (profile.firstVisit === 'yes' || profile.firstVisit === 'no') {
+            const targetRadio = document.querySelector(`input[name="firstVisit"][value="${profile.firstVisit}"]`);
+            if (targetRadio) targetRadio.checked = true;
+          }
+          document.getElementById('savedBadgeText').textContent = '✨ 已自動還原你剛才填寫的資料';
+        }
 
         document.getElementById('savedProfileBar').classList.remove('hidden');
-      } catch (e) {}
-    }
-
-    function saveClientProfile(name, phone, email) {
-      try {
-        localStorage.setItem(CLIENT_PROFILE_KEY, JSON.stringify({
-          name: name,
-          phone: phone,
-          email: email,
-          updatedAt: Date.now()
-        }));
       } catch (e) {}
     }
 
@@ -964,6 +1009,9 @@
       const firstVisitEl = document.querySelector('input[name="firstVisit"]:checked');
       const firstVisit = firstVisitEl ? firstVisitEl.value : '';
 
+      // 就算資料未填齊，都先幫佢存低已經打咗嗰部分
+      saveClientDraft(false);
+
       if (!selectedDateStr || selectedMinutes === null) {
         showError('請先選擇日期及時間。');
         return;
@@ -1011,8 +1059,8 @@
           return;
         }
 
-        // 成功預約後記住客人資料，下次自動回填
-        saveClientProfile(name, phone, email);
+        // 成功預約後標記為已完成過預約，下次自動轉為覆診預設
+        saveClientDraft(true);
         showSuccess(res.booking);
       } catch (e) {
         setSubmittingLoading(false);
