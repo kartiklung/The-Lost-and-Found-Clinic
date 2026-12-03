@@ -311,6 +311,41 @@
       box-shadow: 0 4px 18px rgba(15, 23, 42, 0.05);
       margin-bottom: 16px;
     }
+    .form-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .saved-badge-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--primary-soft);
+      border: 1px solid #99f6e4;
+      color: var(--primary);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+    .clear-saved-btn {
+      margin-left: auto;
+      background: #ffffff;
+      border: 1px solid #99f6e4;
+      color: #0f766e;
+      border-radius: 6px;
+      padding: 3px 9px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .clear-saved-btn:hover {
+      background: #ccfbf1;
+    }
     .form-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -387,7 +422,6 @@
     .submit-btn:hover:not(:disabled) { background: var(--primary-hover); }
     .submit-btn:disabled { background: #64748b; cursor: not-allowed; }
 
-    /* Loading 轉圈動畫與全屏遮罩 */
     .btn-spinner {
       width: 18px;
       height: 18px;
@@ -465,11 +499,10 @@
       line-height: 1.85;
       font-size: 14px;
     }
-    .hidden { display: none; }
+    .hidden { display: none !important; }
   </style>
 </head>
 <body>
-  <!-- 提交預約 Loading 遮罩 -->
   <div id="loadingOverlay" class="loading-overlay hidden" role="status" aria-live="polite">
     <div class="loading-modal">
       <div class="modal-spinner"></div>
@@ -551,23 +584,31 @@
 
       <div id="detailsCard" class="form-card hidden">
         <div id="errorBanner" class="error-banner"></div>
-        <h3 style="margin:0 0 14px;font-size:16px;">
-          確認預約資料（<span id="selectedSummaryText"></span>）
-        </h3>
+        <div class="form-header-row">
+          <h3 style="margin:0;font-size:16px;">
+            確認預約資料（<span id="selectedSummaryText"></span>）
+          </h3>
+        </div>
+
+        <!-- 已記憶客人資料提示條 -->
+        <div id="savedProfileBar" class="saved-badge-row hidden">
+          <span>✨ 已自動填寫你上次儲存的聯絡資料</span>
+          <button type="button" class="clear-saved-btn" onclick="clearSavedProfile()">改用其他資料</button>
+        </div>
 
         <div class="form-group">
           <label class="field-label">你可以叫我 Kartik 或者龍仔，請問我可以點稱呼你？ *</label>
-          <input type="text" id="clientName" placeholder="請輸入你的稱呼／全名">
+          <input type="text" id="clientName" autocomplete="name" placeholder="請輸入你的稱呼／全名">
         </div>
 
         <div class="form-grid">
           <div class="form-group">
             <label class="field-label">香港手提電話（8位數字，WhatsApp 聯絡用） *</label>
-            <input type="tel" id="clientPhone" placeholder="例如：91234567" maxlength="12">
+            <input type="tel" id="clientPhone" autocomplete="tel" placeholder="例如：91234567" maxlength="12">
           </div>
           <div class="form-group">
             <label class="field-label">電郵地址 *</label>
-            <input type="email" id="clientEmail" placeholder="example@email.com">
+            <input type="email" id="clientEmail" autocomplete="email" placeholder="example@email.com">
           </div>
         </div>
 
@@ -605,6 +646,7 @@
   <script>
     // 請換返你部署好嘅 Google Apps Script Web App 網址（以 /exec 結尾）
     const API_URL = 'https://script.google.com/macros/s/AKfycbzGOHpsU_ylBW7maZhmcExMNjcOpmrG8qfatMbEdcZf6RAI6MI4Jidlq8rZb-vfb_TMYA/exec';
+    const CLIENT_PROFILE_KEY = 'NAP_CLINIC_CLIENT_PROFILE_V1';
 
     const OPEN_DAYS = [1, 2, 3, 4, 5];
     let minDateStr = null;
@@ -625,9 +667,51 @@
 
       viewYear = now.getFullYear();
       viewMonth = now.getMonth();
+      restoreClientProfile();
       renderCalendarSkeleton();
       loadMonthBundle(viewYear, viewMonth, null);
     });
+
+    // 讀取並自動回填客人上次儲存的資料
+    function restoreClientProfile() {
+      try {
+        const raw = localStorage.getItem(CLIENT_PROFILE_KEY);
+        if (!raw) return;
+        const profile = JSON.parse(raw);
+        if (!profile || (!profile.name && !profile.phone && !profile.email)) return;
+
+        if (profile.name) document.getElementById('clientName').value = profile.name;
+        if (profile.phone) document.getElementById('clientPhone').value = profile.phone;
+        if (profile.email) document.getElementById('clientEmail').value = profile.email;
+
+        // 既然上次已成功預約過，今次預設幫佢揀「不是（第一次見面）」
+        const noRadio = document.querySelector('input[name="firstVisit"][value="no"]');
+        if (noRadio) noRadio.checked = true;
+
+        document.getElementById('savedProfileBar').classList.remove('hidden');
+      } catch (e) {}
+    }
+
+    function saveClientProfile(name, phone, email) {
+      try {
+        localStorage.setItem(CLIENT_PROFILE_KEY, JSON.stringify({
+          name: name,
+          phone: phone,
+          email: email,
+          updatedAt: Date.now()
+        }));
+      } catch (e) {}
+    }
+
+    function clearSavedProfile() {
+      try { localStorage.removeItem(CLIENT_PROFILE_KEY); } catch (e) {}
+      document.getElementById('clientName').value = '';
+      document.getElementById('clientPhone').value = '';
+      document.getElementById('clientEmail').value = '';
+      document.querySelectorAll('input[name="firstVisit"]').forEach(r => { r.checked = false; });
+      document.getElementById('savedProfileBar').classList.add('hidden');
+      document.getElementById('clientName').focus();
+    }
 
     function parseYMD(str) {
       const [y, m, d] = str.split('-').map(Number);
@@ -853,6 +937,7 @@
       selectedMinutes = minutes;
       selectedRangeLabel = rangeLabel;
       document.getElementById('selectedSummaryText').textContent = `${selectedDateStr} ${rangeLabel}（1 小時）`;
+      restoreClientProfile();
       document.getElementById('detailsCard').classList.remove('hidden');
       hideError();
     }
@@ -925,6 +1010,9 @@
           loadMonthBundle(viewYear, viewMonth, selectedDateStr);
           return;
         }
+
+        // 成功預約後記住客人資料，下次自動回填
+        saveClientProfile(name, phone, email);
         showSuccess(res.booking);
       } catch (e) {
         setSubmittingLoading(false);
@@ -950,10 +1038,7 @@
     function resetBooking() {
       selectedMinutes = null;
       selectedRangeLabel = null;
-      document.getElementById('clientName').value = '';
-      document.getElementById('clientPhone').value = '';
-      document.getElementById('clientEmail').value = '';
-      document.querySelectorAll('input[name="firstVisit"]').forEach(r => { r.checked = false; });
+      restoreClientProfile();
       document.getElementById('detailsCard').classList.add('hidden');
       document.getElementById('successCard').classList.add('hidden');
       document.getElementById('mainBookingArea').classList.remove('hidden');
