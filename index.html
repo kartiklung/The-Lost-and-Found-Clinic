@@ -378,9 +378,74 @@
       font-size: 16px;
       font-weight: 700;
       cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      transition: background 0.15s;
     }
-    .submit-btn:hover { background: var(--primary-hover); }
-    .submit-btn:disabled { background: #94a3b8; cursor: not-allowed; }
+    .submit-btn:hover:not(:disabled) { background: var(--primary-hover); }
+    .submit-btn:disabled { background: #64748b; cursor: not-allowed; }
+
+    /* Loading 轉圈動畫與全屏遮罩 */
+    .btn-spinner {
+      width: 18px;
+      height: 18px;
+      border: 2.5px solid rgba(255, 255, 255, 0.35);
+      border-top-color: #ffffff;
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+      display: inline-block;
+    }
+    .loading-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      backdrop-filter: blur(3px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      padding: 20px;
+    }
+    .loading-overlay.hidden {
+      display: none;
+    }
+    .loading-modal {
+      background: #ffffff;
+      border-radius: 18px;
+      padding: 28px 32px;
+      max-width: 340px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 16px 40px rgba(15, 23, 42, 0.18);
+      border: 1px solid var(--border);
+    }
+    .modal-spinner {
+      width: 46px;
+      height: 46px;
+      border: 4px solid #ccfbf1;
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin: 0 auto 16px;
+    }
+    .loading-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+      margin: 0 0 6px;
+    }
+    .loading-sub {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.55;
+      margin: 0;
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
     .error-banner {
       background: #fef2f2;
       color: #b91c1c;
@@ -404,6 +469,15 @@
   </style>
 </head>
 <body>
+  <!-- 提交預約 Loading 遮罩 -->
+  <div id="loadingOverlay" class="loading-overlay hidden" role="status" aria-live="polite">
+    <div class="loading-modal">
+      <div class="modal-spinner"></div>
+      <p class="loading-title">正在為你安排專屬時段...</p>
+      <p class="loading-sub">系統正同步預約及寄出確認信，<br>請稍等幾秒，切勿關閉頁面 🙏</p>
+    </div>
+  </div>
+
   <div class="wrapper">
     <div class="header-card">
       <div class="brand-block">
@@ -538,7 +612,7 @@
     let viewYear = null;
     let viewMonth = null;
     let availabilityMap = {};
-    let monthSlotsCache = {};   // 當月每日時段完整快取，點選日期零等待
+    let monthSlotsCache = {};
     let selectedDateStr = null;
     let selectedMinutes = null;
     let selectedRangeLabel = null;
@@ -664,7 +738,6 @@
       const storageKey = getLocalBundleKey(year, monthIndex);
       let hadLocalCache = false;
 
-      // 1. 立即用瀏覽器本地快取秒開顯示
       try {
         const saved = localStorage.getItem(storageKey);
         if (saved) {
@@ -682,7 +755,6 @@
           '<div class="empty-box" style="grid-column: 1 / -1;">正在載入可預約時間...</div>';
       }
 
-      // 2. 背景向 Apps Script 同步最新空檔
       try {
         const qs = new URLSearchParams({
           action: 'bundle',
@@ -697,7 +769,6 @@
 
         if (bundle && bundle.ok) {
           try { localStorage.setItem(storageKey, JSON.stringify(bundle)); } catch (e) {}
-          // 若用戶尚未點選時段，自動刷新成最新空檔
           if (selectedMinutes === null) {
             applyBundleData(bundle, year, monthIndex, selectedDateStr || preferredDate);
           }
@@ -748,7 +819,6 @@
       hideError();
       applyAvailabilityToCalendar();
 
-      // 優先從當月完整快取即時切換（零等待）
       if (Array.isArray(monthSlotsCache[ymd])) {
         renderSlotsForDate(ymd, monthSlotsCache[ymd]);
         return;
@@ -787,6 +857,20 @@
       hideError();
     }
 
+    function setSubmittingLoading(isLoading) {
+      const btn = document.getElementById('submitBtn');
+      const overlay = document.getElementById('loadingOverlay');
+      if (isLoading) {
+        btn.disabled = true;
+        btn.innerHTML = '<span class="btn-spinner"></span><span>正在確認預約，請稍候...</span>';
+        overlay.classList.remove('hidden');
+      } else {
+        btn.disabled = false;
+        btn.textContent = '確認預約';
+        overlay.classList.add('hidden');
+      }
+    }
+
     async function handleSubmit() {
       hideError();
       const name = document.getElementById('clientName').value.trim();
@@ -816,9 +900,7 @@
         return;
       }
 
-      const btn = document.getElementById('submitBtn');
-      btn.disabled = true;
-      btn.textContent = '正在為你確認預約...';
+      setSubmittingLoading(true);
 
       try {
         const resp = await fetch(API_URL, {
@@ -834,10 +916,8 @@
           })
         });
         const res = await resp.json();
-        btn.disabled = false;
-        btn.textContent = '確認預約';
+        setSubmittingLoading(false);
 
-        // 清除本地快取，確保最新空檔同步
         try { localStorage.removeItem(getLocalBundleKey(viewYear, viewMonth)); } catch (e) {}
 
         if (!res.ok) {
@@ -847,8 +927,7 @@
         }
         showSuccess(res.booking);
       } catch (e) {
-        btn.disabled = false;
-        btn.textContent = '確認預約';
+        setSubmittingLoading(false);
         showError('系統連線逾時，請重新確認或直接 WhatsApp 聯絡。');
       }
     }
@@ -862,7 +941,7 @@
         <strong>第一次見面：</strong>${escapeHtml(b.firstVisitLabel)}<br>
         <strong>日期：</strong>${escapeHtml(b.date)}<br>
         <strong>預約時間（1 小時）：</strong>${escapeHtml(b.bookingTime)}<br>
-        <strong>類型：</strong>${escapeHtml(b.typeLabel)}<br>
+        <strong>項目：</strong>${escapeHtml(b.typeLabel)}<br>
         <strong>電郵確認：</strong>已寄出至你的信箱
       `;
       document.getElementById('successCard').classList.remove('hidden');
