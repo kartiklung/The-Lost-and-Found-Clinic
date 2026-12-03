@@ -4,6 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
   <title>悠也治療中心</title>
+  <link rel="preconnect" href="https://script.google.com">
+  <link rel="preconnect" href="https://script.googleusercontent.com">
+  <link rel="preconnect" href="https://lh3.googleusercontent.com">
   <style>
     :root {
       --primary: #0f766e;
@@ -242,10 +245,22 @@
       display: flex;
       flex-direction: column;
     }
+    .slots-pane-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 0 0 12px;
+    }
     .slots-pane-title {
       font-size: 15px;
       font-weight: 700;
-      margin: 0 0 12px;
+      margin: 0;
+    }
+    .sync-badge {
+      font-size: 11px;
+      color: var(--muted);
+      white-space: nowrap;
     }
     .slots-list {
       display: grid;
@@ -450,7 +465,10 @@
         </div>
 
         <div class="slots-pane">
-          <div id="slotsDateHeading" class="slots-pane-title">請選擇日期</div>
+          <div class="slots-pane-header">
+            <div id="slotsDateHeading" class="slots-pane-title">請選擇日期</div>
+            <span id="syncBadge" class="sync-badge"></span>
+          </div>
           <div id="slotsContainer" class="slots-list">
             <div class="empty-box" style="grid-column: 1 / -1;">正在載入可預約時間...</div>
           </div>
@@ -511,8 +529,8 @@
   </div>
 
   <script>
-    // 填返你部署好嘅 Google Apps Script Web App 網址（以 /exec 結尾）
-    const API_URL = 'https://script.google.com/macros/s/AKfycbzmpxbfdkpq8SxSLtM9vxz1OsT6KAI8K6r1bHkFTT8dUyDgWr-qoj6CpT5Cmap2jssrBQ/exec';
+    // 請換返你部署好嘅 Google Apps Script Web App 網址（以 /exec 結尾）
+    const API_URL = 'https://script.google.com/macros/s/AKfycbzGOHpsU_ylBW7maZhmcExMNjcOpmrG8qfatMbEdcZf6RAI6MI4Jidlq8rZb-vfb_TMYA/exec';
 
     const OPEN_DAYS = [1, 2, 3, 4, 5];
     let minDateStr = null;
@@ -520,6 +538,7 @@
     let viewYear = null;
     let viewMonth = null;
     let availabilityMap = {};
+    let monthSlotsCache = {};   // 當月每日時段完整快取，點選日期零等待
     let selectedDateStr = null;
     let selectedMinutes = null;
     let selectedRangeLabel = null;
@@ -607,10 +626,63 @@
       });
     }
 
-    async function loadMonthBundle(year, monthIndex, preferredDate) {
-      document.getElementById('slotsContainer').innerHTML =
-        '<div class="empty-box" style="grid-column: 1 / -1;">正在更新可預約日期及時段...</div>';
+    function getLocalBundleKey(year, monthIndex) {
+      return `NAP_BOOKING_BUNDLE_V2_${year}_${monthIndex}`;
+    }
 
+    function applyBundleData(bundle, year, monthIndex, preferredDate) {
+      availabilityMap = (bundle && bundle.availability) || {};
+      monthSlotsCache = (bundle && bundle.daySlotsMap) || {};
+
+      const availableDates = Object.keys(availabilityMap).sort().filter(d => availabilityMap[d]);
+      const activeDate = (preferredDate && availabilityMap[preferredDate])
+        ? preferredDate
+        : ((bundle && bundle.activeDate && availabilityMap[bundle.activeDate])
+            ? bundle.activeDate
+            : (availableDates[0] || null));
+
+      selectedDateStr = activeDate;
+      selectedMinutes = null;
+      selectedRangeLabel = null;
+      document.getElementById('detailsCard').classList.add('hidden');
+      applyAvailabilityToCalendar();
+
+      if (!activeDate) {
+        document.getElementById('slotsDateHeading').textContent = `${year} 年 ${monthIndex + 1} 月`;
+        document.getElementById('slotsContainer').innerHTML =
+          '<div class="empty-box" style="grid-column: 1 / -1;">本月已冇可預約時段，請切換月份或直接 WhatsApp 聯絡。</div>';
+        return;
+      }
+
+      const slots = Array.isArray(monthSlotsCache[activeDate])
+        ? monthSlotsCache[activeDate]
+        : ((bundle && bundle.slots) || []);
+      renderSlotsForDate(activeDate, slots);
+    }
+
+    async function loadMonthBundle(year, monthIndex, preferredDate) {
+      const storageKey = getLocalBundleKey(year, monthIndex);
+      let hadLocalCache = false;
+
+      // 1. 立即用瀏覽器本地快取秒開顯示
+      try {
+        const saved = localStorage.getItem(storageKey);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (parsed && parsed.availability) {
+            hadLocalCache = true;
+            applyBundleData(parsed, year, monthIndex, preferredDate);
+            document.getElementById('syncBadge').textContent = '更新時段中...';
+          }
+        }
+      } catch (e) {}
+
+      if (!hadLocalCache) {
+        document.getElementById('slotsContainer').innerHTML =
+          '<div class="empty-box" style="grid-column: 1 / -1;">正在載入可預約時間...</div>';
+      }
+
+      // 2. 背景向 Apps Script 同步最新空檔
       try {
         const qs = new URLSearchParams({
           action: 'bundle',
@@ -621,28 +693,21 @@
 
         const resp = await fetch(`${API_URL}?${qs.toString()}`);
         const bundle = await resp.json();
+        document.getElementById('syncBadge').textContent = '';
 
-        availabilityMap = (bundle && bundle.availability) || {};
-        const activeDate = bundle ? bundle.activeDate : null;
-        const slots = (bundle && bundle.slots) || [];
-
-        selectedDateStr = activeDate;
-        selectedMinutes = null;
-        selectedRangeLabel = null;
-        document.getElementById('detailsCard').classList.add('hidden');
-        applyAvailabilityToCalendar();
-
-        if (!activeDate) {
-          document.getElementById('slotsDateHeading').textContent = `${year} 年 ${monthIndex + 1} 月`;
-          document.getElementById('slotsContainer').innerHTML =
-            '<div class="empty-box" style="grid-column: 1 / -1;">本月已冇可預約時段，請切換月份或直接 WhatsApp 聯絡。</div>';
-          return;
+        if (bundle && bundle.ok) {
+          try { localStorage.setItem(storageKey, JSON.stringify(bundle)); } catch (e) {}
+          // 若用戶尚未點選時段，自動刷新成最新空檔
+          if (selectedMinutes === null) {
+            applyBundleData(bundle, year, monthIndex, selectedDateStr || preferredDate);
+          }
         }
-
-        renderSlotsForDate(activeDate, slots);
       } catch (e) {
-        document.getElementById('slotsContainer').innerHTML =
-          '<div class="empty-box" style="grid-column: 1 / -1;">載入失敗，請重新整理頁面。</div>';
+        document.getElementById('syncBadge').textContent = '';
+        if (!hadLocalCache) {
+          document.getElementById('slotsContainer').innerHTML =
+            '<div class="empty-box" style="grid-column: 1 / -1;">載入失敗，請重新整理頁面。</div>';
+        }
       }
     }
 
@@ -683,6 +748,12 @@
       hideError();
       applyAvailabilityToCalendar();
 
+      // 優先從當月完整快取即時切換（零等待）
+      if (Array.isArray(monthSlotsCache[ymd])) {
+        renderSlotsForDate(ymd, monthSlotsCache[ymd]);
+        return;
+      }
+
       const d = parseYMD(ymd);
       const weekdays = ['日', '一', '二', '三', '四', '五', '六'];
       document.getElementById('slotsDateHeading').textContent =
@@ -699,6 +770,7 @@
           container.innerHTML = `<div class="empty-box" style="grid-column: 1 / -1;">${escapeHtml((res && res.message) || '載入失敗')}</div>`;
           return;
         }
+        monthSlotsCache[ymd] = res.slots || [];
         renderSlotsForDate(ymd, res.slots || []);
       } catch (e) {
         container.innerHTML = '<div class="empty-box" style="grid-column: 1 / -1;">載入時段失敗，請重新整理頁面。</div>';
@@ -749,7 +821,6 @@
       btn.textContent = '正在為你確認預約...';
 
       try {
-        // 用 text/plain 避開 Apps Script POST 預檢限制
         const resp = await fetch(API_URL, {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -765,6 +836,9 @@
         const res = await resp.json();
         btn.disabled = false;
         btn.textContent = '確認預約';
+
+        // 清除本地快取，確保最新空檔同步
+        try { localStorage.removeItem(getLocalBundleKey(viewYear, viewMonth)); } catch (e) {}
 
         if (!res.ok) {
           showError(res.message);
