@@ -130,12 +130,12 @@
       margin: 4px 0 0;
       line-height: 1.55;
     }
-    .header-actions {
+    .action-btn-row {
       display: flex;
+      gap: 10px;
       flex-wrap: wrap;
       justify-content: center;
-      gap: 10px;
-      margin-top: 2px;
+      margin-top: 4px;
     }
     .wa-btn {
       display: inline-flex;
@@ -155,6 +155,7 @@
       cursor: pointer;
     }
     .wa-btn:hover { background: var(--whatsapp-hover); }
+
     .manage-btn {
       display: inline-flex;
       align-items: center;
@@ -372,7 +373,9 @@
       font-weight: 600;
       cursor: pointer;
     }
-    .clear-saved-btn:hover { background: #ccfbf1; }
+    .clear-saved-btn:hover {
+      background: #ccfbf1;
+    }
     .form-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -458,23 +461,22 @@
       animation: spin 0.75s linear infinite;
       display: inline-block;
     }
-    .modal-overlay {
+    .loading-overlay, .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.5);
+      background: rgba(15, 23, 42, 0.48);
       backdrop-filter: blur(3px);
       display: flex;
       align-items: center;
       justify-content: center;
       z-index: 9999;
       padding: 16px;
-      overflow-y: auto;
     }
     .loading-modal {
       background: #ffffff;
       border-radius: 18px;
       padding: 28px 30px;
-      max-width: 360px;
+      max-width: 370px;
       width: 100%;
       text-align: center;
       box-shadow: 0 16px 40px rgba(15, 23, 42, 0.18);
@@ -486,35 +488,42 @@
       padding: 24px;
       max-width: 480px;
       width: 100%;
-      box-shadow: 0 16px 40px rgba(15, 23, 42, 0.2);
-      border: 1px solid var(--border);
-      max-height: 90vh;
+      max-height: 88vh;
       overflow-y: auto;
+      box-shadow: 0 18px 44px rgba(15, 23, 42, 0.22);
+      border: 1px solid var(--border);
     }
-    .manage-modal-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 14px;
-      padding-bottom: 10px;
-      border-bottom: 1px solid var(--border);
+    .modal-spinner {
+      width: 46px;
+      height: 46px;
+      border: 4px solid #ccfbf1;
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin: 0 auto 16px;
     }
-    .close-modal-btn {
-      background: #f1f5f9;
-      border: none;
-      width: 32px;
-      height: 32px;
-      border-radius: 8px;
-      font-size: 18px;
-      cursor: pointer;
-      color: #475569;
+    .loading-title {
+      font-size: 16.5px;
+      font-weight: 700;
+      color: var(--text);
+      margin: 0 0 8px;
     }
+    .loading-sub {
+      font-size: 13.5px;
+      color: var(--muted);
+      line-height: 1.65;
+      margin: 0;
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
     .booking-item-card {
       background: #f8fafc;
-      border: 1.5px solid var(--border);
+      border: 1px solid var(--border);
       border-radius: 12px;
       padding: 14px 16px;
-      margin-bottom: 12px;
+      margin-top: 12px;
     }
     .booking-item-actions {
       display: flex;
@@ -532,7 +541,6 @@
       font-weight: 700;
       cursor: pointer;
     }
-    .btn-sm-primary:hover { background: var(--primary-hover); }
     .btn-sm-danger {
       padding: 8px 14px;
       border-radius: 8px;
@@ -544,37 +552,12 @@
       cursor: pointer;
     }
     .btn-sm-danger:hover {
-      background: var(--danger);
-      color: #fff;
+      background: #fee2e2;
     }
     .reschedule-panel {
       margin-top: 12px;
       padding-top: 12px;
       border-top: 1px dashed var(--border);
-    }
-    .modal-spinner {
-      width: 46px;
-      height: 46px;
-      border: 4px solid #ccfbf1;
-      border-top-color: var(--primary);
-      border-radius: 50%;
-      animation: spin 0.8s linear infinite;
-      margin: 0 auto 16px;
-    }
-    .loading-title {
-      font-size: 16px;
-      font-weight: 700;
-      color: var(--text);
-      margin: 0 0 8px;
-    }
-    .loading-sub {
-      font-size: 13.5px;
-      color: var(--muted);
-      line-height: 1.6;
-      margin: 0;
-    }
-    @keyframes spin {
-      to { transform: rotate(360deg); }
     }
 
     .error-banner {
@@ -594,7 +577,7 @@
       padding: 11px 14px;
       border-radius: 10px;
       font-size: 13.5px;
-      margin-bottom: 12px;
+      margin-top: 12px;
     }
     .summary-box {
       background: #f8fafc;
@@ -610,37 +593,30 @@
 </head>
 <body>
   <!-- 提交預約 Loading 遮罩 -->
-  <div id="loadingOverlay" class="modal-overlay hidden" role="status" aria-live="polite">
+  <div id="loadingOverlay" class="loading-overlay hidden" role="status" aria-live="polite">
     <div class="loading-modal">
       <div class="modal-spinner"></div>
-      <p id="loadingTitle" class="loading-title">等等我呀，幫你預約緊，好快好快</p>
-      <p id="loadingSub" class="loading-sub">搞掂之後，我仲寄埋個Email 備你，等多一陣，唔好走左去呀</p>
+      <p id="loadingTitleText" class="loading-title">正在為你安排預約，請稍候</p>
+      <p id="loadingSubText" class="loading-sub">系統正為你處理預約及發送確認電郵，<br>完成前請勿關閉頁面。</p>
     </div>
   </div>
 
-  <!-- 更改 / 取消預約 彈出視窗 -->
-  <div id="manageModalOverlay" class="modal-overlay hidden">
+  <!-- 更改／取消預約 彈窗 -->
+  <div id="manageModalBackdrop" class="modal-backdrop hidden" onclick="if(event.target===this) closeManageModal()">
     <div class="manage-modal">
-      <div class="manage-modal-header">
-        <h3 style="margin:0;font-size:17px;">🔄 更改 / 取消預約</h3>
-        <button type="button" class="close-modal-btn" onclick="closeManageModal()">✕</button>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+        <h3 style="margin:0;font-size:17px;">更改／取消預約</h3>
+        <button type="button" onclick="closeManageModal()" style="border:none;background:transparent;font-size:20px;cursor:pointer;color:var(--muted);">✕</button>
       </div>
-
-      <div id="manageAlert"></div>
-
-      <div class="form-group">
-        <label class="field-label">預約時填寫的香港手提電話（8位數字） *</label>
-        <input type="tel" id="managePhone" placeholder="例如：91234567" maxlength="12">
+      <p style="font-size:13px;color:var(--muted);margin:0 0 12px;line-height:1.55;">
+        請輸入你預約時填寫嘅 8 位香港手提電話號碼，以查詢現有預約：
+      </p>
+      <div style="display:flex;gap:8px;">
+        <input type="tel" id="managePhoneInput" placeholder="例如：91234567" maxlength="12">
+        <button type="button" id="manageLookupBtn" class="btn-sm-primary" style="white-space:nowrap;padding:0 16px;" onclick="lookupBookings()">查詢預約</button>
       </div>
-      <div class="form-group">
-        <label class="field-label">預約時填寫的電郵地址 *</label>
-        <input type="email" id="manageEmail" placeholder="example@email.com">
-      </div>
-      <button type="button" id="lookupBtn" class="submit-btn" style="padding:11px;font-size:15px;" onclick="lookupBookingsForManage()">
-        查詢我的預約
-      </button>
-
-      <div id="manageResultsArea" style="margin-top:16px;"></div>
+      <div id="manageFeedback"></div>
+      <div id="manageResultsList"></div>
     </div>
   </div>
 
@@ -669,7 +645,7 @@
             從身心靈方面減輕你的痛症程度
           </div>
           <div class="clinic-address">
-            📍 診所地址：香港九龍荔枝角青山道495號誠信中心5樓501室<br>
+            診所地址：香港九龍荔枝角青山道495號誠信中心5樓501室<br>
             Address：Room 501, 5/F, Sing Shun Centre, 495 Castle Peak Rd, Lai Chi Kok
           </div>
         </div>
@@ -679,12 +655,12 @@
         </p>
       </div>
 
-      <div class="header-actions">
+      <div class="action-btn-row">
         <a class="wa-btn" href="https://api.whatsapp.com/message/MV4NL6TZBOX7P1?autoload=1&app_absent=0" target="_blank" rel="noopener">
-          有咩想問禁呢到whatsapp我
+          有問題想問？撳呢度 WhatsApp 我
         </a>
         <button type="button" class="manage-btn" onclick="openManageModal()">
-          🔄 更改 / 取消預約
+          更改／取消預約
         </button>
       </div>
     </div>
@@ -729,13 +705,13 @@
         </div>
 
         <div id="savedProfileBar" class="saved-badge-row hidden">
-          <span id="savedBadgeText">✨ 已自動保留你填寫的聯絡資料</span>
+          <span id="savedBadgeText">已自動保留你填寫嘅聯絡資料</span>
           <button type="button" class="clear-saved-btn" onclick="clearSavedProfile()">改用其他資料</button>
         </div>
 
         <div class="form-group">
           <label class="field-label">你可以叫我 Kartik 或者龍仔，請問我可以點稱呼你？ *</label>
-          <input type="text" id="clientName" autocomplete="name" placeholder="請輸入你的稱呼／全名">
+          <input type="text" id="clientName" autocomplete="name" placeholder="請輸入你的稱呼或全名">
         </div>
 
         <div class="form-grid">
@@ -768,15 +744,15 @@
     </div>
 
     <div id="successCard" class="form-card hidden">
-      <h2 style="margin:0 0 6px;">✅ 預約已確認！</h2>
-      <p style="color:var(--muted);font-size:14px;margin:0;">我們已為你安排以下時段：</p>
+      <h2 style="margin:0 0 6px;">預約已確認</h2>
+      <p style="color:var(--muted);font-size:14px;margin:0;">已為你安排以下治療時段：</p>
       <div id="summaryBox" class="summary-box"></div>
-      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+      <div class="action-btn-row" style="justify-content:flex-start;">
         <a class="wa-btn" href="https://api.whatsapp.com/message/MV4NL6TZBOX7P1?autoload=1&app_absent=0" target="_blank" rel="noopener">
-          有咩想問禁呢到whatsapp我
+          有問題想問？撳呢度 WhatsApp 我
         </a>
         <button type="button" class="manage-btn" onclick="openManageModal()">
-          🔄 更改 / 取消預約
+          更改／取消預約
         </button>
         <button type="button" class="slot-btn" style="padding:11px 16px;" onclick="resetBooking()">再預約另一節</button>
       </div>
@@ -798,6 +774,7 @@
     let selectedDateStr = null;
     let selectedMinutes = null;
     let selectedRangeLabel = null;
+    let lastBookedPhone = '';
 
     window.addEventListener('DOMContentLoaded', () => {
       const now = new Date();
@@ -813,12 +790,10 @@
       renderCalendarSkeleton();
       loadMonthBundle(viewYear, viewMonth, null);
 
-      // 若由確認 Email 嘅「更改 / 取消預約」連結進入，自動彈出並查詢預約
       const urlParams = new URLSearchParams(window.location.search);
       if (urlParams.get('manage') === '1') {
-        const qPhone = urlParams.get('phone') || '';
-        const qEmail = urlParams.get('email') || '';
-        openManageModal(qPhone, qEmail);
+        const phoneFromUrl = urlParams.get('phone') || '';
+        openManageModal(phoneFromUrl);
       }
     });
 
@@ -873,19 +848,22 @@
         if (!profile || (!profile.name && !profile.phone && !profile.email && !profile.firstVisit)) return;
 
         if (profile.name) document.getElementById('clientName').value = profile.name;
-        if (profile.phone) document.getElementById('clientPhone').value = profile.phone;
+        if (profile.phone) {
+          document.getElementById('clientPhone').value = profile.phone;
+          lastBookedPhone = profile.phone;
+        }
         if (profile.email) document.getElementById('clientEmail').value = profile.email;
 
         if (profile.completedBooking) {
           const noRadio = document.querySelector('input[name="firstVisit"][value="no"]');
           if (noRadio) noRadio.checked = true;
-          document.getElementById('savedBadgeText').textContent = '✨ 已自動填寫你上次儲存的聯絡資料';
+          document.getElementById('savedBadgeText').textContent = '已自動填寫你上次儲存嘅聯絡資料';
         } else {
           if (profile.firstVisit === 'yes' || profile.firstVisit === 'no') {
             const targetRadio = document.querySelector(`input[name="firstVisit"][value="${profile.firstVisit}"]`);
             if (targetRadio) targetRadio.checked = true;
           }
-          document.getElementById('savedBadgeText').textContent = '✨ 已自動還原你剛才填寫的資料';
+          document.getElementById('savedBadgeText').textContent = '已自動還原你剛才填寫嘅資料';
         }
 
         document.getElementById('savedProfileBar').classList.remove('hidden');
@@ -997,7 +975,7 @@
       if (!activeDate) {
         document.getElementById('slotsDateHeading').textContent = `${year} 年 ${monthIndex + 1} 月`;
         document.getElementById('slotsContainer').innerHTML =
-          '<div class="empty-box" style="grid-column: 1 / -1;">本月已冇可預約時段，請切換月份或直接 WhatsApp 聯絡。</div>';
+          '<div class="empty-box" style="grid-column: 1 / -1;">本月已冇可預約時段，請切換月份或直接 WhatsApp 查詢。</div>';
         return;
       }
 
@@ -1068,7 +1046,7 @@
         availabilityMap[ymd] = false;
         applyAvailabilityToCalendar();
         container.innerHTML =
-          '<div class="empty-box" style="grid-column: 1 / -1;">當日已冇可預約時段，請揀其他日期或直接 WhatsApp 聯絡。</div>';
+          '<div class="empty-box" style="grid-column: 1 / -1;">當日已冇可預約時段，請揀其他日期或直接 WhatsApp 查詢。</div>';
         return;
       }
 
@@ -1134,16 +1112,22 @@
     function setSubmittingLoading(isLoading, customTitle, customSub) {
       const btn = document.getElementById('submitBtn');
       const overlay = document.getElementById('loadingOverlay');
-      document.getElementById('loadingTitle').textContent = customTitle || '等等我呀，幫你預約緊，好快好快';
-      document.getElementById('loadingSub').textContent = customSub || '搞掂之後，我仲寄埋個Email 備你，等多一陣，唔好走左去呀';
+      document.getElementById('loadingTitleText').textContent =
+        customTitle || '正在為你安排預約，請稍候';
+      document.getElementById('loadingSubText').innerHTML =
+        customSub || '系統正為你處理預約及發送確認電郵，<br>完成前請勿關閉頁面。';
 
       if (isLoading) {
-        btn.disabled = true;
-        btn.innerHTML = '<span class="btn-spinner"></span><span>等等我呀，幫你預約緊...</span>';
+        if (btn) {
+          btn.disabled = true;
+          btn.innerHTML = '<span class="btn-spinner"></span><span>正在處理預約，請稍候...</span>';
+        }
         overlay.classList.remove('hidden');
       } else {
-        btn.disabled = false;
-        btn.textContent = '確認預約';
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = '確認預約';
+        }
         overlay.classList.add('hidden');
       }
     }
@@ -1159,11 +1143,11 @@
       saveClientDraft(false);
 
       if (!selectedDateStr || selectedMinutes === null) {
-        showError('請先選擇日期及時間。');
+        showError('請先選擇預約日期及時間。');
         return;
       }
       if (!name) {
-        showError('請輸入你的稱呼／姓名。');
+        showError('請輸入你的稱呼或姓名。');
         return;
       }
       if (!phone) {
@@ -1175,7 +1159,7 @@
         return;
       }
       if (!firstVisit) {
-        showError('請選擇「請問你是第一次見我嗎？」（是 / 不是）。');
+        showError('請選擇「請問你是第一次見我嗎？」（是／不是）。');
         return;
       }
 
@@ -1206,232 +1190,13 @@
           return;
         }
 
+        lastBookedPhone = phone;
         saveClientDraft(true);
         showSuccess(res.booking);
       } catch (e) {
         setSubmittingLoading(false);
-        showError('系統連線逾時，請重新確認或直接 WhatsApp 聯絡。');
+        showError('系統連線逾時，請重新確認或直接 WhatsApp 聯絡我們。');
       }
-    }
-
-    // ================= 更改 / 取消預約功能 =================
-    function openManageModal(prefillPhone, prefillEmail) {
-      document.getElementById('manageAlert').innerHTML = '';
-      document.getElementById('manageResultsArea').innerHTML = '';
-
-      let phone = prefillPhone || document.getElementById('clientPhone').value.trim();
-      let email = prefillEmail || document.getElementById('clientEmail').value.trim();
-
-      if (!phone || !email) {
-        try {
-          const saved = JSON.parse(localStorage.getItem(CLIENT_PROFILE_KEY) || '{}');
-          if (!phone && saved.phone) phone = saved.phone;
-          if (!email && saved.email) email = saved.email;
-        } catch (e) {}
-      }
-
-      document.getElementById('managePhone').value = phone;
-      document.getElementById('manageEmail').value = email;
-      document.getElementById('manageModalOverlay').classList.remove('hidden');
-
-      if (phone && email) {
-        lookupBookingsForManage();
-      }
-    }
-
-    function closeManageModal() {
-      document.getElementById('manageModalOverlay').classList.add('hidden');
-    }
-
-    async function lookupBookingsForManage() {
-      const phone = document.getElementById('managePhone').value.trim();
-      const email = document.getElementById('manageEmail').value.trim();
-      const alertBox = document.getElementById('manageAlert');
-      const resultsArea = document.getElementById('manageResultsArea');
-      const btn = document.getElementById('lookupBtn');
-
-      alertBox.innerHTML = '';
-      if (!phone || !email) {
-        alertBox.innerHTML = '<div class="error-banner" style="display:block;">請輸入預約時填寫的電話及電郵地址。</div>';
-        return;
-      }
-
-      btn.disabled = true;
-      btn.textContent = '正在查詢預約...';
-      resultsArea.innerHTML = '';
-
-      try {
-        const qs = new URLSearchParams({ action: 'lookup', phone: phone, email: email });
-        const resp = await fetch(`${API_URL}?${qs.toString()}`);
-        const res = await resp.json();
-        btn.disabled = false;
-        btn.textContent = '查詢我的預約';
-
-        if (!res || !res.ok) {
-          alertBox.innerHTML = `<div class="error-banner" style="display:block;">${escapeHtml((res && res.message) || '查詢失敗')}</div>`;
-          return;
-        }
-
-        if (!res.bookings || res.bookings.length === 0) {
-          resultsArea.innerHTML = '<div class="empty-box">暫時搵唔到未來有效預約紀錄，請核對電話及電郵，或直接 WhatsApp 聯絡。</div>';
-          return;
-        }
-
-        resultsArea.innerHTML = res.bookings.map((b, idx) => `
-          <div class="booking-item-card" id="bookingCard_${idx}">
-            <div style="font-weight:700;font-size:15px;color:#0f172a;">📅 ${escapeHtml(b.dateCN)}</div>
-            <div style="font-weight:700;font-size:14.5px;color:#0f766e;margin-top:2px;">⏰ ${escapeHtml(b.timeDisplay)}</div>
-            <div style="font-size:13px;color:#64748b;margin-top:2px;">稱呼：${escapeHtml(b.name)}</div>
-
-            <div class="booking-item-actions">
-              <button type="button" class="btn-sm-primary" onclick="toggleReschedulePanel(${idx})">
-                📅 更改日期 / 時間
-              </button>
-              <button type="button" class="btn-sm-danger" onclick="confirmCancelBooking('${escapeHtml(b.eventId)}')">
-                ❌ 取消此預約
-              </button>
-            </div>
-
-            <div id="reschedulePanel_${idx}" class="reschedule-panel hidden">
-              <div class="form-group" style="margin-bottom:10px;">
-                <label class="field-label">揀選新日期（星期一至五）：</label>
-                <input type="date" id="newDate_${idx}" min="${minDateStr}" max="${maxDateStr}" onchange="loadRescheduleSlots(${idx})">
-              </div>
-              <div class="form-group" style="margin-bottom:10px;">
-                <label class="field-label">揀選新時段（1 小時）：</label>
-                <select id="newSlot_${idx}">
-                  <option value="">請先揀選新日期</option>
-                </select>
-              </div>
-              <button type="button" class="btn-sm-primary" style="width:100%;padding:10px;" onclick="submitRescheduleBooking(${idx}, '${escapeHtml(b.eventId)}')">
-                確認更改至此時段
-              </button>
-            </div>
-          </div>
-        `).join('');
-      } catch (e) {
-        btn.disabled = false;
-        btn.textContent = '查詢我的預約';
-        alertBox.innerHTML = '<div class="error-banner" style="display:block;">連線逾時，請稍後再試。</div>';
-      }
-    }
-
-    function toggleReschedulePanel(idx) {
-      const panel = document.getElementById(`reschedulePanel_${idx}`);
-      if (panel) panel.classList.toggle('hidden');
-    }
-
-    async function loadRescheduleSlots(idx) {
-      const newDate = document.getElementById(`newDate_${idx}`).value;
-      const slotSelect = document.getElementById(`newSlot_${idx}`);
-      if (!newDate) return;
-
-      slotSelect.innerHTML = '<option value="">正在查詢可預約時間...</option>';
-      try {
-        const qs = new URLSearchParams({ action: 'slots', date: newDate });
-        const resp = await fetch(`${API_URL}?${qs.toString()}`);
-        const res = await resp.json();
-        if (!res || !res.ok || !res.slots || res.slots.length === 0) {
-          slotSelect.innerHTML = `<option value="">${escapeHtml((res && res.reason) || '當日已冇空檔，請揀另一日')}</option>`;
-          return;
-        }
-        slotSelect.innerHTML = res.slots.map(s =>
-          `<option value="${s.minutes}">${escapeHtml(s.rangeDisplay)}</option>`
-        ).join('');
-      } catch (e) {
-        slotSelect.innerHTML = '<option value="">載入失敗，請重試</option>';
-      }
-    }
-
-    async function submitRescheduleBooking(idx, eventId) {
-      const phone = document.getElementById('managePhone').value.trim();
-      const email = document.getElementById('manageEmail').value.trim();
-      const newDate = document.getElementById(`newDate_${idx}`).value;
-      const newMinutes = document.getElementById(`newSlot_${idx}`).value;
-      const alertBox = document.getElementById('manageAlert');
-
-      if (!newDate || newMinutes === '') {
-        alertBox.innerHTML = '<div class="error-banner" style="display:block;">請先揀選新日期及新時段。</div>';
-        return;
-      }
-
-      setSubmittingLoading(true, '等等我呀，幫你改緊時間，好快好快', '搞掂之後，我仲寄埋個新確認 Email 備你，等多一陣，唔好走左去呀');
-
-      try {
-        const resp = await fetch(API_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({
-            action: 'reschedule',
-            phone,
-            email,
-            eventId,
-            newDate,
-            newMinutes: Number(newMinutes)
-          })
-        });
-        const res = await resp.json();
-        setSubmittingLoading(false);
-
-        if (!res.ok) {
-          alertBox.innerHTML = `<div class="error-banner" style="display:block;">${escapeHtml(res.message)}</div>`;
-          return;
-        }
-
-        alertBox.innerHTML = `<div class="success-banner">✅ ${escapeHtml(res.message)}</div>`;
-        clearAllLocalMonthCaches();
-        loadMonthBundle(viewYear, viewMonth, null);
-        lookupBookingsForManage();
-      } catch (e) {
-        setSubmittingLoading(false);
-        alertBox.innerHTML = '<div class="error-banner" style="display:block;">更改失敗，請稍後再試或直接 WhatsApp 聯絡。</div>';
-      }
-    }
-
-    async function confirmCancelBooking(eventId) {
-      if (!confirm('確定要取消呢個預約嗎？')) return;
-
-      const phone = document.getElementById('managePhone').value.trim();
-      const email = document.getElementById('manageEmail').value.trim();
-      const alertBox = document.getElementById('manageAlert');
-
-      setSubmittingLoading(true, '等等我呀，幫你取消緊預約...', '搞掂之後會釋放返個時段，等多一陣呀');
-
-      try {
-        const resp = await fetch(API_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({
-            action: 'cancel',
-            phone,
-            email,
-            eventId
-          })
-        });
-        const res = await resp.json();
-        setSubmittingLoading(false);
-
-        if (!res.ok) {
-          alertBox.innerHTML = `<div class="error-banner" style="display:block;">${escapeHtml(res.message)}</div>`;
-          return;
-        }
-
-        alertBox.innerHTML = `<div class="success-banner">✅ ${escapeHtml(res.message)}</div>`;
-        clearAllLocalMonthCaches();
-        loadMonthBundle(viewYear, viewMonth, null);
-        lookupBookingsForManage();
-      } catch (e) {
-        setSubmittingLoading(false);
-        alertBox.innerHTML = '<div class="error-banner" style="display:block;">取消失敗，請稍後再試或直接 WhatsApp 聯絡。</div>';
-      }
-    }
-
-    function clearAllLocalMonthCaches() {
-      try {
-        Object.keys(localStorage).forEach(k => {
-          if (k.startsWith('NAP_BOOKING_BUNDLE_')) localStorage.removeItem(k);
-        });
-      } catch (e) {}
     }
 
     function showSuccess(b) {
@@ -1444,7 +1209,7 @@
         <strong>日期：</strong>${escapeHtml(b.date)}<br>
         <strong>預約時間（1 小時）：</strong>${escapeHtml(b.bookingTime)}<br>
         <strong>項目：</strong>${escapeHtml(b.typeLabel)}<br>
-        <strong>電郵確認：</strong>已寄出至你的信箱
+        <strong>電郵確認：</strong>已發送至你的電郵信箱
       `;
       document.getElementById('successCard').classList.remove('hidden');
     }
@@ -1457,6 +1222,191 @@
       document.getElementById('successCard').classList.add('hidden');
       document.getElementById('mainBookingArea').classList.remove('hidden');
       loadMonthBundle(viewYear, viewMonth, selectedDateStr);
+    }
+
+    function openManageModal(prefillPhone) {
+      const input = document.getElementById('managePhoneInput');
+      const phoneToUse = prefillPhone || lastBookedPhone || document.getElementById('clientPhone').value.trim();
+      if (phoneToUse) input.value = phoneToUse;
+      document.getElementById('manageFeedback').innerHTML = '';
+      document.getElementById('manageResultsList').innerHTML = '';
+      document.getElementById('manageModalBackdrop').classList.remove('hidden');
+      if (input.value.trim().length >= 8) {
+        lookupBookings();
+      }
+    }
+
+    function closeManageModal() {
+      document.getElementById('manageModalBackdrop').classList.add('hidden');
+    }
+
+    async function lookupBookings() {
+      const phone = document.getElementById('managePhoneInput').value.trim();
+      const feedback = document.getElementById('manageFeedback');
+      const listEl = document.getElementById('manageResultsList');
+      const btn = document.getElementById('manageLookupBtn');
+
+      if (!phone) {
+        feedback.innerHTML = '<div class="error-banner" style="display:block;margin-top:10px;">請先輸入電話號碼。</div>';
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = '查詢中...';
+      feedback.innerHTML = '';
+      listEl.innerHTML = '<div class="empty-box">正在查詢你的預約紀錄...</div>';
+
+      try {
+        const qs = new URLSearchParams({ action: 'lookup', phone });
+        const resp = await fetch(`${API_URL}?${qs.toString()}`);
+        const res = await resp.json();
+        btn.disabled = false;
+        btn.textContent = '查詢預約';
+
+        if (!res || !res.ok) {
+          listEl.innerHTML = '';
+          feedback.innerHTML = `<div class="error-banner" style="display:block;margin-top:10px;">${escapeHtml((res && res.message) || '查詢失敗')}</div>`;
+          return;
+        }
+
+        if (!res.bookings || res.bookings.length === 0) {
+          listEl.innerHTML = '<div class="empty-box">找不到此電話號碼嘅未來預約紀錄。</div>';
+          return;
+        }
+
+        listEl.innerHTML = res.bookings.map((b, idx) => `
+          <div class="booking-item-card" id="bkCard_${idx}">
+            <div style="font-weight:700;font-size:15px;color:#0f172a;">日期：${escapeHtml(b.dateCN)}</div>
+            <div style="font-weight:700;color:var(--primary);margin-top:2px;">時間：${escapeHtml(b.timeDisplay)}</div>
+            <div style="font-size:13px;color:var(--muted);margin-top:3px;">稱呼：${escapeHtml(b.name)}</div>
+            <div class="booking-item-actions">
+              <button type="button" class="btn-sm-primary" onclick="toggleRescheduleBox(${idx})">
+                更改日期／時間
+              </button>
+              <button type="button" class="btn-sm-danger" onclick="confirmCancelBooking('${escapeHtml(b.eventId)}', '${escapeHtml(b.phone)}')">
+                取消預約
+              </button>
+            </div>
+            <div id="reschedBox_${idx}" class="reschedule-panel hidden">
+              <label style="display:block;font-size:12.5px;font-weight:600;margin-bottom:5px;">選擇新日期：</label>
+              <input type="date" id="reschedDate_${idx}" min="${minDateStr}" max="${maxDateStr}" onchange="loadRescheduleSlots(${idx})">
+              <label style="display:block;font-size:12.5px;font-weight:600;margin:8px 0 5px;">選擇新時間（1 小時）：</label>
+              <select id="reschedSlot_${idx}">
+                <option value="">請先選擇新日期</option>
+              </select>
+              <button type="button" class="submit-btn" style="margin-top:10px;padding:10px;font-size:14px;" onclick="submitReschedule(${idx}, '${escapeHtml(b.eventId)}', '${escapeHtml(b.phone)}')">
+                確認更改時間
+              </button>
+            </div>
+          </div>
+        `).join('');
+      } catch (e) {
+        btn.disabled = false;
+        btn.textContent = '查詢預約';
+        listEl.innerHTML = '';
+        feedback.innerHTML = '<div class="error-banner" style="display:block;margin-top:10px;">查詢逾時，請稍後再試。</div>';
+      }
+    }
+
+    function toggleRescheduleBox(idx) {
+      const box = document.getElementById(`reschedBox_${idx}`);
+      if (box) box.classList.toggle('hidden');
+    }
+
+    async function loadRescheduleSlots(idx) {
+      const dateVal = document.getElementById(`reschedDate_${idx}`).value;
+      const selectEl = document.getElementById(`reschedSlot_${idx}`);
+      if (!dateVal) return;
+
+      selectEl.innerHTML = '<option value="">正在載入可用時段...</option>';
+      try {
+        const qs = new URLSearchParams({ action: 'slots', date: dateVal });
+        const resp = await fetch(`${API_URL}?${qs.toString()}`);
+        const res = await resp.json();
+        if (!res || !res.ok || !res.slots || res.slots.length === 0) {
+          selectEl.innerHTML = `<option value="">${escapeHtml((res && res.reason) || '當日已冇可用時段')}</option>`;
+          return;
+        }
+        selectEl.innerHTML = res.slots.map(s =>
+          `<option value="${s.minutes}">${escapeHtml(s.rangeDisplay)}</option>`
+        ).join('');
+      } catch (e) {
+        selectEl.innerHTML = '<option value="">載入失敗，請重試</option>';
+      }
+    }
+
+    async function submitReschedule(idx, eventId, phone) {
+      const newDate = document.getElementById(`reschedDate_${idx}`).value;
+      const newMinutes = document.getElementById(`reschedSlot_${idx}`).value;
+      const feedback = document.getElementById('manageFeedback');
+
+      if (!newDate || newMinutes === '') {
+        feedback.innerHTML = '<div class="error-banner" style="display:block;margin-top:10px;">請先選擇新日期及新時間。</div>';
+        return;
+      }
+
+      setSubmittingLoading(true, '正在為你更改預約時間，請稍候', '完成後會發送最新確認電郵，請勿關閉頁面。');
+      try {
+        const resp = await fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'reschedule',
+            eventId,
+            phone,
+            newDate,
+            newMinutes: Number(newMinutes)
+          })
+        });
+        const res = await resp.json();
+        setSubmittingLoading(false);
+
+        if (!res.ok) {
+          feedback.innerHTML = `<div class="error-banner" style="display:block;margin-top:10px;">${escapeHtml(res.message)}</div>`;
+          return;
+        }
+
+        try { localStorage.removeItem(getLocalBundleKey(viewYear, viewMonth)); } catch (e) {}
+        loadMonthBundle(viewYear, viewMonth, selectedDateStr);
+        feedback.innerHTML = `<div class="success-banner">${escapeHtml(res.message)}</div>`;
+        lookupBookings();
+      } catch (e) {
+        setSubmittingLoading(false);
+        feedback.innerHTML = '<div class="error-banner" style="display:block;margin-top:10px;">更改時間時發生錯誤，請稍後再試或直接 WhatsApp 聯絡我們。</div>';
+      }
+    }
+
+    async function confirmCancelBooking(eventId, phone) {
+      if (!confirm('確定要取消此項預約嗎？')) return;
+      const feedback = document.getElementById('manageFeedback');
+
+      setSubmittingLoading(true, '正在為你取消預約，請稍候', '系統正更新預約紀錄，請勿關閉頁面。');
+      try {
+        const resp = await fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'cancel',
+            eventId,
+            phone
+          })
+        });
+        const res = await resp.json();
+        setSubmittingLoading(false);
+
+        if (!res.ok) {
+          feedback.innerHTML = `<div class="error-banner" style="display:block;margin-top:10px;">${escapeHtml(res.message)}</div>`;
+          return;
+        }
+
+        try { localStorage.removeItem(getLocalBundleKey(viewYear, viewMonth)); } catch (e) {}
+        loadMonthBundle(viewYear, viewMonth, selectedDateStr);
+        feedback.innerHTML = `<div class="success-banner">${escapeHtml(res.message)}</div>`;
+        lookupBookings();
+      } catch (e) {
+        setSubmittingLoading(false);
+        feedback.innerHTML = '<div class="error-banner" style="display:block;margin-top:10px;">取消預約時發生錯誤，請稍後再試或直接 WhatsApp 聯絡我們。</div>';
+      }
     }
 
     function showError(msg) {
