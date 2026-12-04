@@ -34,671 +34,144 @@
       --primary: #0f766e;
       --primary-hover: #115e59;
       --primary-soft: #f0fdfa;
-      --brand-blue: #25408f;
+      --brand-blue: #1e3a8a;
       --brand-light-blue: #5b8ec4;
-      --whatsapp: #25D366;
-      --whatsapp-hover: #1ebe5d;
-      --instagram: #e1306c;
+      --whatsapp: #16a34a;
+      --whatsapp-hover: #15803d;
+      --instagram: #be185d;
       --instagram-soft: #fdf2f8;
       --danger: #dc2626;
-      --danger-hover: #b91c1c;
-      --bg: #f4f6f9;
+      --bg: #f1f5f9;
       --card: #ffffff;
       --text: #0f172a;
+      --text-secondary: #334155;
       --muted: #64748b;
-      --border: #e2e8f0;
+      --border: #cbd5e1;
     }
-    * {
-      box-sizing: border-box;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang HK", "Microsoft JhengHei", sans-serif;
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang HK", "Microsoft JhengHei", sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 20px 14px; line-height: 1.65; -webkit-font-smoothing: antialiased; }
+    .wrapper { max-width: 920px; margin: 0 auto; }
+
+    .header-card, .form-card {
+      background: var(--card); border-radius: 18px; padding: 24px;
+      border: 1px solid var(--border); box-shadow: 0 4px 18px rgba(15, 23, 42, 0.05); margin-bottom: 16px;
     }
-    body {
-      margin: 0;
-      background: var(--bg);
-      color: var(--text);
-      padding: 20px 14px;
+    .header-card { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 14px; }
+    .brand-block { display: flex; flex-direction: column; align-items: center; gap: 10px; width: 100%; }
+    .brand-home-link { display: inline-block; text-decoration: none; cursor: pointer; }
+    .brand-logo { height: 84px; max-height: 96px; width: auto; max-width: 100%; object-fit: contain; margin: 0 auto; display: block; border-radius: 12px; }
+    @media (max-width: 600px) { .brand-logo { height: 68px; } }
+    .brand-fallback { display: none; flex-direction: column; align-items: center; line-height: 1.25; }
+    .brand-fallback-cn { font-size: 28px; font-weight: 800; color: var(--brand-blue); letter-spacing: 2px; }
+    .brand-fallback-en { font-size: 12px; font-weight: 700; color: var(--brand-light-blue); letter-spacing: 1.4px; margin-top: 3px; }
+
+    .clinic-info-box { width: 100%; max-width: 680px; padding-top: 10px; border-top: 1px solid #e2e8f0; display: flex; flex-direction: column; gap: 6px; }
+    .clinic-services { font-size: 15.5px; font-weight: 800; color: var(--brand-blue); letter-spacing: 0.8px; margin: 2px 0; }
+    .service-pill { display: inline-block; margin: 2px auto 0; padding: 5px 14px; border-radius: 999px; background: var(--primary-soft); border: 1px solid #99f6e4; color: var(--primary); font-size: 13.5px; font-weight: 700; }
+    .clinic-verse { font-size: 13.5px; color: var(--text-secondary); line-height: 1.6; margin: 3px 0; }
+    .clinic-mission { font-size: 14px; color: var(--text); font-weight: 600; line-height: 1.6; margin: 2px 0; }
+    .clinic-address { font-size: 13px; color: #475569; line-height: 1.6; margin: 4px 0 0; }
+    .subtitle { font-size: 13.5px; font-weight: 600; color: #475569; margin: 4px 0 0; }
+
+    .action-btn-row { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 4px; }
+    .wa-btn, .ig-btn, .manage-btn, .cal-add-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 11px 16px; border-radius: 10px; text-decoration: none; font-weight: 700;
+      font-size: 13.5px; white-space: nowrap; cursor: pointer; transition: all 0.15s;
     }
-    .wrapper {
-      max-width: 920px;
-      margin: 0 auto;
-    }
-    .header-card {
-      background: var(--card);
-      border-radius: 16px;
-      padding: 26px 24px;
-      border: 1px solid var(--border);
-      box-shadow: 0 4px 18px rgba(15, 23, 42, 0.05);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      text-align: center;
-      gap: 14px;
-      margin-bottom: 16px;
-    }
-    .brand-block {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 10px;
-      width: 100%;
-    }
-    .brand-home-link {
-      display: inline-block;
-      text-decoration: none;
-      cursor: pointer;
-    }
-    .brand-logo {
-      height: 84px;
-      max-height: 96px;
-      width: auto;
-      max-width: 100%;
-      object-fit: contain;
-      margin: 0 auto;
-      display: block;
-    }
-    @media (max-width: 600px) {
-      .brand-logo { height: 68px; }
-    }
-    .brand-fallback {
-      display: none;
-      flex-direction: column;
-      align-items: center;
-      line-height: 1.2;
-    }
-    .brand-fallback-cn {
-      font-size: 28px;
-      font-weight: 800;
-      color: var(--brand-blue);
-      letter-spacing: 2px;
-    }
-    .brand-fallback-en {
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--brand-light-blue);
-      letter-spacing: 1.4px;
-      margin-top: 3px;
-    }
-    .clinic-info-box {
-      width: 100%;
-      max-width: 680px;
-      padding-top: 8px;
-      border-top: 1px solid var(--border);
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-    .clinic-services {
-      font-size: 15px;
-      font-weight: 700;
-      color: var(--brand-blue);
-      letter-spacing: 0.8px;
-      margin: 2px 0;
-    }
-    .clinic-verse {
-      font-size: 13px;
-      color: #334155;
-      line-height: 1.55;
-      margin: 2px 0;
-    }
-    .clinic-mission {
-      font-size: 13.5px;
-      color: var(--text);
-      font-weight: 500;
-      line-height: 1.55;
-      margin: 2px 0;
-    }
-    .clinic-address {
-      font-size: 12.5px;
-      color: var(--muted);
-      line-height: 1.55;
-      margin: 4px 0 0;
-    }
-    .subtitle {
-      font-size: 13px;
-      color: var(--muted);
-      margin: 4px 0 0;
-      line-height: 1.55;
-    }
-    .action-btn-row {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-      justify-content: center;
-      margin-top: 4px;
-    }
-    .wa-btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 7px;
-      padding: 11px 18px;
-      border-radius: 10px;
-      background: var(--whatsapp);
-      color: #fff;
-      text-decoration: none;
-      font-weight: 600;
-      font-size: 13.5px;
-      transition: background 0.15s;
-      white-space: nowrap;
-      border: none;
-      cursor: pointer;
-    }
+    .wa-btn { background: var(--whatsapp); color: #ffffff; border: none; padding: 11px 18px; }
     .wa-btn:hover { background: var(--whatsapp-hover); }
-
-    .ig-btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      padding: 11px 14px;
-      border-radius: 10px;
-      background: var(--instagram-soft);
-      color: #be185d;
-      border: 1.5px solid #f9a8d4;
-      text-decoration: none;
-      font-weight: 700;
-      font-size: 13.5px;
-      transition: all 0.15s;
-      white-space: nowrap;
-    }
-    .ig-btn:hover {
-      background: #fce7f3;
-    }
-
-    .manage-btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 7px;
-      padding: 11px 16px;
-      border-radius: 10px;
-      background: #ffffff;
-      color: var(--primary);
-      border: 1.5px solid var(--primary);
-      font-weight: 700;
-      font-size: 13.5px;
-      cursor: pointer;
-      transition: all 0.15s;
-      white-space: nowrap;
-    }
-    .manage-btn:hover {
-      background: var(--primary-soft);
-    }
-
-    .cal-add-btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      padding: 9px 14px;
-      border-radius: 9px;
-      background: var(--primary);
-      color: #fff;
-      text-decoration: none;
-      font-weight: 700;
-      font-size: 13px;
-      cursor: pointer;
-      border: 1.5px solid var(--primary);
-    }
-    .cal-add-btn.secondary {
-      background: #ffffff;
-      color: var(--primary);
-    }
+    .ig-btn { background: var(--instagram-soft); color: var(--instagram); border: 1.5px solid #f9a8d4; padding: 11px 14px; }
+    .ig-btn:hover { background: #fce7f3; }
+    .manage-btn { background: #ffffff; color: var(--primary); border: 1.5px solid var(--primary); }
+    .manage-btn:hover { background: var(--primary-soft); }
+    .cal-add-btn { background: #ccfbf1; color: #115e59; border: 1.5px solid #5eead4; font-weight: 800; padding: 10px 15px; }
+    .cal-add-btn:hover { background: #99f6e4; }
+    .cal-add-btn.secondary { background: #ffffff; color: var(--primary); border-color: #99f6e4; font-weight: 700; }
 
     .scheduler-card {
-      background: var(--card);
-      border-radius: 16px;
-      border: 1px solid var(--border);
-      box-shadow: 0 4px 18px rgba(15, 23, 42, 0.05);
-      display: grid;
-      grid-template-columns: 1.15fr 1fr;
-      overflow: hidden;
-      margin-bottom: 16px;
+      background: var(--card); border-radius: 18px; border: 1px solid var(--border);
+      box-shadow: 0 4px 18px rgba(15, 23, 42, 0.05); display: grid; grid-template-columns: 1.15fr 1fr; overflow: hidden; margin-bottom: 16px;
     }
-    @media (max-width: 740px) {
-      .scheduler-card { grid-template-columns: 1fr; }
-    }
-    .calendar-pane {
-      padding: 22px;
-      border-right: 1px solid var(--border);
-    }
-    @media (max-width: 740px) {
-      .calendar-pane {
-        border-right: none;
-        border-bottom: 1px solid var(--border);
-      }
-    }
-    .cal-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 14px;
-    }
-    .cal-month-title {
-      font-size: 16px;
-      font-weight: 700;
-    }
-    .cal-nav-btn {
-      width: 34px;
-      height: 34px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: #fff;
-      font-size: 16px;
-      font-weight: 700;
-      cursor: pointer;
-      color: var(--text);
-    }
-    .cal-nav-btn:hover:not(:disabled) {
-      background: var(--primary-soft);
-      border-color: var(--primary);
-      color: var(--primary);
-    }
-    .cal-nav-btn:disabled {
-      opacity: 0.35;
-      cursor: not-allowed;
-    }
-    .cal-weekdays, .cal-days {
-      display: grid;
-      grid-template-columns: repeat(7, 1fr);
-      gap: 4px;
-      text-align: center;
-    }
-    .cal-weekday {
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--muted);
-      padding: 6px 0;
-    }
-    .day-btn {
-      height: 40px;
-      border: none;
-      border-radius: 10px;
-      background: transparent;
-      font-size: 14px;
-      font-weight: 600;
-      color: var(--text);
-      cursor: pointer;
-      transition: all 0.12s;
-    }
-    .day-btn:hover:not(:disabled) {
-      background: var(--primary-soft);
-      color: var(--primary);
-    }
-    .day-btn.today-ring {
-      box-shadow: inset 0 0 0 1.5px var(--primary);
-    }
-    .day-btn.selected {
-      background: var(--primary) !important;
-      color: #fff !important;
-    }
-    .day-btn:disabled {
-      color: #cbd5e1;
-      cursor: not-allowed;
-      font-weight: 400;
-      pointer-events: none;
-    }
+    @media (max-width: 740px) { .scheduler-card { grid-template-columns: 1fr; } }
+    .calendar-pane { padding: 22px; border-right: 1px solid #e2e8f0; }
+    @media (max-width: 740px) { .calendar-pane { border-right: none; border-bottom: 1px solid #e2e8f0; } }
+    .cal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+    .cal-month-title { font-size: 16.5px; font-weight: 800; color: var(--text); }
+    .cal-nav-btn { width: 34px; height: 34px; border-radius: 8px; border: 1px solid var(--border); background: #fff; font-size: 16px; font-weight: 700; cursor: pointer; color: var(--text); }
+    .cal-nav-btn:hover:not(:disabled) { background: var(--primary-soft); border-color: var(--primary); color: var(--primary); }
+    .cal-nav-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+    .cal-weekdays, .cal-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; }
+    .cal-weekday { font-size: 12px; font-weight: 700; color: var(--muted); padding: 6px 0; }
+    .day-btn { height: 40px; border: none; border-radius: 10px; background: transparent; font-size: 14.5px; font-weight: 700; color: var(--text); cursor: pointer; transition: all 0.12s; }
+    .day-btn:hover:not(:disabled) { background: var(--primary-soft); color: var(--primary); }
+    .day-btn.today-ring { box-shadow: inset 0 0 0 1.5px var(--primary); }
+    .day-btn.selected { background: var(--primary) !important; color: #fff !important; }
+    .day-btn:disabled { color: #cbd5e1; cursor: not-allowed; font-weight: 400; pointer-events: none; }
 
-    .slots-pane {
-      padding: 22px;
-      display: flex;
-      flex-direction: column;
-    }
-    .slots-pane-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin: 0 0 12px;
-    }
-    .slots-pane-title {
-      font-size: 15px;
-      font-weight: 700;
-      margin: 0;
-    }
-    .sync-badge {
-      font-size: 11px;
-      color: var(--muted);
-      white-space: nowrap;
-    }
-    .slots-list {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 8px;
-      max-height: 310px;
-      overflow-y: auto;
-      padding-right: 4px;
-    }
-    .slot-btn {
-      padding: 10px 8px;
-      border: 1.5px solid var(--border);
-      border-radius: 9px;
-      background: #fff;
-      color: var(--text);
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.12s;
-      text-align: center;
-    }
-    .slot-btn:hover {
-      border-color: var(--primary);
-      background: var(--primary-soft);
-      color: var(--primary);
-    }
-    .slot-btn.selected {
-      background: var(--primary);
-      color: #fff;
-      border-color: var(--primary);
-    }
-    .empty-box {
-      padding: 24px 14px;
-      text-align: center;
-      color: var(--muted);
-      font-size: 13px;
-      background: #f8fafc;
-      border-radius: 10px;
-      line-height: 1.6;
-      margin-top: 6px;
-    }
+    .slots-pane { padding: 22px; display: flex; flex-direction: column; }
+    .slots-pane-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 8px; }
+    .slots-pane-title { font-size: 15.5px; font-weight: 800; color: var(--text); margin: 0; }
+    .slots-service-tag { display: inline-block; background: #eff6ff; border: 1px solid #bfdbfe; color: var(--brand-blue); font-size: 13px; font-weight: 700; padding: 5px 11px; border-radius: 8px; margin-bottom: 12px; align-self: flex-start; }
+    .sync-badge { font-size: 11px; color: var(--muted); white-space: nowrap; }
+    .slots-list { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; max-height: 310px; overflow-y: auto; padding-right: 4px; }
+    .slot-btn { padding: 10px 8px; border: 1.5px solid var(--border); border-radius: 9px; background: #fff; color: var(--text); font-size: 14.5px; font-weight: 700; cursor: pointer; transition: all 0.12s; text-align: center; }
+    .slot-btn:hover { border-color: var(--primary); background: var(--primary-soft); color: var(--primary); }
+    .slot-btn.selected { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .empty-box { padding: 24px 14px; text-align: center; color: var(--muted); font-size: 13.5px; background: #f8fafc; border-radius: 10px; line-height: 1.65; margin-top: 6px; }
 
-    .form-card {
-      background: var(--card);
-      border-radius: 16px;
-      padding: 22px 24px;
-      border: 1px solid var(--border);
-      box-shadow: 0 4px 18px rgba(15, 23, 42, 0.05);
-      margin-bottom: 16px;
-    }
-    .form-header-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-      margin-bottom: 14px;
-    }
-    .saved-badge-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      background: var(--primary-soft);
-      border: 1px solid #99f6e4;
-      color: var(--primary);
-      padding: 6px 12px;
-      border-radius: 8px;
-      font-size: 12.5px;
-      font-weight: 600;
-      margin-bottom: 14px;
-    }
-    .clear-saved-btn {
-      margin-left: auto;
-      background: #ffffff;
-      border: 1px solid #99f6e4;
-      color: #0f766e;
-      border-radius: 6px;
-      padding: 3px 9px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .clear-saved-btn:hover {
-      background: #ccfbf1;
-    }
-    .form-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-    }
-    @media (max-width: 600px) {
-      .form-grid { grid-template-columns: 1fr; }
-    }
+    .form-header-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+    .saved-badge-row { display: flex; align-items: center; gap: 8px; background: var(--primary-soft); border: 1px solid #99f6e4; color: var(--primary); padding: 7px 12px; border-radius: 8px; font-size: 13px; font-weight: 600; margin-bottom: 14px; }
+    .clear-saved-btn { margin-left: auto; background: #ffffff; border: 1px solid #99f6e4; color: #0f766e; border-radius: 6px; padding: 3px 9px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .clear-saved-btn:hover { background: #ccfbf1; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 600px) { .form-grid { grid-template-columns: 1fr; } }
     .form-group { margin-bottom: 14px; }
-    .form-group label.field-label {
-      display: block;
-      font-size: 13px;
-      font-weight: 600;
-      margin-bottom: 6px;
-      color: #334155;
-    }
-    .radio-group {
-      display: flex;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-    .radio-option {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 10px 18px;
-      border: 1.5px solid var(--border);
-      border-radius: 10px;
-      background: #fff;
-      cursor: pointer;
-      font-size: 14px;
-      font-weight: 600;
-      color: var(--text);
-      transition: all 0.12s;
-    }
-    .radio-option:hover {
-      border-color: var(--primary);
-      background: var(--primary-soft);
-    }
-    .radio-option input[type="radio"] {
-      accent-color: var(--primary);
-      width: 16px;
-      height: 16px;
-      margin: 0;
-      cursor: pointer;
-    }
-    input[type="text"], input[type="tel"], input[type="email"], input[type="date"], select {
-      width: 100%;
-      padding: 11px 13px;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      font-size: 15px;
-      color: var(--text);
-      background: #fff;
-      outline: none;
+    .form-group label.field-label { display: block; font-size: 13.5px; font-weight: 700; margin-bottom: 6px; color: var(--text-secondary); }
+    .radio-group { display: flex; gap: 12px; flex-wrap: wrap; }
+    .radio-option { display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; border: 1.5px solid var(--border); border-radius: 10px; background: #fff; cursor: pointer; font-size: 14.5px; font-weight: 700; color: var(--text); transition: all 0.12s; }
+    .radio-option:hover { border-color: var(--primary); background: var(--primary-soft); }
+    .radio-option input[type="radio"] { accent-color: var(--primary); width: 16px; height: 16px; margin: 0; cursor: pointer; }
+    input[type="text"], input[type="tel"], input[type="email"], select {
+      width: 100%; padding: 11px 13px; border: 1.5px solid var(--border); border-radius: 10px;
+      font-size: 15px; color: var(--text); background: #fff; outline: none;
     }
     input:focus, select:focus { border-color: var(--primary); }
     .submit-btn {
-      width: 100%;
-      padding: 13px;
-      border: none;
-      border-radius: 10px;
-      background: var(--primary);
-      color: #fff;
-      font-size: 16px;
-      font-weight: 700;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      transition: background 0.15s;
+      width: 100%; padding: 13px; border: none; border-radius: 10px; background: var(--primary); color: #fff;
+      font-size: 16px; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 10px; transition: background 0.15s;
     }
     .submit-btn:hover:not(:disabled) { background: var(--primary-hover); }
     .submit-btn:disabled { background: #64748b; cursor: not-allowed; }
 
-    .btn-spinner {
-      width: 18px;
-      height: 18px;
-      border: 2.5px solid rgba(255, 255, 255, 0.35);
-      border-top-color: #ffffff;
-      border-radius: 50%;
-      animation: spin 0.75s linear infinite;
-      display: inline-block;
-    }
+    .btn-spinner { width: 18px; height: 18px; border: 2.5px solid rgba(255, 255, 255, 0.35); border-top-color: #ffffff; border-radius: 50%; animation: spin 0.75s linear infinite; display: inline-block; }
     .loading-overlay, .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.48);
-      backdrop-filter: blur(3px);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      z-index: 9999;
-      padding: 16px;
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.48); backdrop-filter: blur(3px);
+      display: flex; align-items: center; justify-content: center; z-index: 9999; padding: 16px;
     }
-    .loading-modal {
-      background: #ffffff;
-      border-radius: 20px;
-      overflow: hidden;
-      max-width: 365px;
-      width: 100%;
-      text-align: center;
-      box-shadow: 0 18px 44px rgba(15, 23, 42, 0.22);
-      border: 1px solid var(--border);
-    }
-    .loading-top-bar {
-      height: 6px;
-      background: linear-gradient(90deg, #25408f 0%, #0f766e 50%, #25D366 100%);
-    }
-    .loading-body {
-      padding: 26px 28px 28px;
-      background: linear-gradient(180deg, #f0fdfa 0%, #ffffff 45%);
-    }
-    .manage-modal {
-      background: #ffffff;
-      border-radius: 18px;
-      padding: 24px;
-      max-width: 480px;
-      width: 100%;
-      max-height: 88vh;
-      overflow-y: auto;
-      box-shadow: 0 18px 44px rgba(15, 23, 42, 0.22);
-      border: 1px solid var(--border);
-    }
-    .modal-spinner {
-      width: 50px;
-      height: 50px;
-      border: 4px solid #ccfbf1;
-      border-top-color: var(--primary);
-      border-right-color: var(--brand-blue);
-      border-radius: 50%;
-      animation: spin 0.85s linear infinite;
-      margin: 0 auto 14px;
-    }
-    .loading-pill {
-      display: inline-block;
-      background: #ffffff;
-      border: 1px solid #99f6e4;
-      color: var(--primary);
-      font-size: 12px;
-      font-weight: 700;
-      padding: 3px 11px;
-      border-radius: 999px;
-      margin-bottom: 12px;
-    }
-    .loading-title {
-      font-size: 16px;
-      font-weight: 700;
-      color: var(--text);
-      line-height: 1.65;
-      margin: 0 0 16px;
-    }
-    .loading-sub {
-      font-size: 14.5px;
-      color: #0f766e;
-      line-height: 1.65;
-      margin: 0;
-      font-weight: 700;
-    }
-    @keyframes spin {
-      to { transform: rotate(360deg); }
-    }
+    .loading-modal { background: #ffffff; border-radius: 20px; overflow: hidden; max-width: 365px; width: 100%; text-align: center; box-shadow: 0 18px 44px rgba(15, 23, 42, 0.22); border: 1px solid var(--border); }
+    .loading-top-bar { height: 6px; background: linear-gradient(90deg, #1e3a8a 0%, #0f766e 50%, #16a34a 100%); }
+    .loading-body { padding: 26px 28px 28px; background: linear-gradient(180deg, #f0fdfa 0%, #ffffff 45%); }
+    .manage-modal { background: #ffffff; border-radius: 18px; padding: 24px; max-width: 480px; width: 100%; max-height: 88vh; overflow-y: auto; box-shadow: 0 18px 44px rgba(15, 23, 42, 0.22); border: 1px solid var(--border); }
+    .modal-spinner { width: 50px; height: 50px; border: 4px solid #ccfbf1; border-top-color: var(--primary); border-right-color: var(--brand-blue); border-radius: 50%; animation: spin 0.85s linear infinite; margin: 0 auto 14px; }
+    .loading-pill { display: inline-block; background: #ffffff; border: 1px solid #99f6e4; color: var(--primary); font-size: 12px; font-weight: 700; padding: 3px 11px; border-radius: 999px; margin-bottom: 12px; }
+    .loading-title { font-size: 16px; font-weight: 700; color: var(--text); line-height: 1.65; margin: 0 0 16px; }
+    .loading-sub { font-size: 14.5px; color: #0f766e; line-height: 1.65; margin: 0; font-weight: 700; }
+    @keyframes spin { to { transform: rotate(360deg); } }
 
-    .booking-item-card {
-      background: #f8fafc;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px 16px;
-      margin-top: 12px;
-    }
-    .booking-item-actions {
-      display: flex;
-      gap: 8px;
-      margin-top: 10px;
-      flex-wrap: wrap;
-    }
-    .btn-sm-primary {
-      padding: 8px 14px;
-      border-radius: 8px;
-      border: none;
-      background: var(--primary);
-      color: #fff;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .btn-sm-danger {
-      padding: 8px 14px;
-      border-radius: 8px;
-      border: 1px solid #fecaca;
-      background: #fef2f2;
-      color: var(--danger);
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .btn-sm-danger:hover {
-      background: #fee2e2;
-    }
-    .reschedule-panel {
-      margin-top: 12px;
-      padding-top: 12px;
-      border-top: 1px dashed var(--border);
-    }
+    .booking-item-card { background: #f8fafc; border: 1.5px solid var(--border); border-radius: 12px; padding: 14px 16px; margin-top: 12px; }
+    .booking-item-actions { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+    .btn-sm-primary { padding: 8px 14px; border-radius: 8px; border: none; background: var(--primary); color: #fff; font-size: 13px; font-weight: 700; cursor: pointer; }
+    .btn-sm-danger { padding: 8px 14px; border-radius: 8px; border: 1px solid #fecaca; background: #fef2f2; color: var(--danger); font-size: 13px; font-weight: 700; cursor: pointer; }
+    .btn-sm-danger:hover { background: #fee2e2; }
+    .reschedule-panel { margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--border); }
 
-    .error-banner {
-      background: #fef2f2;
-      color: #b91c1c;
-      border: 1px solid #fecaca;
-      padding: 11px 14px;
-      border-radius: 10px;
-      font-size: 14px;
-      margin-bottom: 12px;
-      display: none;
-    }
-    .success-banner {
-      background: #f0fdf4;
-      color: #166534;
-      border: 1px solid #bbf7d0;
-      padding: 11px 14px;
-      border-radius: 10px;
-      font-size: 13.5px;
-      margin-top: 12px;
-    }
-    .summary-box {
-      background: #f8fafc;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px 18px;
-      margin: 14px 0;
-      line-height: 1.85;
-      font-size: 14px;
-    }
-    .info-tip-box {
-      background: #f0fdfa;
-      border: 1px solid #99f6e4;
-      color: #0f766e;
-      border-radius: 10px;
-      padding: 10px 14px;
-      font-size: 12.5px;
-      line-height: 1.65;
-      margin-bottom: 12px;
-    }
-    .policy-tip-box {
-      background: #fffbeb;
-      border: 1px solid #fde68a;
-      color: #92400e;
-      border-radius: 10px;
-      padding: 10px 14px;
-      font-size: 12.5px;
-      line-height: 1.65;
-      margin-bottom: 14px;
-    }
+    .error-banner { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; padding: 11px 14px; border-radius: 10px; font-size: 14px; font-weight: 600; margin-bottom: 12px; display: none; }
+    .success-banner { background: #f0fdf4; color: #166534; border: 1px solid #bbf7d0; padding: 11px 14px; border-radius: 10px; font-size: 13.5px; font-weight: 600; margin-top: 12px; }
+    .summary-box { background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 15px 18px; margin: 14px 0; line-height: 1.9; font-size: 14.5px; }
+    .info-tip-box { background: #f0fdfa; border: 1px solid #99f6e4; color: #0f766e; border-radius: 10px; padding: 10px 14px; font-size: 13px; line-height: 1.65; margin-bottom: 12px; }
+    .door-tip-box { background: #fffbeb; border: 1px solid #fcd34d; color: #78350f; border-radius: 10px; padding: 11px 14px; font-size: 13px; line-height: 1.65; margin-bottom: 12px; }
+    .policy-tip-box { background: #f8fafc; border: 1px solid var(--border); color: var(--text-secondary); border-radius: 10px; padding: 11px 14px; font-size: 13px; line-height: 1.7; margin-bottom: 16px; }
     .hidden { display: none !important; }
   </style>
 </head>
@@ -751,7 +224,7 @@
 
         <div id="fullClinicInfoBox" class="clinic-info-box">
           <div class="clinic-services">痛症復康｜頌缽治療｜筋膜放鬆</div>
-          <div class="clinic-services" style="font-size:14px;color:var(--primary);">項目：找回身體平衡之旅</div>
+          <div class="service-pill">我的項目：找回身體平衡之旅</div>
           <div id="fullClinicVerse" class="clinic-verse">
             "A cheerful heart is good medicine" Proverbs 17:22<br>
             「喜樂的心乃是良藥」箴言 17:22
@@ -771,7 +244,6 @@
         </p>
       </div>
 
-      <!-- 按鈕排序：IG -> WhatsApp -> 更改／取消預約 -->
       <div id="fullHeaderActions" class="action-btn-row">
         <a class="ig-btn" href="https://www.instagram.com/physio.kartik/" target="_blank" rel="noopener">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
@@ -813,6 +285,7 @@
             <div id="slotsDateHeading" class="slots-pane-title">請選擇日期</div>
             <span id="syncBadge" class="sync-badge"></span>
           </div>
+          <div class="slots-service-tag">我的項目：找回身體平衡之旅（1 小時）</div>
           <div id="slotsContainer" class="slots-list">
             <div class="empty-box" style="grid-column: 1 / -1;">正在載入可預約時間...</div>
           </div>
@@ -822,7 +295,7 @@
       <div id="detailsCard" class="form-card hidden">
         <div id="errorBanner" class="error-banner"></div>
         <div class="form-header-row">
-          <h3 style="margin:0;font-size:16px;">
+          <h3 style="margin:0;font-size:16.5px;">
             確認預約資料（<span id="selectedSummaryText"></span>）
           </h3>
         </div>
@@ -867,7 +340,7 @@
     </div>
 
     <div id="successCard" class="form-card hidden">
-      <div style="text-align:center;padding-bottom:14px;border-bottom:1px solid var(--border);">
+      <div style="text-align:center;padding-bottom:14px;border-bottom:1px solid #e2e8f0;">
         <a class="brand-home-link" href="https://kartiklung.github.io/The-Lost-and-Found-Clinic/" title="返回預約主頁">
           <img
             class="brand-logo"
@@ -884,7 +357,7 @@
         </div>
       </div>
 
-      <h2 style="margin:16px 0 6px;font-size:18px;">✅ 預約已確認！</h2>
+      <h2 style="margin:16px 0 10px;font-size:18.5px;">✅ 預約已確認！</h2>
       <div id="emailSentNotice" class="info-tip-box"></div>
       <div id="summaryBox" class="summary-box"></div>
 
@@ -897,12 +370,16 @@
         </a>
       </div>
 
-      <div class="policy-tip-box">
-        <strong>門面提示：</strong>去到 501 室時，鋪頭門面顯示為 「NAP Not A Pain」（唔係「悠也治療中心」招牌），請放心按鈴。<br>
-        <strong>診前須知及改期政策：</strong>建議著寬鬆衫褲方便評估及治療；如需更改或取消預約，請盡早通知。
+      <div class="door-tip-box">
+        <strong>門面提示：</strong>去到 501 室時，鋪頭門面顯示為 「NAP Not A Pain」（唔係「悠也治療中心」招牌），請放心按鈴。
       </div>
 
-      <!-- 確認頁按鈕置中，次序：IG -> WhatsApp -> 更改／取消預約 -->
+      <div class="policy-tip-box">
+        <strong>診前須知及改期政策：</strong><br>
+        • 建議著寬鬆衫褲方便評估及治療。<br>
+        • 如需更改或取消預約，請盡早透過系統或 WhatsApp 通知，方便安排。
+      </div>
+
       <div class="action-btn-row" style="justify-content:center;">
         <a class="ig-btn" href="https://www.instagram.com/physio.kartik/" target="_blank" rel="noopener">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
@@ -932,6 +409,7 @@
     let viewMonth = null;
     let availabilityMap = {};
     let monthSlotsCache = {};
+    let availableDatesCache = null;
     let selectedDateStr = null;
     let selectedMinutes = null;
     let selectedRangeLabel = null;
@@ -991,10 +469,7 @@
         } catch (e) {}
 
         localStorage.setItem(CLIENT_PROFILE_KEY, JSON.stringify({
-          name: name,
-          phone: phone,
-          email: email,
-          firstVisit: firstVisit,
+          name, phone, email, firstVisit,
           completedBooking: isCompletedBooking || prevCompleted,
           updatedAt: Date.now()
         }));
@@ -1100,9 +575,7 @@
 
         const inRange = dateObj >= minDate && dateObj <= maxDate && OPEN_DAYS.includes(dateObj.getDay());
         btn.disabled = !inRange;
-        if (inRange) {
-          btn.onclick = () => selectDate(ymd);
-        }
+        if (inRange) btn.onclick = () => selectDate(ymd);
         grid.appendChild(btn);
       }
     }
@@ -1174,11 +647,7 @@
       }
 
       try {
-        const qs = new URLSearchParams({
-          action: 'bundle',
-          year: String(year),
-          month: String(monthIndex)
-        });
+        const qs = new URLSearchParams({ action: 'bundle', year: String(year), month: String(monthIndex) });
         if (preferredDate) qs.set('preferredDate', preferredDate);
 
         const resp = await fetch(`${API_URL}?${qs.toString()}`);
@@ -1201,9 +670,7 @@
     }
 
     function renderSlotsForDate(ymd, slots) {
-      document.getElementById('slotsDateHeading').textContent =
-        `${formatDateWithWeekdayJS(ymd)} 可預約時間`;
-
+      document.getElementById('slotsDateHeading').textContent = `${formatDateWithWeekdayJS(ymd)} 可預約時間`;
       const container = document.getElementById('slotsContainer');
       container.innerHTML = '';
 
@@ -1240,9 +707,7 @@
         return;
       }
 
-      document.getElementById('slotsDateHeading').textContent =
-        `${formatDateWithWeekdayJS(ymd)} 可預約時間`;
-
+      document.getElementById('slotsDateHeading').textContent = `${formatDateWithWeekdayJS(ymd)} 可預約時間`;
       const container = document.getElementById('slotsContainer');
       container.innerHTML = '<div class="empty-box" style="grid-column: 1 / -1;">正在查詢可用時段...</div>';
 
@@ -1305,26 +770,11 @@
 
       saveClientDraft(false);
 
-      if (!selectedDateStr || selectedMinutes === null) {
-        showError('請先選擇預約日期及時間。');
-        return;
-      }
-      if (!name) {
-        showError('請輸入你嘅稱呼或姓名。');
-        return;
-      }
-      if (!phone) {
-        showError('請輸入你嘅香港手提電話號碼。');
-        return;
-      }
-      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-        showError('請輸入有效嘅電郵地址。');
-        return;
-      }
-      if (!firstVisit) {
-        showError('請選擇「請問你係第一次見我嗎？」（是／不是）。');
-        return;
-      }
+      if (!selectedDateStr || selectedMinutes === null) { showError('請先選擇預約日期及時間。'); return; }
+      if (!name) { showError('請輸入你嘅稱呼或姓名。'); return; }
+      if (!phone) { showError('請輸入你嘅香港手提電話號碼。'); return; }
+      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showError('請輸入有效嘅電郵地址。'); return; }
+      if (!firstVisit) { showError('請選擇「請問你係第一次見我嗎？」（是／不是）。'); return; }
 
       setSubmittingLoading(true);
 
@@ -1333,19 +783,15 @@
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({
-            action: 'book',
-            date: selectedDateStr,
-            minutes: selectedMinutes,
-            name,
-            phone,
-            email,
-            firstVisit
+            action: 'book', date: selectedDateStr, minutes: selectedMinutes,
+            name, phone, email, firstVisit
           })
         });
         const res = await resp.json();
         setSubmittingLoading(false);
 
         try { localStorage.removeItem(getLocalBundleKey(viewYear, viewMonth)); } catch (e) {}
+        availableDatesCache = null;
 
         if (!res.ok) {
           showError(res.message);
@@ -1376,12 +822,8 @@
         <strong>項目：</strong>${escapeHtml(b.typeLabel)}<br>
         <strong>第一次見面：</strong>${escapeHtml(b.firstVisitLabel)}
       `;
-      if (b.googleCalUrl) {
-        document.getElementById('googleCalBtn').href = b.googleCalUrl;
-      }
-      if (b.icsDataUri) {
-        document.getElementById('icsCalBtn').href = b.icsDataUri;
-      }
+      if (b.googleCalUrl) document.getElementById('googleCalBtn').href = b.googleCalUrl;
+      if (b.icsDataUri) document.getElementById('icsCalBtn').href = b.icsDataUri;
       document.getElementById('successCard').classList.remove('hidden');
     }
 
@@ -1392,9 +834,7 @@
       document.getElementById('manageFeedback').innerHTML = '';
       document.getElementById('manageResultsList').innerHTML = '';
       document.getElementById('manageModalBackdrop').classList.remove('hidden');
-      if (input.value.trim().length >= 8) {
-        lookupBookings();
-      }
+      if (input.value.trim().length >= 8) lookupBookings();
     }
 
     function closeManageModal() {
@@ -1437,27 +877,23 @@
 
         listEl.innerHTML = res.bookings.map((b, idx) => `
           <div class="booking-item-card" id="bkCard_${idx}">
-            <div style="font-weight:700;font-size:15px;color:#0f172a;">日期：${escapeHtml(b.dateCN)}</div>
+            <div style="font-weight:800;font-size:15px;color:#0f172a;">日期：${escapeHtml(b.dateCN)}</div>
             <div style="font-weight:700;color:var(--primary);margin-top:2px;">時間：${escapeHtml(b.timeDisplay)}</div>
-            <div style="font-size:13px;color:var(--muted);margin-top:3px;">稱呼：${escapeHtml(b.name)}</div>
+            <div style="font-size:13.5px;color:var(--muted);margin-top:3px;">稱呼：${escapeHtml(b.name)}</div>
             <div class="booking-item-actions">
-              <button type="button" class="btn-sm-primary" onclick="toggleRescheduleBox(${idx})">
-                更改日期／時間
-              </button>
-              <button type="button" class="btn-sm-danger" onclick="confirmCancelBooking('${escapeHtml(b.eventId)}', '${escapeHtml(b.phone)}')">
-                取消預約
-              </button>
+              <button type="button" class="btn-sm-primary" onclick="toggleRescheduleBox(${idx})">更改日期／時間</button>
+              <button type="button" class="btn-sm-danger" onclick="confirmCancelBooking('${escapeHtml(b.eventId)}', '${escapeHtml(b.phone)}')">取消預約</button>
             </div>
             <div id="reschedBox_${idx}" class="reschedule-panel hidden">
-              <label style="display:block;font-size:12.5px;font-weight:600;margin-bottom:5px;">選擇新日期：</label>
-              <input type="date" id="reschedDate_${idx}" min="${minDateStr}" max="${maxDateStr}" onchange="loadRescheduleSlots(${idx})">
-              <label style="display:block;font-size:12.5px;font-weight:600;margin:8px 0 5px;">選擇新時間（1 小時）：</label>
+              <label style="display:block;font-size:13px;font-weight:700;margin-bottom:5px;">選擇可預約新日期：</label>
+              <select id="reschedDate_${idx}" onchange="onRescheduleDateChange(${idx})">
+                <option value="">正在載入可預約日期...</option>
+              </select>
+              <label style="display:block;font-size:13px;font-weight:700;margin:10px 0 5px;">選擇新時間（1 小時）：</label>
               <select id="reschedSlot_${idx}">
                 <option value="">請先選擇新日期</option>
               </select>
-              <button type="button" class="submit-btn" style="margin-top:10px;padding:10px;font-size:14px;" onclick="submitReschedule(${idx}, '${escapeHtml(b.eventId)}', '${escapeHtml(b.phone)}')">
-                確認更改時間
-              </button>
+              <button type="button" class="submit-btn" style="margin-top:12px;padding:10px;font-size:14.5px;" onclick="submitReschedule(${idx}, '${escapeHtml(b.eventId)}', '${escapeHtml(b.phone)}')">確認更改時間</button>
             </div>
           </div>
         `).join('');
@@ -1469,30 +905,48 @@
       }
     }
 
-    function toggleRescheduleBox(idx) {
+    async function toggleRescheduleBox(idx) {
       const box = document.getElementById(`reschedBox_${idx}`);
-      if (box) box.classList.toggle('hidden');
+      if (!box) return;
+      const willOpen = box.classList.contains('hidden');
+      box.classList.toggle('hidden');
+      if (!willOpen) return;
+
+      const dateSelect = document.getElementById(`reschedDate_${idx}`);
+      if (!availableDatesCache) {
+        dateSelect.innerHTML = '<option value="">正在載入可預約日期...</option>';
+        try {
+          const qs = new URLSearchParams({ action: 'available_dates' });
+          const resp = await fetch(`${API_URL}?${qs.toString()}`);
+          const res = await resp.json();
+          availableDatesCache = (res && res.ok && Array.isArray(res.dates)) ? res.dates : [];
+        } catch (e) {
+          availableDatesCache = [];
+        }
+      }
+
+      if (!availableDatesCache || availableDatesCache.length === 0) {
+        dateSelect.innerHTML = '<option value="">暫時未有其他可預約日期</option>';
+        return;
+      }
+
+      dateSelect.innerHTML =
+        '<option value="">請選擇可預約日期</option>' +
+        availableDatesCache.map(d => `<option value="${escapeHtml(d.date)}">${escapeHtml(d.label)}</option>`).join('');
     }
 
-    async function loadRescheduleSlots(idx) {
+    function onRescheduleDateChange(idx) {
       const dateVal = document.getElementById(`reschedDate_${idx}`).value;
-      const selectEl = document.getElementById(`reschedSlot_${idx}`);
-      if (!dateVal) return;
-
-      selectEl.innerHTML = '<option value="">正在載入可用時段...</option>';
-      try {
-        const qs = new URLSearchParams({ action: 'slots', date: dateVal });
-        const resp = await fetch(`${API_URL}?${qs.toString()}`);
-        const res = await resp.json();
-        if (!res || !res.ok || !res.slots || res.slots.length === 0) {
-          selectEl.innerHTML = `<option value="">${escapeHtml((res && res.reason) || '當日已冇可用時段')}</option>`;
-          return;
-        }
-        selectEl.innerHTML = res.slots.map(s =>
-          `<option value="${s.minutes}">${escapeHtml(s.rangeDisplay)}</option>`
-        ).join('');
-      } catch (e) {
-        selectEl.innerHTML = '<option value="">載入失敗，請重試</option>';
+      const slotSelect = document.getElementById(`reschedSlot_${idx}`);
+      if (!dateVal) {
+        slotSelect.innerHTML = '<option value="">請先選擇新日期</option>';
+        return;
+      }
+      const found = (availableDatesCache || []).find(d => d.date === dateVal);
+      if (found && Array.isArray(found.slots) && found.slots.length > 0) {
+        slotSelect.innerHTML = found.slots.map(s => `<option value="${s.minutes}">${escapeHtml(s.rangeDisplay)}</option>`).join('');
+      } else {
+        slotSelect.innerHTML = '<option value="">當日已冇可用時段</option>';
       }
     }
 
@@ -1511,13 +965,7 @@
         const resp = await fetch(API_URL, {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({
-            action: 'reschedule',
-            eventId,
-            phone,
-            newDate,
-            newMinutes: Number(newMinutes)
-          })
+          body: JSON.stringify({ action: 'reschedule', eventId, phone, newDate, newMinutes: Number(newMinutes) })
         });
         const res = await resp.json();
         setSubmittingLoading(false);
@@ -1528,6 +976,7 @@
         }
 
         try { localStorage.removeItem(getLocalBundleKey(viewYear, viewMonth)); } catch (e) {}
+        availableDatesCache = null;
         loadMonthBundle(viewYear, viewMonth, selectedDateStr);
         feedback.innerHTML = `<div class="success-banner">${escapeHtml(res.message)}</div>`;
         lookupBookings();
@@ -1546,11 +995,7 @@
         const resp = await fetch(API_URL, {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({
-            action: 'cancel',
-            eventId,
-            phone
-          })
+          body: JSON.stringify({ action: 'cancel', eventId, phone })
         });
         const res = await resp.json();
         setSubmittingLoading(false);
@@ -1561,6 +1006,7 @@
         }
 
         try { localStorage.removeItem(getLocalBundleKey(viewYear, viewMonth)); } catch (e) {}
+        availableDatesCache = null;
         loadMonthBundle(viewYear, viewMonth, selectedDateStr);
         feedback.innerHTML = `<div class="success-banner">${escapeHtml(res.message)}</div>`;
         lookupBookings();
