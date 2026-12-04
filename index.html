@@ -145,9 +145,13 @@
     .submit-btn:disabled { background: #64748b; cursor: not-allowed; }
 
     .btn-spinner { width: 18px; height: 18px; border: 2.5px solid rgba(255, 255, 255, 0.35); border-top-color: #ffffff; border-radius: 50%; animation: spin 0.75s linear infinite; display: inline-block; }
-    .loading-overlay, .modal-backdrop {
+    .modal-backdrop {
       position: fixed; inset: 0; background: rgba(15, 23, 42, 0.48); backdrop-filter: blur(3px);
       display: flex; align-items: center; justify-content: center; z-index: 9999; padding: 16px;
+    }
+    .loading-overlay {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); backdrop-filter: blur(3px);
+      display: flex; align-items: center; justify-content: center; z-index: 10050; padding: 16px;
     }
     .loading-modal { background: #ffffff; border-radius: 20px; overflow: hidden; max-width: 365px; width: 100%; text-align: center; box-shadow: 0 18px 44px rgba(15, 23, 42, 0.22); border: 1px solid var(--border); }
     .loading-top-bar { height: 6px; background: linear-gradient(90deg, #1e3a8a 0%, #0f766e 50%, #16a34a 100%); }
