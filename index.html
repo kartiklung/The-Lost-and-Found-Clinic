@@ -225,6 +225,26 @@
       background: var(--primary-soft);
     }
 
+    .cal-add-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 14px;
+      border-radius: 9px;
+      background: var(--primary);
+      color: #fff;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      border: 1.5px solid var(--primary);
+    }
+    .cal-add-btn.secondary {
+      background: #ffffff;
+      color: var(--primary);
+    }
+
     .scheduler-card {
       background: var(--card);
       border-radius: 16px;
@@ -659,6 +679,26 @@
       line-height: 1.85;
       font-size: 14px;
     }
+    .info-tip-box {
+      background: #f0fdfa;
+      border: 1px solid #99f6e4;
+      color: #0f766e;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 12.5px;
+      line-height: 1.65;
+      margin-bottom: 12px;
+    }
+    .policy-tip-box {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      color: #92400e;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 12.5px;
+      line-height: 1.65;
+      margin-bottom: 14px;
+    }
     .hidden { display: none !important; }
   </style>
 </head>
@@ -711,8 +751,9 @@
 
         <div id="fullClinicInfoBox" class="clinic-info-box">
           <div class="clinic-services">痛症復康｜頌缽治療｜筋膜放鬆</div>
+          <div class="clinic-services" style="font-size:14px;color:var(--primary);">項目：找回身體平衡之旅</div>
           <div id="fullClinicVerse" class="clinic-verse">
-            「A cheerful heart is good medicine」Proverbs 17:22<br>
+            "A cheerful heart is good medicine" Proverbs 17:22<br>
             「喜樂的心乃是良藥」箴言 17:22
           </div>
           <div id="fullClinicMission" class="clinic-mission">
@@ -721,15 +762,16 @@
           </div>
           <div class="clinic-address">
             診所地址：香港九龍荔枝角青山道495號誠信中心5樓501室<br>
-            Address：Room 501, 5/F, Sing Shun Centre, 495 Castle Peak Rd, Lai Chi Kok
+            Address: Room 501, 5/F, Sing Shun Centre, 495 Castle Peak Rd, Lai Chi Kok
           </div>
         </div>
 
         <p id="fullHoursSubtitle" class="subtitle">
-          營業時間：星期一至五 11:00 – 23:00
+          營業時間：星期一至星期五 11:00 – 23:00
         </p>
       </div>
 
+      <!-- 按鈕排序：IG -> WhatsApp -> 更改／取消預約 -->
       <div id="fullHeaderActions" class="action-btn-row">
         <a class="ig-btn" href="https://www.instagram.com/physio.kartik/" target="_blank" rel="noopener">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
@@ -755,13 +797,13 @@
             <button type="button" id="nextMonthBtn" class="cal-nav-btn" onclick="changeMonth(1)">›</button>
           </div>
           <div class="cal-weekdays">
-            <div class="cal-weekday">日</div>
-            <div class="cal-weekday">一</div>
-            <div class="cal-weekday">二</div>
-            <div class="cal-weekday">三</div>
-            <div class="cal-weekday">四</div>
-            <div class="cal-weekday">五</div>
-            <div class="cal-weekday">六</div>
+            <div class="cal-weekday">星期日</div>
+            <div class="cal-weekday">星期一</div>
+            <div class="cal-weekday">星期二</div>
+            <div class="cal-weekday">星期三</div>
+            <div class="cal-weekday">星期四</div>
+            <div class="cal-weekday">星期五</div>
+            <div class="cal-weekday">星期六</div>
           </div>
           <div id="calDays" class="cal-days"></div>
         </div>
@@ -838,13 +880,30 @@
         <div class="clinic-services" style="margin-top:8px;">痛症復康｜頌缽治療｜筋膜放鬆</div>
         <div class="clinic-address" style="margin-top:4px;">
           香港九龍荔枝角青山道495號誠信中心5樓501室<br>
-          Room 501, 5/F, Sing Shun Centre, 495 Castle Peak Rd, Lai Chi Kok
+          Address: Room 501, 5/F, Sing Shun Centre, 495 Castle Peak Rd, Lai Chi Kok
         </div>
       </div>
 
       <h2 style="margin:16px 0 6px;font-size:18px;">✅ 預約已確認！</h2>
+      <div id="emailSentNotice" class="info-tip-box"></div>
       <div id="summaryBox" class="summary-box"></div>
-      <div class="action-btn-row" style="justify-content:flex-start;">
+
+      <div class="action-btn-row" style="justify-content:center;margin-bottom:14px;">
+        <a id="googleCalBtn" class="cal-add-btn" href="#" target="_blank" rel="noopener">
+          加入 Google 日曆（1日前提醒）
+        </a>
+        <a id="icsCalBtn" class="cal-add-btn secondary" href="#" download="booking.ics">
+          加入 Apple / Outlook 日曆
+        </a>
+      </div>
+
+      <div class="policy-tip-box">
+        <strong>門面提示：</strong>去到 501 室時，鋪頭門面顯示為 「NAP Not A Pain」（唔係「悠也治療中心」招牌），請放心按鈴。<br>
+        <strong>診前須知及改期政策：</strong>建議著寬鬆衫褲方便評估及治療；如需更改或取消預約，請盡早通知。
+      </div>
+
+      <!-- 確認頁按鈕置中，次序：IG -> WhatsApp -> 更改／取消預約 -->
+      <div class="action-btn-row" style="justify-content:center;">
         <a class="ig-btn" href="https://www.instagram.com/physio.kartik/" target="_blank" rel="noopener">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
           <span>IG @physio.kartik · 睇我IG</span>
@@ -985,6 +1044,12 @@
     function parseYMD(str) {
       const [y, m, d] = str.split('-').map(Number);
       return new Date(y, m - 1, d);
+    }
+
+    function formatDateWithWeekdayJS(str) {
+      const d = parseYMD(str);
+      const weekdays = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
+      return `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日（${weekdays[d.getDay()]}）`;
     }
 
     function toYMD(year, monthIndex, day) {
@@ -1136,10 +1201,8 @@
     }
 
     function renderSlotsForDate(ymd, slots) {
-      const d = parseYMD(ymd);
-      const weekdays = ['日', '一', '二', '三', '四', '五', '六'];
       document.getElementById('slotsDateHeading').textContent =
-        `${ymd}（週${weekdays[d.getDay()]}）可預約時間`;
+        `${formatDateWithWeekdayJS(ymd)} 可預約時間`;
 
       const container = document.getElementById('slotsContainer');
       container.innerHTML = '';
@@ -1177,10 +1240,8 @@
         return;
       }
 
-      const d = parseYMD(ymd);
-      const weekdays = ['日', '一', '二', '三', '四', '五', '六'];
       document.getElementById('slotsDateHeading').textContent =
-        `${ymd}（週${weekdays[d.getDay()]}）可預約時間`;
+        `${formatDateWithWeekdayJS(ymd)} 可預約時間`;
 
       const container = document.getElementById('slotsContainer');
       container.innerHTML = '<div class="empty-box" style="grid-column: 1 / -1;">正在查詢可用時段...</div>';
@@ -1205,7 +1266,7 @@
       btnEl.classList.add('selected');
       selectedMinutes = minutes;
       selectedRangeLabel = rangeLabel;
-      document.getElementById('selectedSummaryText').textContent = `${selectedDateStr} ${rangeLabel}（1 小時）`;
+      document.getElementById('selectedSummaryText').textContent = `${formatDateWithWeekdayJS(selectedDateStr)} ${rangeLabel}（1 小時）`;
       restoreClientProfile();
       document.getElementById('detailsCard').classList.remove('hidden');
       hideError();
@@ -1249,19 +1310,19 @@
         return;
       }
       if (!name) {
-        showError('請輸入你的稱呼或姓名。');
+        showError('請輸入你嘅稱呼或姓名。');
         return;
       }
       if (!phone) {
-        showError('請輸入你的香港手提電話號碼。');
+        showError('請輸入你嘅香港手提電話號碼。');
         return;
       }
       if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-        showError('請輸入有效的電郵地址。');
+        showError('請輸入有效嘅電郵地址。');
         return;
       }
       if (!firstVisit) {
-        showError('請選擇「請問你是第一次見我嗎？」（是／不是）。');
+        showError('請選擇「請問你係第一次見我嗎？」（是／不是）。');
         return;
       }
 
@@ -1304,15 +1365,23 @@
     function showSuccess(b) {
       document.getElementById('fullHeaderCard').classList.add('hidden');
       document.getElementById('mainBookingArea').classList.add('hidden');
+      document.getElementById('emailSentNotice').innerHTML =
+        `確認電郵已發送至 <strong>${escapeHtml(b.email)}</strong>，如未收到請檢查垃圾郵件箱（Spam / Junk）。`;
       document.getElementById('summaryBox').innerHTML = `
         <strong>稱呼：</strong>${escapeHtml(b.name)}<br>
         <strong>電話：</strong>${escapeHtml(b.phone)}<br>
         <strong>電郵：</strong>${escapeHtml(b.email)}<br>
-        <strong>日期：</strong>${escapeHtml(b.date)}<br>
+        <strong>日期：</strong>${escapeHtml(b.dateDisplay || formatDateWithWeekdayJS(b.date))}<br>
         <strong>時間：</strong>${escapeHtml(b.bookingTime)}<br>
         <strong>項目：</strong>${escapeHtml(b.typeLabel)}<br>
         <strong>第一次見面：</strong>${escapeHtml(b.firstVisitLabel)}
       `;
+      if (b.googleCalUrl) {
+        document.getElementById('googleCalBtn').href = b.googleCalUrl;
+      }
+      if (b.icsDataUri) {
+        document.getElementById('icsCalBtn').href = b.icsDataUri;
+      }
       document.getElementById('successCard').classList.remove('hidden');
     }
 
@@ -1346,7 +1415,7 @@
       btn.disabled = true;
       btn.textContent = '查詢中...';
       feedback.innerHTML = '';
-      listEl.innerHTML = '<div class="empty-box">正在查詢你的預約紀錄...</div>';
+      listEl.innerHTML = '<div class="empty-box">正在查詢你嘅預約紀錄...</div>';
 
       try {
         const qs = new URLSearchParams({ action: 'lookup', phone });
