@@ -64,7 +64,6 @@
 
     .clinic-info-box { width: 100%; max-width: 680px; padding-top: 10px; border-top: 1px solid #e2e8f0; display: flex; flex-direction: column; gap: 6px; }
     .clinic-services { font-size: 15.5px; font-weight: 800; color: var(--brand-blue); letter-spacing: 0.8px; margin: 2px 0; }
-    .service-pill { display: inline-block; margin: 2px auto 0; padding: 5px 14px; border-radius: 999px; background: var(--primary-soft); border: 1px solid #99f6e4; color: var(--primary); font-size: 13.5px; font-weight: 700; }
     .clinic-verse { font-size: 13.5px; color: var(--text-secondary); line-height: 1.6; margin: 3px 0; }
     .clinic-mission { font-size: 14px; color: var(--text); font-weight: 600; line-height: 1.6; margin: 2px 0; }
     .clinic-address { font-size: 13px; color: #475569; line-height: 1.6; margin: 4px 0 0; }
@@ -383,8 +382,8 @@
 
       <div class="policy-tip-box">
         <strong>診前須知及改期政策：</strong><br>
-        • 建議著寬鬆衫褲方便評估及治療。<br>
-        • 如需更改或取消預約，請盡早透過系統或 WhatsApp 通知，方便安排。
+- 建議著寬鬆衫褲方便評估及治療。<br>
+- 如需更改或取消預約，請盡早透過系統或 WhatsApp 通知，方便安排。
       </div>
 
       <div class="action-btn-row" style="justify-content:center;">
@@ -594,7 +593,7 @@
     }
 
     function getLocalBundleKey(year, monthIndex) {
-      return `NAP_BOOKING_BUNDLE_V2_${year}_${monthIndex}`;
+      return `NAP_BOOKING_BUNDLE_V3_${year}_${monthIndex}`;
     }
 
     function applyBundleData(bundle, year, monthIndex, preferredDate) {
