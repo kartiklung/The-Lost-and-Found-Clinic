@@ -4,8 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>CMS – The Lost and Found Clinic</title>
-  <link rel="icon" href="small logo.jpeg?v=2" />
-<link rel="shortcut icon" href="small logo.jpeg?v=2" />
+  <link rel="icon" href="small%20logo.jpeg?v=3" />
+  <link rel="shortcut icon" href="small%20logo.jpeg?v=3" />
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     :root {
@@ -97,7 +97,7 @@
         </div>
       </div>
 
-      <!-- 搜尋欄＋即時 Dropdown -->
+      <!-- 搜尋欄＋即時 Dropdown（支援完整 HKID 搜尋） -->
       <div class="flex-1 max-w-md relative" id="search-container">
         <div class="flex gap-2">
           <input id="global-search" type="text" autocomplete="off" placeholder="Search Name, Phone, HKID, ID..."
@@ -214,7 +214,7 @@
   </main>
 </div>
 
-<!-- ==================== 3. ADD / EDIT PATIENT MODAL (統一新朋友問卷風格) ==================== -->
+<!-- ==================== 3. ADD / EDIT PATIENT MODAL ==================== -->
 <div id="modal-patient" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
   <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[92vh] overflow-y-auto p-6 shadow-2xl border border-sky-100">
     <div class="flex justify-between items-center mb-4 pb-3 border-b border-slate-100">
@@ -224,7 +224,6 @@
     <form id="form-admin-patient" onsubmit="saveAdminPatient(event)" class="space-y-4 text-sm">
       <input type="hidden" name="Patient_ID" />
 
-      <!-- 姓名 -->
       <div class="grid md:grid-cols-2 gap-3">
         <div>
           <label class="text-xs text-slate-600 font-medium">*英文姓名 (English Name)</label>
@@ -236,7 +235,6 @@
         </div>
       </div>
 
-      <!-- 出生日期 (年/月/日) ＋ 聯絡電話 -->
       <div class="grid md:grid-cols-12 gap-3">
         <div class="md:col-span-7">
           <label class="text-xs text-slate-600 font-medium">出生日期 (年 / 月 / 日)</label>
@@ -252,7 +250,6 @@
         </div>
       </div>
 
-      <!-- 男/女（2 選 1）＋ 香港身份證號碼（3 格連括號） -->
       <div class="grid grid-cols-12 gap-3">
         <div class="col-span-4 md:col-span-3">
           <label class="text-xs text-slate-600 font-medium">男 / 女</label>
@@ -277,7 +274,6 @@
         </div>
       </div>
 
-      <!-- 電郵 ＋ 住址 -->
       <div class="space-y-3">
         <div>
           <label class="text-xs text-slate-600 font-medium">電郵 (Email)</label>
@@ -289,7 +285,6 @@
         </div>
       </div>
 
-      <!-- 緊急聯絡人 -->
       <div class="grid grid-cols-2 gap-3">
         <div>
           <label class="text-xs text-slate-600 font-medium">緊急聯絡人電話</label>
@@ -301,7 +296,6 @@
         </div>
       </div>
 
-      <!-- 安全檢查 (Pacemaker / Metal Implants) -->
       <div class="bg-sky-50/50 border border-sky-200 rounded-xl p-4 grid md:grid-cols-2 gap-3">
         <div>
           <label class="text-xs text-slate-700 font-medium">體內有否心臟起搏器 (Pacemaker)？</label>
@@ -364,7 +358,7 @@
     </div>
 
     <form id="public-form" onsubmit="submitPublicForm(event)" class="space-y-4 text-sm">
-      <!-- Tele-Doctor 首選日期（唔使填年，預設當月，顯示星期幾）＋ 時間（時/分 2格） -->
+      <!-- Tele-Doctor 首選日期（唔使填年，預設當月，顯示星期幾＋時間） -->
       <div id="teledoc-slot-section" class="hidden bg-sky-50/40 p-4 rounded-xl border border-sky-200 space-y-3">
         <div class="font-semibold brand-text">*你幾月幾號幾點可以見醫生（首選時段，需待醫生確認）：</div>
         <div class="grid md:grid-cols-2 gap-3">
@@ -374,37 +368,37 @@
               <select id="td-month" onchange="updateTdWeekday()" class="w-full border rounded-lg px-2 py-2 bg-white"><option value="">月（必填）</option></select>
               <select id="td-day" onchange="updateTdWeekday()" class="w-full border rounded-lg px-2 py-2 bg-white"><option value="">日（必填）</option></select>
             </div>
-            <div id="td-weekday-badge" class="text-xs font-semibold mt-1.5 min-h-[1rem]"></div>
           </div>
           <div>
             <label class="text-xs text-slate-600 font-medium">*選擇時間（時 / 分）</label>
             <div class="grid grid-cols-2 gap-2 mt-1">
-              <select id="td-hour" onchange="updateTdMinuteOptions()" class="w-full border rounded-lg px-2 py-2 bg-white">
+              <select id="td-hour" onchange="updateTdMinuteOptions(); updateTdWeekday();" class="w-full border rounded-lg px-2 py-2 bg-white">
                 <option value="">時（必填）</option>
-                <option value="10">10 時 (上午)</option>
-                <option value="11">11 時 (上午)</option>
-                <option value="12">12 時 (中午)</option>
-                <option value="15">15 時 (下午 3:00)</option>
-                <option value="16">16 時 (下午 4:00)</option>
-                <option value="17">17 時 (下午 5:00)</option>
+                <option value="10">早上 10 時</option>
+                <option value="11">早上 11 時</option>
+                <option value="12">中午 12 時</option>
+                <option value="15">下午 3 時</option>
+                <option value="16">下午 4 時</option>
+                <option value="17">下午 5 時</option>
               </select>
-              <select id="td-min" class="w-full border rounded-lg px-2 py-2 bg-white">
+              <select id="td-min" onchange="updateTdWeekday()" class="w-full border rounded-lg px-2 py-2 bg-white">
                 <option value="">分（必填）</option>
               </select>
             </div>
           </div>
         </div>
+        <div id="td-weekday-badge" class="text-xs font-semibold min-h-[1rem]"></div>
       </div>
 
-      <!-- 姓名 -->
+      <!-- 姓名（驗證英／中文字） -->
       <div class="grid md:grid-cols-2 gap-3">
         <div>
           <label class="text-xs text-slate-600 font-medium">*英文姓名 (English Name)</label>
-          <input name="English_Name" required placeholder="必填" class="w-full border rounded-lg px-3 py-2 mt-1 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-400" />
+          <input name="English_Name" required placeholder="必填（請輸入英文）" class="w-full border rounded-lg px-3 py-2 mt-1 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-400" />
         </div>
         <div>
           <label id="label-zh-name" class="text-xs text-slate-600 font-medium">*中文姓名 (Chinese Name)</label>
-          <input id="input-zh-name" name="Chinese_Name" required placeholder="必填" class="w-full border rounded-lg px-3 py-2 mt-1 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-400" />
+          <input id="input-zh-name" name="Chinese_Name" required placeholder="必填（請輸入中文）" class="w-full border rounded-lg px-3 py-2 mt-1 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-400" />
         </div>
       </div>
 
@@ -425,10 +419,10 @@
         </div>
       </div>
 
-      <!-- 男/女（2 選 1 按鈕）＋ *香港身份證號碼（同一行，3格連括號） -->
+      <!-- *男/女（必填 2 選 1 按鈕）＋ *香港身份證號碼（同一行，3格連括號） -->
       <div class="grid grid-cols-12 gap-3">
         <div class="col-span-4 md:col-span-3">
-          <label class="text-xs text-slate-600 font-medium">男 / 女</label>
+          <label class="text-xs text-slate-600 font-medium">*男 / 女</label>
           <input type="hidden" name="Gender" id="val-Gender" value="" />
           <div class="grid grid-cols-2 gap-1.5 mt-1" data-toggle-group="Gender">
             <button type="button" class="opt-btn py-2 rounded-lg text-sm" data-val="男" onclick="selectToggle('Gender', '男')">男</button>
@@ -481,15 +475,15 @@
         </div>
       </div>
 
-      <!-- 緊急聯絡人電話 ＋ 緊急聯絡人關係（同一行） -->
+      <!-- *緊急聯絡人電話 ＋ *緊急聯絡人關係（兩份表單必填，同一行） -->
       <div class="grid grid-cols-2 gap-3">
         <div>
-          <label class="text-xs text-slate-600 font-medium">緊急聯絡人電話</label>
-          <input name="Emergency_Contact_Phone" class="w-full border rounded-lg px-3 py-2 mt-1" />
+          <label class="text-xs text-slate-600 font-medium">*緊急聯絡人電話</label>
+          <input name="Emergency_Contact_Phone" required placeholder="必填" class="w-full border rounded-lg px-3 py-2 mt-1 placeholder-slate-400" />
         </div>
         <div>
-          <label class="text-xs text-slate-600 font-medium">緊急聯絡人關係</label>
-          <input name="Emergency_Contact_Relation" class="w-full border rounded-lg px-3 py-2 mt-1" />
+          <label class="text-xs text-slate-600 font-medium">*緊急聯絡人關係</label>
+          <input name="Emergency_Contact_Relation" required placeholder="必填" class="w-full border rounded-lg px-3 py-2 mt-1 placeholder-slate-400" />
         </div>
       </div>
 
@@ -582,7 +576,7 @@
       <div id="draft-status-text" class="text-center text-xs text-slate-400 h-4"></div>
     </form>
 
-    <!-- 親切確認頁 (Intake & Tele-Doctor 共用容器) -->
+    <!-- 親切確認頁 -->
     <div id="public-result" class="hidden mt-4 space-y-4">
       <div id="public-result-card"></div>
     </div>
@@ -650,6 +644,17 @@
     let d = String(phone || '').replace(/\D/g, '');
     if (d.length === 8) d = '852' + d;
     return d;
+  }
+
+  function formatTimePeriodCN(hourStr, minStr) {
+    if (!hourStr) return '';
+    const h = Number(hourStr);
+    const m = minStr || '';
+    const mPart = m ? `:${m}` : '時';
+    if (h < 12) return `早上 ${h}${mPart}`;
+    if (h === 12) return `中午 12${mPart}`;
+    if (h < 18) return `下午 ${h - 12}${mPart}`;
+    return `晚上 ${h - 12}${mPart}`;
   }
 
   function selectToggle(fieldName, val) {
@@ -765,7 +770,6 @@
     const formType = params.get('form');
     const prefillToken = params.get('token');
 
-    // 點擊搜尋欄以外自動收起 Dropdown
     document.addEventListener('click', (e) => {
       const container = document.getElementById('search-container');
       if (container && !container.contains(e.target)) {
@@ -774,6 +778,7 @@
     });
 
     if (formType === 'intake' || formType === 'teledoc') {
+      document.title = formType === 'intake' ? '新朋友登記及健康問卷' : '視像醫生預約表格';
       await initPublicForm(formType, prefillToken);
       return;
     }
@@ -836,27 +841,33 @@
     await loadPatients(false);
   }
 
-  // ================= LIVE SEARCH DROPDOWN & DIRECTORY =================
+  // ================= LIVE SEARCH DROPDOWN (含完整 HKID 後端搜尋) =================
   function handleSearchInput() {
     renderSearchDropdown();
     clearTimeout(searchTimer);
     searchTimer = setTimeout(() => loadPatients(false), 300);
   }
 
-  function renderSearchDropdown() {
+  function renderSearchDropdown(serverResults = null) {
     const q = document.getElementById('global-search').value.trim().toLowerCase();
     const dd = document.getElementById('search-dropdown');
-    if (!q || !ALL_PATIENTS_CACHE.length) {
+    if (!q) {
       dd.classList.add('hidden');
       return;
     }
-    const matches = ALL_PATIENTS_CACHE.filter(p => {
-      const hay = [p.Patient_ID, p.English_Name, p.Chinese_Name, p.Phone_WhatsApp, p.HKID_Masked].join(' ').toLowerCase();
-      return hay.includes(q);
-    }).slice(0, 8);
+
+    let matches = [];
+    if (Array.isArray(serverResults)) {
+      matches = serverResults.slice(0, 8);
+    } else {
+      matches = ALL_PATIENTS_CACHE.filter(p => {
+        const hay = [p.Patient_ID, p.English_Name, p.Chinese_Name, p.Phone_WhatsApp, p.HKID_Masked].join(' ').toLowerCase();
+        return hay.includes(q);
+      }).slice(0, 8);
+    }
 
     if (!matches.length) {
-      dd.innerHTML = `<div class="px-4 py-3 text-xs text-slate-400">找不到相近病人，按 Search 進行全面搜尋...</div>`;
+      dd.innerHTML = `<div class="px-4 py-3 text-xs text-slate-400">${serverResults ? '找不到相符病人。' : '正在搜尋姓名／電話／完整 HKID...'}</div>`;
       dd.classList.remove('hidden');
       return;
     }
@@ -886,7 +897,11 @@
     document.getElementById('search-status').textContent = '';
     if (!res.ok) return;
 
-    if (!q) ALL_PATIENTS_CACHE = res.patients || [];
+    if (!q) {
+      ALL_PATIENTS_CACHE = res.patients || [];
+    } else if (document.activeElement === document.getElementById('global-search')) {
+      renderSearchDropdown(res.patients || []);
+    }
 
     document.getElementById('patient-count').textContent = res.patients.length;
     const tbody = document.getElementById('patient-tbody');
@@ -950,7 +965,6 @@
     document.getElementById('det-id').textContent = p.Patient_ID;
     document.getElementById('det-name').textContent = `${p.English_Name || ''} ${p.Chinese_Name || ''}`.trim();
 
-    // WhatsApp 直接做可按連結
     const waDigits = formatWhatsAppDigits(p.Phone_WhatsApp);
     const waHtml = waDigits
       ? `WhatsApp: <a href="https://wa.me/${waDigits}" target="_blank" class="inline-flex items-center gap-1 px-2.5 py-0.5 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-full font-semibold hover:bg-emerald-600 hover:text-white transition">💬 ${waDigits}</a>`
@@ -1126,17 +1140,21 @@
   function updateTdWeekday() {
     const m = document.getElementById('td-month').value;
     const d = document.getElementById('td-day').value;
+    const h = document.getElementById('td-hour').value;
+    const min = document.getElementById('td-min').value;
     const badge = document.getElementById('td-weekday-badge');
     if (!m || !d) { badge.textContent = ''; return; }
     const y = resolveDoctorYear(m, d);
     const dt = new Date(y, Number(m) - 1, Number(d));
     const wd = WEEKDAYS_CN[dt.getDay()];
+    const timeLabel = formatTimePeriodCN(h, min);
+
     if (dt.getDay() === 0 || dt.getDay() === 6) {
-      badge.className = 'text-xs font-semibold text-red-600 mt-1.5';
+      badge.className = 'text-xs font-semibold text-red-600 pt-1';
       badge.textContent = `⚠️ ${m}月${d}日（${wd}）— 醫生休息，請揀星期一至五`;
     } else {
-      badge.className = 'text-xs font-semibold brand-text mt-1.5';
-      badge.textContent = `📅 ${m}月${d}日（${wd}）`;
+      badge.className = 'text-xs font-semibold brand-text pt-1';
+      badge.textContent = `📅 已選擇首選時段：${m}月${d}日（${wd}）${timeLabel ? ' ' + timeLabel : ''}`;
     }
   }
 
@@ -1172,7 +1190,9 @@
     const tmin = document.getElementById('td-min').value;
     if (tm && td) {
       const ty = resolveDoctorYear(tm, td);
-      data.Preferred_Slot = `${ty}-${String(tm).padStart(2,'0')}-${String(td).padStart(2,'0')}${th ? ' ' + th + ':' + (tmin || '00') : ''}`;
+      const wd = WEEKDAYS_CN[new Date(ty, Number(tm) - 1, Number(td)).getDay()];
+      const tl = formatTimePeriodCN(th, tmin);
+      data.Preferred_Slot = `${tm}月${td}日（${wd}）${tl ? ' ' + tl : ''}`;
     } else data.Preferred_Slot = '';
 
     const iy = document.getElementById('inj-year').value;
@@ -1252,10 +1272,12 @@
   function updateTdMinuteOptions() {
     const h = document.getElementById('td-hour').value;
     const mSel = document.getElementById('td-min');
+    const prev = mSel.value;
     let mins = ['00', '15', '30', '45'];
     if (h === '10') mins = ['30', '45'];
     mSel.innerHTML = '<option value="">分（必填）</option>' +
       mins.map(m => `<option value="${m}">${m} 分</option>`).join('');
+    if (mins.includes(prev)) mSel.value = prev;
   }
 
   function updateInsuranceUI() {
@@ -1298,7 +1320,6 @@
     populateYMD('inj-year', 'inj-month', 'inj-day', 1980, nowY);
     bindHkidTriple('hkid-prefix', 'hkid-num', 'hkid-check');
 
-    // 醫生日期預設當月；受傷日子預設填表當日
     document.getElementById('td-month').value = String(nowM);
     document.getElementById('inj-year').value = String(nowY);
     document.getElementById('inj-month').value = String(nowM);
@@ -1313,7 +1334,7 @@
       document.getElementById('insurance-teledoc-section').classList.add('hidden');
       document.getElementById('wrap-injury-loc').classList.add('md:col-span-2');
       document.getElementById('input-zh-name').required = true;
-      document.getElementById('input-zh-name').placeholder = '必填';
+      document.getElementById('input-zh-name').placeholder = '必填（請輸入中文）';
       document.getElementById('label-zh-name').textContent = '*中文姓名 (Chinese Name)';
       document.getElementById('input-injury-loc').required = false;
       document.getElementById('input-injury-loc').placeholder = '';
@@ -1331,7 +1352,7 @@
         document.getElementById(id).required = true;
       });
       document.getElementById('input-zh-name').required = false;
-      document.getElementById('input-zh-name').placeholder = '';
+      document.getElementById('input-zh-name').placeholder = '如填寫請輸入中文';
       document.getElementById('label-zh-name').textContent = '中文姓名 (Chinese Name)';
       document.getElementById('input-injury-loc').required = true;
       document.getElementById('input-injury-loc').placeholder = '必填';
@@ -1368,12 +1389,12 @@
     document.getElementById('public-result-card').innerHTML = `
       <div class="bg-sky-50/70 border border-sky-200 rounded-2xl p-6 text-center space-y-3">
         <div class="text-3xl">💙</div>
-        <h2 class="text-lg font-bold brand-text">好多謝你花時間幫我哋填咗呢份問卷！</h2>
+        <h2 class="text-lg font-bold brand-text">好多謝你花時間幫我填咗呢份問卷！</h2>
         <p class="text-sm text-slate-700 leading-relaxed">
-          我哋已經收到你嘅登記資料，好期待同你見面！😊
+          我已經收到你嘅登記資料，好期待同你見面！😊
         </p>
         <div class="bg-white/90 border border-sky-100 rounded-xl p-3.5 text-xs text-slate-500 leading-relaxed">
-          🔒 <strong>私隱保障：</strong>你所提供嘅所有個人及健康資料只會作診所評估及治療用途，我哋會嚴格保密並妥善保管，請放心。
+          🔒 <strong>私隱保障：</strong>你所提供嘅所有個人及健康資料只會作診所評估及治療用途，我會嚴格保密並妥善保管，請放心。
         </div>
       </div>
     `;
@@ -1405,10 +1426,14 @@
       <div class="bg-sky-50/70 border border-sky-200 rounded-2xl p-6 space-y-4">
         <div class="text-center space-y-2">
           <div class="text-3xl">💙</div>
-          <h2 class="text-lg font-bold brand-text">好多謝你花時間幫我哋填咗呢份資料！</h2>
+          <h2 class="text-lg font-bold brand-text">好多謝你花時間幫我填咗呢份資料！</h2>
           <p class="text-sm text-slate-700 leading-relaxed">
-            我哋已經收到你嘅視像醫生預約資料，會盡快幫你同醫生確認時間，期待同你見面！😊
+            我已經收到你嘅視像醫生預約資料，會盡快幫你同醫生確認時間，期待同你見面！😊
           </p>
+        </div>
+
+        <div class="bg-amber-50 border border-amber-200 rounded-xl p-3.5 text-xs text-amber-900 font-semibold leading-relaxed">
+          ⚠️ 溫馨提示：所選日期及時間只屬首選時段，未必一定得，最終時間需待我同醫生 Confirm 先作實。
         </div>
 
         <div class="bg-white rounded-xl border border-sky-100 p-4 space-y-2">
@@ -1424,16 +1449,37 @@
         </div>
 
         <div class="bg-white/90 border border-sky-100 rounded-xl p-3.5 text-xs text-slate-500 leading-relaxed">
-          🔒 <strong>私隱保障：</strong>你所提供嘅所有個人及健康資料只會作診所及視像醫生評估用途，我哋會嚴格保密並妥善保管，請放心。
+          🔒 <strong>私隱保障：</strong>你所提供嘅所有個人及健康資料只會作診所及視像醫生評估用途，我會嚴格保密並妥善保管，請放心。
         </div>
       </div>
     `;
+  }
+
+  function validateChineseEnglishNames(data) {
+    const en = String(data.English_Name || '').trim();
+    const zh = String(data.Chinese_Name || '').trim();
+
+    // 英文姓名：必須含英文字母，唔可以有中文字
+    if (!/[A-Za-z]/.test(en) || /[\u4e00-\u9fff]/.test(en)) {
+      alert('「英文姓名」請填寫英文（不可包含中文字）。');
+      return false;
+    }
+    // 中文姓名：如有填寫，必須含中文字，唔可以有英文字母
+    if (zh && (!/[\u4e00-\u9fff]/.test(zh) || /[A-Za-z]/.test(zh))) {
+      alert('「中文姓名」請填寫中文（不可包含英文字母）。');
+      return false;
+    }
+    return true;
   }
 
   async function submitPublicForm(e) {
     e.preventDefault();
     const f = e.target;
     const data = Object.fromEntries(new FormData(f).entries());
+
+    // 驗證中英文姓名及必填性別
+    if (!validateChineseEnglishNames(data)) return;
+    if (!data.Gender) return alert('請選擇「男 / 女」');
 
     const y = document.getElementById('dob-year').value;
     const m = document.getElementById('dob-month').value;
@@ -1476,7 +1522,8 @@
       const th = document.getElementById('td-hour').value;
       const tmin = document.getElementById('td-min').value;
       const tdWd = WEEKDAYS_CN[dtCheck.getDay()];
-      data.Preferred_Slot = `${tm}月${td}日（${tdWd}） ${th}:${tmin}`;
+      const timeLabel = formatTimePeriodCN(th, tmin);
+      data.Preferred_Slot = `${tm}月${td}日（${tdWd}） ${timeLabel}`;
 
       const iy = document.getElementById('inj-year').value;
       const im = document.getElementById('inj-month').value;
