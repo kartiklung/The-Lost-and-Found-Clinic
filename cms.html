@@ -567,15 +567,38 @@
     }
   }
 
-  // ================= FORM LINKS =================
+// ================= FORM LINKS & TOAST =================
+  let toastTimer = null;
+  function showToast(msg) {
+    const box = document.getElementById('toast-box');
+    document.getElementById('toast-text').textContent = msg;
+    box.classList.remove('hidden');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => box.classList.add('hidden'), 2500);
+  }
+
+  async function copyToClipboard(text, successMsg) {
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch (e) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+    }
+    showToast(successMsg);
+  }
+
   function getBaseUrl() {
     return window.location.origin + window.location.pathname;
   }
 
   function copyFormLink(type) {
     const url = `${getBaseUrl()}?form=${type}`;
-    navigator.clipboard.writeText(url);
-    alert(`已複製連結：\n${url}`);
+    const label = type === 'intake' ? '新客問卷連結' : '全新症＋視像醫生表單連結';
+    copyToClipboard(url, `✅ 你已經 Copy 咗啦！（${label}）`);
   }
 
   async function generatePrefillLink() {
@@ -583,8 +606,7 @@
     const res = await apiPost({ action: 'create_prefill_link', token: AUTH_TOKEN, patientId: CURRENT_PATIENT.Patient_ID });
     if (res.ok) {
       const url = `${getBaseUrl()}?form=teledoc&token=${res.token}`;
-      navigator.clipboard.writeText(url);
-      alert(`已複製舊客預填視像醫生連結：\n${url}`);
+      copyToClipboard(url, '✅ 你已經 Copy 咗啦！（舊客預填視像醫生連結）');
     } else {
       alert(res.message);
     }
@@ -701,5 +723,9 @@
     alert('已複製中文訊息，可以直接貼上發俾醫生！');
   }
 </script>
+  <!-- Copy 提示條 (Toast) -->
+<div id="toast-box" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white px-5 py-3 rounded-xl shadow-xl text-sm font-semibold">
+  <span id="toast-text">✅ 你已經 Copy 咗啦！</span>
+</div>
 </body>
 </html>
