@@ -214,7 +214,6 @@
     <!-- Logo (只喺純新客問卷顯示；視像醫生表單唔顯示 Full Logo) -->
     <div id="public-logo-wrap" class="text-center mb-5 hidden">
       <img id="public-logo" src="" alt="The Lost and Found Clinic" class="h-20 mx-auto mb-2 rounded-xl" />
-      <h1 class="text-xl font-bold text-teal-800">悠也治療中心 The Lost and Found Clinic</h1>
       <p class="text-sm text-slate-500">新客登記及健康問卷 (New Patient Intake Form)</p>
     </div>
 
@@ -245,25 +244,33 @@
         </div>
       </div>
 
-      <div class="grid md:grid-cols-2 gap-3">
+     <div class="grid md:grid-cols-2 gap-3">
         <div><label class="text-xs text-slate-600 font-medium">*英文姓名 (English Name)</label><input name="English_Name" required class="w-full border rounded-lg px-3 py-2" /></div>
-        <div><label class="text-xs text-slate-600 font-medium">中文姓名 (Chinese Name)</label><input name="Chinese_Name" class="w-full border rounded-lg px-3 py-2" /></div>
-        <div><label class="text-xs text-slate-600 font-medium">出生日期 (日/月/年)</label><input name="DOB" placeholder="例：03/06/1993" class="w-full border rounded-lg px-3 py-2" /></div>
+        <div><label id="label-zh-name" class="text-xs text-slate-600 font-medium">*中文姓名 (Chinese Name)</label><input id="input-zh-name" name="Chinese_Name" required class="w-full border rounded-lg px-3 py-2" /></div>
+        <div class="md:col-span-2">
+          <label class="text-xs text-slate-600 font-medium">*出生日期 (日 / 月 / 年)</label>
+          <input type="hidden" name="DOB" id="dob-hidden" />
+          <div class="grid grid-cols-3 gap-2 mt-1">
+            <select id="dob-day" required class="w-full border rounded-lg px-3 py-2 bg-white"><option value="">日 (Day)</option></select>
+            <select id="dob-month" required class="w-full border rounded-lg px-3 py-2 bg-white"><option value="">月 (Month)</option></select>
+            <select id="dob-year" required class="w-full border rounded-lg px-3 py-2 bg-white"><option value="">年 (Year)</option></select>
+          </div>
+        </div>
         <div><label class="text-xs text-slate-600 font-medium">男 / 女</label>
           <select name="Gender" class="w-full border rounded-lg px-3 py-2"><option value="">請選擇</option><option value="男">男</option><option value="女">女</option></select>
         </div>
-        <div><label class="text-xs text-slate-600 font-medium">聯絡電話 (WhatsApp)</label><input name="Phone_WhatsApp" required class="w-full border rounded-lg px-3 py-2" /></div>
+        <div><label class="text-xs text-slate-600 font-medium">*聯絡電話 (WhatsApp)</label><input name="Phone_WhatsApp" required class="w-full border rounded-lg px-3 py-2" /></div>
         <div><label class="text-xs text-slate-600 font-medium">電郵 (Email)</label><input name="Email" type="email" class="w-full border rounded-lg px-3 py-2" /></div>
         <div class="md:col-span-2"><label class="text-xs text-slate-600 font-medium">住址 (Address)</label><input name="Address" class="w-full border rounded-lg px-3 py-2" /></div>
         <div><label class="text-xs text-slate-600 font-medium">*香港身份證號碼 (HKID)</label><input name="HKID" required class="w-full border rounded-lg px-3 py-2 uppercase" /></div>
-        <div><label class="text-xs text-slate-600 font-medium">*傷患位置</label><input name="Injury_Location" required class="w-full border rounded-lg px-3 py-2" /></div>
+        <div><label id="label-injury-loc" class="text-xs text-slate-600 font-medium">傷患位置</label><input id="input-injury-loc" name="Injury_Location" class="w-full border rounded-lg px-3 py-2" /></div>
         <div id="wrap-injury-date" class="hidden"><label class="text-xs text-slate-600 font-medium">*受傷日子</label><input name="Injury_Date" placeholder="例：2026年12月1日" class="w-full border rounded-lg px-3 py-2" /></div>
         <div><label class="text-xs text-slate-600 font-medium">緊急聯絡人電話</label><input name="Emergency_Contact_Phone" class="w-full border rounded-lg px-3 py-2" /></div>
         <div><label class="text-xs text-slate-600 font-medium">緊急聯絡人關係</label><input name="Emergency_Contact_Relation" class="w-full border rounded-lg px-3 py-2" /></div>
       </div>
 
-      <!-- Insurance & Tele-Doc Specific -->
-      <div class="grid md:grid-cols-2 gap-3 pt-2 border-t border-slate-100">
+      <!-- Insurance & Tele-Doc Specific (新客問卷會自動隱藏) -->
+      <div id="insurance-teledoc-section" class="grid md:grid-cols-2 gap-3 pt-2 border-t border-slate-100">
         <div>
           <label class="text-xs text-slate-600 font-medium">需不需要 Claim 保險 / Claim form？</label>
           <select name="Need_Claim_Form" class="w-full border rounded-lg px-3 py-2"><option value="不需要">不需要</option><option value="需要">需要</option></select>
@@ -613,20 +620,72 @@
   }
 
   // ================= PUBLIC SMART FORMS =================
+  function initDobSelectors() {
+    const dSel = document.getElementById('dob-day');
+    const mSel = document.getElementById('dob-month');
+    const ySel = document.getElementById('dob-year');
+    if (dSel.options.length > 1) return;
+
+    for (let d = 1; d <= 31; d++) {
+      const val = String(d).padStart(2, '0');
+      dSel.innerHTML += `<option value="${val}">${val} 日</option>`;
+    }
+    for (let m = 1; m <= 12; m++) {
+      const val = String(m).padStart(2, '0');
+      mSel.innerHTML += `<option value="${val}">${val} 月</option>`;
+    }
+    const thisYear = new Date().getFullYear();
+    for (let y = thisYear; y >= 1920; y--) {
+      ySel.innerHTML += `<option value="${y}">${y} 年</option>`;
+    }
+  }
+
+  function setDobSelectors(dobStr) {
+    const s = String(dobStr || '').trim();
+    let d = '', m = '', y = '';
+    let match = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
+    if (match) {
+      d = match[1].padStart(2, '0');
+      m = match[2].padStart(2, '0');
+      y = match[3];
+    } else {
+      match = s.match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})$/);
+      if (match) {
+        y = match[1];
+        m = match[2].padStart(2, '0');
+        d = match[3].padStart(2, '0');
+      }
+    }
+    if (d) document.getElementById('dob-day').value = d;
+    if (m) document.getElementById('dob-month').value = m;
+    if (y) document.getElementById('dob-year').value = y;
+  }
+
   async function initPublicForm(type, token) {
     showView('view-public-form');
+    initDobSelectors();
     PUBLIC_FORM_MODE = type === 'intake' ? 'intake' : (token ? 'existing_prefill' : 'new_combined');
 
     if (type === 'intake') {
       document.getElementById('public-logo-wrap').classList.remove('hidden');
+      document.getElementById('insurance-teledoc-section').classList.add('hidden');
+      document.getElementById('input-zh-name').required = true;
+      document.getElementById('label-zh-name').textContent = '*中文姓名 (Chinese Name)';
+      document.getElementById('input-injury-loc').required = false;
+      document.getElementById('label-injury-loc').textContent = '傷患位置';
       document.getElementById('chk-consent').required = true;
     } else {
-      // 視像醫生表單：頂部唔放 Full Logo
+      // 視像醫生表單：頂部唔放 Full Logo，保留保險欄及必填傷患位置
       document.getElementById('teledoc-header-wrap').classList.remove('hidden');
       document.getElementById('teledoc-slot-section').classList.remove('hidden');
+      document.getElementById('insurance-teledoc-section').classList.remove('hidden');
       document.getElementById('wrap-injury-date').classList.remove('hidden');
       document.getElementById('wrap-med').classList.remove('hidden');
       document.getElementById('wrap-sl').classList.remove('hidden');
+      document.getElementById('input-zh-name').required = false;
+      document.getElementById('label-zh-name').textContent = '中文姓名 (Chinese Name)';
+      document.getElementById('input-injury-loc').required = true;
+      document.getElementById('label-injury-loc').textContent = '*傷患位置';
       document.querySelector('#public-form [name="Injury_Date"]').required = true;
 
       // 載入可選日期時段
@@ -647,6 +706,7 @@
           Object.keys(pre.profile).forEach(k => {
             if (f.elements[k]) f.elements[k].value = pre.profile[k] || '';
           });
+          setDobSelectors(pre.profile.DOB);
           if (pre.profile.Consent_Signed === 'YES') {
             document.getElementById('safety-consent-section').classList.add('hidden');
           }
@@ -670,6 +730,12 @@
     e.preventDefault();
     const f = e.target;
     const data = Object.fromEntries(new FormData(f).entries());
+
+    // 合併 日 / 月 / 年 為 DD/MM/YYYY
+    const d = document.getElementById('dob-day').value;
+    const m = document.getElementById('dob-month').value;
+    const y = document.getElementById('dob-year').value;
+    data.DOB = (d && m && y) ? `${d}/${m}/${y}` : '';
     data.Consent_Signed = document.getElementById('chk-consent').checked;
 
     const btn = document.getElementById('btn-public-submit');
@@ -678,7 +744,7 @@
 
     try {
       if (PUBLIC_FORM_MODE === 'intake') {
-        data.Claim_Insurance = data.Need_Claim_Form;
+        data.Claim_Insurance = '不需要';
         const res = await apiPost({ action: 'submit_intake', data });
         if (res.ok) {
           f.classList.add('hidden');
