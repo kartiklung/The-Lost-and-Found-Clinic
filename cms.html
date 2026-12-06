@@ -260,9 +260,22 @@
           <select name="Gender" class="w-full border rounded-lg px-3 py-2"><option value="">請選擇</option><option value="男">男</option><option value="女">女</option></select>
         </div>
         <div><label class="text-xs text-slate-600 font-medium">*聯絡電話 (WhatsApp)</label><input name="Phone_WhatsApp" required class="w-full border rounded-lg px-3 py-2" /></div>
-        <div><label class="text-xs text-slate-600 font-medium">電郵 (Email)</label><input name="Email" type="email" class="w-full border rounded-lg px-3 py-2" /></div>
+        <div class="md:col-span-2"><label class="text-xs text-slate-600 font-medium">電郵 (Email)</label><input name="Email" type="email" class="w-full border rounded-lg px-3 py-2" /></div>
         <div class="md:col-span-2"><label class="text-xs text-slate-600 font-medium">住址 (Address)</label><input name="Address" class="w-full border rounded-lg px-3 py-2" /></div>
-        <div><label class="text-xs text-slate-600 font-medium">*香港身份證號碼 (HKID)</label><input name="HKID" required class="w-full border rounded-lg px-3 py-2 uppercase" /></div>
+        <div>
+          <label class="text-xs text-slate-600 font-medium">*香港身份證號碼 (HKID)</label>
+          <input type="hidden" name="HKID" id="hkid-hidden" />
+          <div class="flex items-center gap-1.5 mt-1">
+            <input id="hkid-prefix" type="text" maxlength="2" required placeholder="A" autocomplete="off"
+              class="w-14 text-center border rounded-lg px-2 py-2 uppercase font-mono" />
+            <input id="hkid-num" type="text" inputmode="numeric" maxlength="6" required placeholder="123456" autocomplete="off"
+              class="flex-1 min-w-0 text-center border rounded-lg px-2 py-2 font-mono" />
+            <span class="text-slate-500 font-bold text-base">(</span>
+            <input id="hkid-check" type="text" maxlength="1" required placeholder="7" autocomplete="off"
+              class="w-12 text-center border rounded-lg px-2 py-2 uppercase font-mono" />
+            <span class="text-slate-500 font-bold text-base">)</span>
+          </div>
+        </div>
         <div><label id="label-injury-loc" class="text-xs text-slate-600 font-medium">傷患位置</label><input id="input-injury-loc" name="Injury_Location" class="w-full border rounded-lg px-3 py-2" /></div>
         <div id="wrap-injury-date" class="hidden"><label class="text-xs text-slate-600 font-medium">*受傷日子</label><input name="Injury_Date" placeholder="例：2026年12月1日" class="w-full border rounded-lg px-3 py-2" /></div>
         <div><label class="text-xs text-slate-600 font-medium">緊急聯絡人電話</label><input name="Emergency_Contact_Phone" class="w-full border rounded-lg px-3 py-2" /></div>
@@ -661,9 +674,48 @@
     if (y) document.getElementById('dob-year').value = y;
   }
 
+  function initHkidInputs() {
+    const pEl = document.getElementById('hkid-prefix');
+    const nEl = document.getElementById('hkid-num');
+    const cEl = document.getElementById('hkid-check');
+    if (pEl.dataset.bound) return;
+    pEl.dataset.bound = '1';
+
+    pEl.addEventListener('input', () => {
+      pEl.value = pEl.value.replace(/[^a-zA-Z]/g, '').toUpperCase();
+      if (pEl.value.length >= 1) nEl.focus();
+    });
+
+    nEl.addEventListener('input', () => {
+      nEl.value = nEl.value.replace(/\D/g, '');
+      if (nEl.value.length >= 6) cEl.focus();
+    });
+    nEl.addEventListener('keydown', (e) => {
+      if (e.key === 'Backspace' && nEl.value === '') pEl.focus();
+    });
+
+    cEl.addEventListener('input', () => {
+      cEl.value = cEl.value.replace(/[^0-9aA]/g, '').toUpperCase();
+    });
+    cEl.addEventListener('keydown', (e) => {
+      if (e.key === 'Backspace' && cEl.value === '') nEl.focus();
+    });
+  }
+
+  function setHkidInputs(hkidStr) {
+    const s = String(hkidStr || '').trim().toUpperCase().replace(/\s+/g, '');
+    const m = s.match(/^([A-Z]{1,2})(\d{6})\(?([0-9A])\)?$/);
+    if (m) {
+      document.getElementById('hkid-prefix').value = m[1];
+      document.getElementById('hkid-num').value = m[2];
+      document.getElementById('hkid-check').value = m[3];
+    }
+  }
+
   async function initPublicForm(type, token) {
     showView('view-public-form');
     initDobSelectors();
+    initHkidInputs();
     PUBLIC_FORM_MODE = type === 'intake' ? 'intake' : (token ? 'existing_prefill' : 'new_combined');
 
     if (type === 'intake') {
@@ -707,6 +759,7 @@
             if (f.elements[k]) f.elements[k].value = pre.profile[k] || '';
           });
           setDobSelectors(pre.profile.DOB);
+          setHkidInputs(pre.profile.HKID);
           if (pre.profile.Consent_Signed === 'YES') {
             document.getElementById('safety-consent-section').classList.add('hidden');
           }
@@ -736,6 +789,13 @@
     const m = document.getElementById('dob-month').value;
     const y = document.getElementById('dob-year').value;
     data.DOB = (d && m && y) ? `${d}/${m}/${y}` : '';
+
+    // 合併 HKID 3 格為例如 A123456(7)
+    const hp = document.getElementById('hkid-prefix').value.trim().toUpperCase();
+    const hn = document.getElementById('hkid-num').value.trim();
+    const hc = document.getElementById('hkid-check').value.trim().toUpperCase();
+    data.HKID = (hp && hn && hc) ? `${hp}${hn}(${hc})` : '';
+
     data.Consent_Signed = document.getElementById('chk-consent').checked;
 
     const btn = document.getElementById('btn-public-submit');
