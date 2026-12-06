@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Lost and Found Clinic — CMS</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang HK", "Microsoft JhengHei", sans-serif; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen">
+
+<script>
+  // ================= 設定區（已填入你嘅網址） =================
+  const API_URL = 'https://script.google.com/macros/s/AKfycbze3JTi661N90oVWml2tFFItPZcdIG0ZX7BUbQrE_aEmLfaNAADuICE0tow1KvZHSTN/exec';
+  const CLINIC_LOGO_URL = 'https://kartiklung.github.io/The-Lost-and-Found-Clinic/big%20logo.jpeg';
+  // =========================================================
+</script>
+
+<!-- ==================== 1. ADMIN LOGIN ==================== -->
+<div id="view-login" class="hidden min-h-screen flex items-center justify-center p-4">
+  <div class="bg-white w-full max-w-md rounded-2xl shadow-lg border border-slate-200 p-8 text-center">
+    <img id="login-logo" src="" alt="The Lost and Found Clinic" class="h-20 mx-auto mb-3 rounded-xl object-contain" />
+    <h1 class="text-xl font-bold text-teal-800">The Lost and Found Clinic</h1>
+    <p class="text-sm text-slate-500 mb-6">悠也治療中心 · Clinic Management System</p>
+    <input id="login-password" type="password" placeholder="Enter Admin Password"
+      class="w-full px-4 py-3 border border-slate-300 rounded-xl mb-4 focus:outline-none focus:ring-2 focus:ring-teal-600"
+      onkeydown="if(event.key==='Enter') doLogin()" />
+    <button onclick="doLogin()" id="btn-login"
+      class="w-full bg-teal-700 hover:bg-teal-800 text-white font-semibold py-3 rounded-xl transition">
+      Sign In
+    </button>
+    <p id="login-error" class="text-red-600 text-sm mt-3 hidden"></p>
+  </div>
+</div>
+
+<!-- ==================== 2. ADMIN DASHBOARD ==================== -->
+<div id="view-admin" class="hidden">
+  <!-- Top Bar -->
+  <header class="bg-teal-800 text-white shadow sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3 cursor-pointer" onclick="showPatientList()">
+        <img id="admin-logo" src="" alt="Logo" class="h-10 rounded-lg bg-white p-0.5" />
+        <div>
+          <div class="font-bold leading-tight">The Lost and Found Clinic</div>
+          <div class="text-xs text-teal-200">悠也治療中心 · CMS Phase 1</div>
+        </div>
+      </div>
+
+      <!-- Global Quick Search -->
+      <div class="flex-1 max-w-md flex gap-2">
+        <input id="global-search" type="text" placeholder="Search Name, Phone, HKID, ID..."
+          class="w-full px-3 py-2 rounded-lg text-slate-800 text-sm focus:outline-none"
+          oninput="debouncedSearch()" />
+        <button onclick="loadPatients()" class="bg-teal-600 hover:bg-teal-500 px-3 py-2 rounded-lg text-sm font-medium">Search</button>
+      </div>
+
+      <div class="flex items-center gap-2 text-sm">
+        <button onclick="openNewPatientModal()" class="bg-emerald-500 hover:bg-emerald-600 px-3 py-2 rounded-lg font-medium">+ New Patient</button>
+        <button onclick="doLogout()" class="bg-teal-900 hover:bg-teal-950 px-3 py-2 rounded-lg">Logout</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto p-4 md:p-6 space-y-6">
+    <!-- Quick Form Links & Birthday Banner -->
+    <div class="grid md:grid-cols-3 gap-4">
+      <div class="md:col-span-2 bg-white rounded-xl border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <div class="text-xs font-semibold uppercase text-slate-400">Smart Client Form Links</div>
+          <div class="text-sm text-slate-600">一鍵複製發送俾新客填寫</div>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="copyFormLink('intake')" class="px-3 py-2 bg-teal-50 text-teal-800 border border-teal-200 rounded-lg text-xs font-semibold hover:bg-teal-100">
+            📋 Copy New Patient Intake Form
+          </button>
+          <button onclick="copyFormLink('teledoc')" class="px-3 py-2 bg-blue-50 text-blue-800 border border-blue-200 rounded-lg text-xs font-semibold hover:bg-blue-100">
+            🩺 Copy New + Tele-Doctor Form
+          </button>
+        </div>
+      </div>
+      <div class="bg-white rounded-xl border border-slate-200 p-4">
+        <div class="text-xs font-semibold uppercase text-slate-400">Today's Birthdays 🎂</div>
+        <div id="birthday-box" class="text-sm text-slate-600 mt-1">Loading...</div>
+      </div>
+    </div>
+
+    <!-- Patient List View -->
+    <section id="admin-patient-list" class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+        <h2 class="font-bold text-slate-800">Patients Directory (<span id="patient-count">0</span>)</h2>
+        <span id="search-status" class="text-xs text-slate-400"></span>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-sm">
+          <thead class="bg-slate-50 text-slate-500 uppercase text-xs">
+            <tr>
+              <th class="px-4 py-3">ID</th>
+              <th class="px-4 py-3">Name</th>
+              <th class="px-4 py-3">Phone (WhatsApp)</th>
+              <th class="px-4 py-3">HKID (Masked)</th>
+              <th class="px-4 py-3">Alerts</th>
+              <th class="px-4 py-3">Injury</th>
+              <th class="px-4 py-3">Action</th>
+            </tr>
+          </thead>
+          <tbody id="patient-tbody" class="divide-y divide-slate-100">
+            <tr><td colspan="7" class="px-4 py-8 text-center text-slate-400">Loading patients...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Patient 360° Detail View -->
+    <section id="admin-patient-detail" class="hidden space-y-4">
+      <div class="flex items-center justify-between">
+        <button onclick="showPatientList()" class="text-sm text-teal-700 font-semibold hover:underline">← Back to Patients</button>
+        <div class="flex gap-2">
+          <button onclick="generatePrefillLink()" class="px-3 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-semibold">
+            🩺 Copy Pre-filled Tele-Doctor Link
+          </button>
+          <button onclick="openEditPatientModal()" class="px-3 py-2 bg-slate-700 hover:bg-slate-800 text-white rounded-lg text-xs font-semibold">
+            ✏️ Edit Profile
+          </button>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-xl border border-slate-200 p-6 shadow-sm">
+        <div class="flex flex-wrap justify-between items-start gap-4 border-b border-slate-100 pb-4 mb-4">
+          <div>
+            <div class="flex items-center gap-2">
+              <span id="det-id" class="px-2 py-0.5 bg-teal-100 text-teal-800 text-xs font-bold rounded"></span>
+              <h2 id="det-name" class="text-2xl font-bold text-slate-900"></h2>
+            </div>
+            <p id="det-sub" class="text-sm text-slate-500 mt-1"></p>
+          </div>
+          <div id="det-alerts" class="flex gap-2"></div>
+        </div>
+
+        <div class="grid md:grid-cols-3 gap-4 text-sm">
+          <div><span class="text-slate-400 block text-xs">DOB / Gender</span><span id="det-dob-gender" class="font-medium"></span></div>
+          <div>
+            <span class="text-slate-400 block text-xs">HKID</span>
+            <span id="det-hkid" class="font-mono font-semibold mr-2"></span>
+            <button id="btn-reveal-hkid" onclick="revealHKID()" class="text-xs px-2 py-0.5 bg-amber-100 text-amber-800 rounded hover:bg-amber-200">Show Full</button>
+          </div>
+          <div><span class="text-slate-400 block text-xs">Emergency Contact</span><span id="det-emergency" class="font-medium"></span></div>
+          <div class="md:col-span-2"><span class="text-slate-400 block text-xs">Address</span><span id="det-address" class="font-medium"></span></div>
+          <div><span class="text-slate-400 block text-xs">Insurance</span><span id="det-insurance" class="font-medium"></span></div>
+          <div class="md:col-span-3"><span class="text-slate-400 block text-xs">Injury / Medical Notes</span><span id="det-notes" class="font-medium"></span></div>
+        </div>
+      </div>
+
+      <!-- 360 Tabs -->
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5">
+        <div class="flex gap-2 border-b border-slate-200 pb-3 mb-4 text-sm font-semibold overflow-x-auto">
+          <button onclick="switchDetailTab('teledoc')" id="tab-btn-teledoc" class="px-3 py-1.5 rounded-lg bg-teal-700 text-white">Tele-Doctor</button>
+          <button onclick="switchDetailTab('appts')" id="tab-btn-appts" class="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-600">Appointments</button>
+          <button onclick="switchDetailTab('notes')" id="tab-btn-notes" class="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-600">Clinical Notes</button>
+          <button onclick="switchDetailTab('tx')" id="tab-btn-tx" class="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-600">Receipts & Payments</button>
+        </div>
+        <div id="detail-tab-content" class="text-sm text-slate-600"></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- ==================== 3. ADD / EDIT PATIENT MODAL ==================== -->
+<div id="modal-patient" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+  <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6">
+    <div class="flex justify-between items-center mb-4">
+      <h3 id="modal-title" class="text-lg font-bold">New Patient</h3>
+      <button onclick="closePatientModal()" class="text-slate-400 hover:text-slate-700 text-xl">&times;</button>
+    </div>
+    <form id="form-admin-patient" onsubmit="saveAdminPatient(event)" class="grid md:grid-cols-2 gap-3 text-sm">
+      <input type="hidden" name="Patient_ID" />
+      <div><label class="text-xs text-slate-500">English Name *</label><input name="English_Name" required class="w-full border rounded-lg px-3 py-2" /></div>
+      <div><label class="text-xs text-slate-500">Chinese Name</label><input name="Chinese_Name" class="w-full border rounded-lg px-3 py-2" /></div>
+      <div><label class="text-xs text-slate-500">DOB (DD/MM/YYYY)</label><input name="DOB" placeholder="03/06/1993" class="w-full border rounded-lg px-3 py-2" /></div>
+      <div><label class="text-xs text-slate-500">Gender</label>
+        <select name="Gender" class="w-full border rounded-lg px-3 py-2"><option value="">--</option><option value="男">男</option><option value="女">女</option></select>
+      </div>
+      <div><label class="text-xs text-slate-500">Phone (WhatsApp) *</label><input name="Phone_WhatsApp" required class="w-full border rounded-lg px-3 py-2" /></div>
+      <div><label class="text-xs text-slate-500">Email</label><input name="Email" type="email" class="w-full border rounded-lg px-3 py-2" /></div>
+      <div><label class="text-xs text-slate-500">HKID</label><input name="HKID" class="w-full border rounded-lg px-3 py-2 uppercase" /></div>
+      <div><label class="text-xs text-slate-500">Injury Location</label><input name="Injury_Location" class="w-full border rounded-lg px-3 py-2" /></div>
+      <div class="md:col-span-2"><label class="text-xs text-slate-500">Address</label><input name="Address" class="w-full border rounded-lg px-3 py-2" /></div>
+      <div><label class="text-xs text-slate-500">Emergency Contact Phone</label><input name="Emergency_Contact_Phone" class="w-full border rounded-lg px-3 py-2" /></div>
+      <div><label class="text-xs text-slate-500">Emergency Contact Relation</label><input name="Emergency_Contact_Relation" class="w-full border rounded-lg px-3 py-2" /></div>
+      <div><label class="text-xs text-slate-500">Pacemaker?</label>
+        <select name="Has_Pacemaker" class="w-full border rounded-lg px-3 py-2"><option value="No">No</option><option value="Yes">Yes</option></select>
+      </div>
+      <div><label class="text-xs text-slate-500">Metal Implants?</label>
+        <select name="Has_Metal_Implants" class="w-full border rounded-lg px-3 py-2"><option value="No">No</option><option value="Yes">Yes</option></select>
+      </div>
+      <div><label class="text-xs text-slate-500">Claim Insurance?</label>
+        <select name="Claim_Insurance" class="w-full border rounded-lg px-3 py-2"><option value="No">No</option><option value="Yes">Yes</option></select>
+      </div>
+      <div><label class="text-xs text-slate-500">Insurance Company</label><input name="Insurance_Company" class="w-full border rounded-lg px-3 py-2" /></div>
+      <div class="md:col-span-2"><label class="text-xs text-slate-500">Medical Notes</label><textarea name="Medical_Notes" rows="2" class="w-full border rounded-lg px-3 py-2"></textarea></div>
+      <div class="md:col-span-2 flex justify-end gap-2 mt-3">
+        <button type="button" onclick="closePatientModal()" class="px-4 py-2 border rounded-lg">Cancel</button>
+        <button type="submit" id="btn-save-patient" class="px-5 py-2 bg-teal-700 text-white rounded-lg font-semibold">Save Patient</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ==================== 4. CLIENT PUBLIC FORMS (INTAKE & TELE-DOCTOR) ==================== -->
+<div id="view-public-form" class="hidden max-w-2xl mx-auto p-4 md:p-8">
+  <div class="bg-white rounded-2xl shadow-md border border-slate-200 p-6 md:p-8">
+    <!-- Logo (只喺純新客問卷顯示；視像醫生表單唔顯示 Full Logo) -->
+    <div id="public-logo-wrap" class="text-center mb-5 hidden">
+      <img id="public-logo" src="" alt="The Lost and Found Clinic" class="h-20 mx-auto mb-2 rounded-xl" />
+      <h1 class="text-xl font-bold text-teal-800">悠也治療中心 The Lost and Found Clinic</h1>
+      <p class="text-sm text-slate-500">新客登記及健康問卷 (New Patient Intake Form)</p>
+    </div>
+
+    <!-- Tele-Doctor Header (無 Full Logo) -->
+    <div id="teledoc-header-wrap" class="mb-6 hidden">
+      <h1 class="text-xl font-bold text-slate-900 mb-2">約醫生請填以下資料</h1>
+      <div class="bg-blue-50 border border-blue-200 rounded-xl p-4 text-sm text-blue-900 space-y-1">
+        <div><strong>收費參考：</strong>基本視像醫生 $400 ｜ Claim form $300 ｜ X-Ray/MRI 轉介信 $200</div>
+        <div><strong>應診時間：</strong>星期一至五 10:30am–1:00pm、3:00pm–6:00pm（星期六、日及公眾假期休息）</div>
+        <div class="text-amber-800 font-semibold pt-1">⚠️ 所選日期及時間只屬首選時段，唔代表一定得，最終時間需待同醫生 Confirm 先作實。</div>
+      </div>
+    </div>
+
+    <!-- Form Body -->
+    <form id="public-form" onsubmit="submitPublicForm(event)" class="space-y-4 text-sm">
+      <!-- Tele-Doctor Date & Time Picker -->
+      <div id="teledoc-slot-section" class="hidden bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
+        <div class="font-semibold text-slate-800">*你幾月幾號幾點可以見醫生（首選時段，需待醫生確認）：</div>
+        <div class="grid md:grid-cols-2 gap-3">
+          <div>
+            <label class="text-xs text-slate-500">選擇日期（已自動避開週六日及公眾假期）</label>
+            <select id="td-date" onchange="renderTeleDocTimes()" class="w-full border rounded-lg px-3 py-2 bg-white"></select>
+          </div>
+          <div>
+            <label class="text-xs text-slate-500">選擇時間</label>
+            <select id="td-time" class="w-full border rounded-lg px-3 py-2 bg-white"></select>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid md:grid-cols-2 gap-3">
+        <div><label class="text-xs text-slate-600 font-medium">*英文姓名 (English Name)</label><input name="English_Name" required class="w-full border rounded-lg px-3 py-2" /></div>
+        <div><label class="text-xs text-slate-600 font-medium">中文姓名 (Chinese Name)</label><input name="Chinese_Name" class="w-full border rounded-lg px-3 py-2" /></div>
+        <div><label class="text-xs text-slate-600 font-medium">出生日期 (日/月/年)</label><input name="DOB" placeholder="例：03/06/1993" class="w-full border rounded-lg px-3 py-2" /></div>
+        <div><label class="text-xs text-slate-600 font-medium">男 / 女</label>
+          <select name="Gender" class="w-full border rounded-lg px-3 py-2"><option value="">請選擇</option><option value="男">男</option><option value="女">女</option></select>
+        </div>
+        <div><label class="text-xs text-slate-600 font-medium">聯絡電話 (WhatsApp)</label><input name="Phone_WhatsApp" required class="w-full border rounded-lg px-3 py-2" /></div>
+        <div><label class="text-xs text-slate-600 font-medium">電郵 (Email)</label><input name="Email" type="email" class="w-full border rounded-lg px-3 py-2" /></div>
+        <div class="md:col-span-2"><label class="text-xs text-slate-600 font-medium">住址 (Address)</label><input name="Address" class="w-full border rounded-lg px-3 py-2" /></div>
+        <div><label class="text-xs text-slate-600 font-medium">*香港身份證號碼 (HKID)</label><input name="HKID" required class="w-full border rounded-lg px-3 py-2 uppercase" /></div>
+        <div><label class="text-xs text-slate-600 font-medium">*傷患位置</label><input name="Injury_Location" required class="w-full border rounded-lg px-3 py-2" /></div>
+        <div id="wrap-injury-date" class="hidden"><label class="text-xs text-slate-600 font-medium">*受傷日子</label><input name="Injury_Date" placeholder="例：2026年12月1日" class="w-full border rounded-lg px-3 py-2" /></div>
+        <div><label class="text-xs text-slate-600 font-medium">緊急聯絡人電話</label><input name="Emergency_Contact_Phone" class="w-full border rounded-lg px-3 py-2" /></div>
+        <div><label class="text-xs text-slate-600 font-medium">緊急聯絡人關係</label><input name="Emergency_Contact_Relation" class="w-full border rounded-lg px-3 py-2" /></div>
+      </div>
+
+      <!-- Insurance & Tele-Doc Specific -->
+      <div class="grid md:grid-cols-2 gap-3 pt-2 border-t border-slate-100">
+        <div>
+          <label class="text-xs text-slate-600 font-medium">需不需要 Claim 保險 / Claim form？</label>
+          <select name="Need_Claim_Form" class="w-full border rounded-lg px-3 py-2"><option value="不需要">不需要</option><option value="需要">需要</option></select>
+        </div>
+        <div><label class="text-xs text-slate-600 font-medium">如需要，請列明保險公司</label><input name="Insurance_Company" class="w-full border rounded-lg px-3 py-2" /></div>
+        <div id="wrap-med" class="hidden">
+          <label class="text-xs text-slate-600 font-medium">需不需要藥物？</label>
+          <select name="Need_Medication" class="w-full border rounded-lg px-3 py-2"><option value="不需要">不需要</option><option value="需要">需要</option></select>
+        </div>
+        <div id="wrap-sl" class="hidden">
+          <label class="text-xs text-slate-600 font-medium">需不需要病假？</label>
+          <select name="Need_Sick_Leave" class="w-full border rounded-lg px-3 py-2"><option value="不需要">不需要</option><option value="需要">需要</option></select>
+        </div>
+      </div>
+
+      <!-- Safety & Consent (純新客問卷 或 全新症+視像醫生二合一 顯示；舊症預填如已簽過會隱藏) -->
+      <div id="safety-consent-section" class="bg-amber-50/70 border border-amber-200 rounded-xl p-4 space-y-3">
+        <div class="font-semibold text-amber-900">安全檢查及治療同意書 (Safety & Consent)</div>
+        <div class="grid md:grid-cols-2 gap-3">
+          <div>
+            <label class="text-xs text-slate-700 font-medium">體內有否心臟起搏器 (Pacemaker)？</label>
+            <select name="Has_Pacemaker" class="w-full border rounded-lg px-3 py-2 bg-white"><option value="No">沒有 (No)</option><option value="Yes">有 (Yes)</option></select>
+          </div>
+          <div>
+            <label class="text-xs text-slate-700 font-medium">體內有否金屬內置物 (Metal Implants)？</label>
+            <select name="Has_Metal_Implants" class="w-full border rounded-lg px-3 py-2 bg-white"><option value="No">沒有 (No)</option><option value="Yes">有 (Yes)</option></select>
+          </div>
+        </div>
+        <label class="flex items-start gap-2 text-xs text-slate-700 cursor-pointer pt-1">
+          <input type="checkbox" name="Consent_Signed" id="chk-consent" class="mt-0.5" />
+          <span>本人確認以上資料屬實，並同意接受物理治療評估及治療（電子簽署同意）。</span>
+        </label>
+      </div>
+
+      <button type="submit" id="btn-public-submit"
+        class="w-full bg-teal-700 hover:bg-teal-800 text-white font-bold py-3 rounded-xl transition">
+        提交資料 (Submit)
+      </button>
+    </form>
+
+    <!-- Result Box (Auto Chinese Message) -->
+    <div id="public-result" class="hidden mt-6 space-y-4">
+      <div class="bg-emerald-50 border border-emerald-200 text-emerald-800 p-4 rounded-xl font-semibold" id="public-result-msg"></div>
+      <div id="chinese-msg-wrap" class="hidden space-y-2">
+        <div class="text-sm font-bold text-slate-700">自動生成中文訊息（可一鍵複製）：</div>
+        <textarea id="generated-chinese-msg" rows="12" readonly class="w-full border rounded-xl p-3 text-xs font-mono bg-slate-50"></textarea>
+        <button onclick="copyChineseMsg()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2.5 rounded-xl">
+          📋 一鍵複製中文訊息
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  let AUTH_TOKEN = localStorage.getItem('TLFC_CMS_TOKEN') || '';
+  let CURRENT_PATIENT = null;
+  let CURRENT_PATIENT_DATA = null;
+  let PUBLIC_FORM_MODE = '';
+  let PREFILL_ORIGIN = null;
+  let PREFILL_PATIENT_ID = '';
+  let TELEDOC_DATES = [];
+  let searchTimer = null;
+
+  document.getElementById('login-logo').src = CLINIC_LOGO_URL;
+  document.getElementById('admin-logo').src = CLINIC_LOGO_URL;
+  document.getElementById('public-logo').src = CLINIC_LOGO_URL;
+
+  async function apiPost(payload) {
+    const res = await fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload)
+    });
+    return await res.json();
+  }
+
+  async function apiGet(query) {
+    const res = await fetch(`${API_URL}?${query}`);
+    return await res.json();
+  }
+
+  // ================= INIT ROUTER =================
+  window.addEventListener('DOMContentLoaded', async () => {
+    const params = new URLSearchParams(window.location.search);
+    const formType = params.get('form');
+    const prefillToken = params.get('token');
+
+    if (formType === 'intake' || formType === 'teledoc') {
+      initPublicForm(formType, prefillToken);
+      return;
+    }
+
+    if (AUTH_TOKEN) {
+      await loadAdminDashboard();
+    } else {
+      showView('view-login');
+    }
+  });
+
+  function showView(id) {
+    ['view-login', 'view-admin', 'view-public-form'].forEach(v => {
+      document.getElementById(v).classList.toggle('hidden', v !== id);
+    });
+  }
+
+  // ================= ADMIN LOGIN =================
+  async function doLogin() {
+    const pw = document.getElementById('login-password').value;
+    const errEl = document.getElementById('login-error');
+    errEl.classList.add('hidden');
+    document.getElementById('btn-login').textContent = 'Signing in...';
+
+    try {
+      const res = await apiPost({ action: 'login', password: pw });
+      if (res.ok) {
+        AUTH_TOKEN = res.token;
+        localStorage.setItem('TLFC_CMS_TOKEN', AUTH_TOKEN);
+        await loadAdminDashboard();
+      } else {
+        errEl.textContent = res.message || 'Login failed';
+        errEl.classList.remove('hidden');
+      }
+    } catch (e) {
+      errEl.textContent = '連線失敗，請檢查 API_URL 是否已填入。';
+      errEl.classList.remove('hidden');
+    } finally {
+      document.getElementById('btn-login').textContent = 'Sign In';
+    }
+  }
+
+  function doLogout() {
+    localStorage.removeItem('TLFC_CMS_TOKEN');
+    AUTH_TOKEN = '';
+    showView('view-login');
+  }
+
+  async function loadAdminDashboard() {
+    const boot = await apiPost({ action: 'get_bootstrap', token: AUTH_TOKEN });
+    if (!boot.ok) {
+      doLogout();
+      return;
+    }
+    showView('view-admin');
+    const bdBox = document.getElementById('birthday-box');
+    if (boot.birthdayToday && boot.birthdayToday.length > 0) {
+      bdBox.innerHTML = boot.birthdayToday.map(b =>
+        `<div class="font-semibold text-teal-800">${b.English_Name} ${b.Chinese_Name} (${b.Phone_WhatsApp})</div>`
+      ).join('');
+    } else {
+      bdBox.textContent = 'No birthdays today';
+    }
+    await loadPatients();
+  }
+
+  // ================= PATIENT SEARCH & 360 =================
+  function debouncedSearch() {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(loadPatients, 300);
+  }
+
+  async function loadPatients() {
+    const q = document.getElementById('global-search').value.trim();
+    document.getElementById('search-status').textContent = 'Searching...';
+    const res = await apiPost({ action: 'search_patients', token: AUTH_TOKEN, query: q });
+    document.getElementById('search-status').textContent = '';
+    if (!res.ok) return;
+
+    document.getElementById('patient-count').textContent = res.patients.length;
+    const tbody = document.getElementById('patient-tbody');
+    if (res.patients.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="7" class="px-4 py-8 text-center text-slate-400">No patients found.</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = res.patients.map(p => {
+      const alerts = [];
+      if (p.Has_Pacemaker === 'Yes') alerts.push('<span class="px-2 py-0.5 bg-red-100 text-red-700 text-xs font-bold rounded">Pacemaker</span>');
+      if (p.Has_Metal_Implants === 'Yes') alerts.push('<span class="px-2 py-0.5 bg-amber-100 text-amber-800 text-xs font-bold rounded">Metal</span>');
+      return `
+        <tr class="hover:bg-teal-50/50 cursor-pointer" onclick="openPatientDetail('${p.Patient_ID}')">
+          <td class="px-4 py-3 font-mono text-xs text-teal-700 font-bold">${p.Patient_ID}</td>
+          <td class="px-4 py-3 font-semibold">${p.English_Name || ''} <span class="text-slate-500 font-normal">${p.Chinese_Name || ''}</span></td>
+          <td class="px-4 py-3 font-mono">${p.Phone_WhatsApp || ''}</td>
+          <td class="px-4 py-3 font-mono text-slate-500">${p.HKID_Masked || '-'}</td>
+          <td class="px-4 py-3 space-x-1">${alerts.join('') || '<span class="text-slate-300">-</span>'}</td>
+          <td class="px-4 py-3 text-slate-600">${p.Injury_Location || '-'}</td>
+          <td class="px-4 py-3"><button class="text-teal-700 font-semibold hover:underline">Open</button></td>
+        </tr>`;
+    }).join('');
+  }
+
+  function showPatientList() {
+    document.getElementById('admin-patient-detail').classList.add('hidden');
+    document.getElementById('admin-patient-list').classList.remove('hidden');
+  }
+
+  async function openPatientDetail(patientId) {
+    const res = await apiPost({ action: 'get_patient', token: AUTH_TOKEN, patientId });
+    if (!res.ok) return alert(res.message);
+
+    CURRENT_PATIENT = res.patient;
+    CURRENT_PATIENT_DATA = res;
+
+    document.getElementById('admin-patient-list').classList.add('hidden');
+    document.getElementById('admin-patient-detail').classList.remove('hidden');
+
+    const p = res.patient;
+    document.getElementById('det-id').textContent = p.Patient_ID;
+    document.getElementById('det-name').textContent = `${p.English_Name || ''} ${p.Chinese_Name || ''}`.trim();
+    document.getElementById('det-sub').textContent = `WhatsApp: ${p.Phone_WhatsApp || '-'}  |  Email: ${p.Email || '-'}`;
+    document.getElementById('det-dob-gender').textContent = `${p.DOB || '-'} / ${p.Gender || '-'}`;
+    document.getElementById('det-hkid').textContent = p.HKID_Masked || '-';
+    document.getElementById('btn-reveal-hkid').classList.remove('hidden');
+    document.getElementById('det-emergency').textContent = `${p.Emergency_Contact_Phone || '-'} (${p.Emergency_Contact_Relation || '-'})`;
+    document.getElementById('det-address').textContent = p.Address || '-';
+    document.getElementById('det-insurance').textContent = p.Claim_Insurance === 'Yes' || p.Claim_Insurance === '需要'
+      ? `Yes (${p.Insurance_Company || '-'})` : 'No';
+    document.getElementById('det-notes').textContent = [p.Injury_Location, p.Medical_Notes].filter(Boolean).join(' — ') || '-';
+
+    const alertWrap = document.getElementById('det-alerts');
+    alertWrap.innerHTML = '';
+    if (p.Has_Pacemaker === 'Yes') alertWrap.innerHTML += '<span class="px-3 py-1 bg-red-100 text-red-700 text-xs font-bold rounded-full">⚠️ Pacemaker</span>';
+    if (p.Has_Metal_Implants === 'Yes') alertWrap.innerHTML += '<span class="px-3 py-1 bg-amber-100 text-amber-800 text-xs font-bold rounded-full">⚠️ Metal Implants</span>';
+
+    switchDetailTab('teledoc');
+  }
+
+  async function revealHKID() {
+    if (!CURRENT_PATIENT) return;
+    const res = await apiPost({ action: 'reveal_hkid', token: AUTH_TOKEN, patientId: CURRENT_PATIENT.Patient_ID });
+    if (res.ok) {
+      document.getElementById('det-hkid').textContent = res.hkid || '-';
+      document.getElementById('btn-reveal-hkid').classList.add('hidden');
+    }
+  }
+
+  function switchDetailTab(tab) {
+    ['teledoc', 'appts', 'notes', 'tx'].forEach(t => {
+      const btn = document.getElementById('tab-btn-' + t);
+      btn.className = t === tab
+        ? 'px-3 py-1.5 rounded-lg bg-teal-700 text-white'
+        : 'px-3 py-1.5 rounded-lg bg-slate-100 text-slate-600';
+    });
+    const box = document.getElementById('detail-tab-content');
+    const d = CURRENT_PATIENT_DATA;
+    if (tab === 'teledoc') {
+      if (!d.teleDocs.length) { box.textContent = 'No Tele-Doctor records yet.'; return; }
+      box.innerHTML = d.teleDocs.map(td => `
+        <div class="border rounded-xl p-3 mb-3 bg-slate-50">
+          <div class="flex justify-between font-semibold text-slate-800 mb-1">
+            <span>${td.TeleDoc_ID} — Preferred: ${td.Preferred_Slot}</span>
+            <span class="text-xs px-2 py-0.5 bg-blue-100 text-blue-800 rounded">${td.Status}</span>
+          </div>
+          <pre class="text-xs whitespace-pre-wrap bg-white p-2 rounded border mt-2">${td.Generated_Chinese_Msg || ''}</pre>
+        </div>`).join('');
+    } else if (tab === 'appts') {
+      box.textContent = d.appointments.length ? JSON.stringify(d.appointments) : 'No appointments synced yet (Phase 2-3).';
+    } else if (tab === 'notes') {
+      box.textContent = d.notes.length ? JSON.stringify(d.notes) : 'No clinical notes yet (Phase 3).';
+    } else {
+      box.textContent = d.transactions.length ? JSON.stringify(d.transactions) : 'No transactions yet (Phase 2).';
+    }
+  }
+
+  // ================= ADD / EDIT PATIENT MODAL =================
+  function openNewPatientModal() {
+    document.getElementById('modal-title').textContent = 'New Patient';
+    document.getElementById('form-admin-patient').reset();
+    document.querySelector('#form-admin-patient [name="Patient_ID"]').value = '';
+    document.getElementById('modal-patient').classList.remove('hidden');
+  }
+
+  function openEditPatientModal() {
+    if (!CURRENT_PATIENT) return;
+    document.getElementById('modal-title').textContent = `Edit Patient (${CURRENT_PATIENT.Patient_ID})`;
+    const f = document.getElementById('form-admin-patient');
+    Object.keys(CURRENT_PATIENT).forEach(k => {
+      if (f.elements[k]) f.elements[k].value = CURRENT_PATIENT[k] || '';
+    });
+    document.getElementById('modal-patient').classList.remove('hidden');
+  }
+
+  function closePatientModal() {
+    document.getElementById('modal-patient').classList.add('hidden');
+  }
+
+  async function saveAdminPatient(e) {
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    const data = Object.fromEntries(fd.entries());
+    document.getElementById('btn-save-patient').textContent = 'Saving...';
+    const res = await apiPost({ action: 'save_patient', token: AUTH_TOKEN, data });
+    document.getElementById('btn-save-patient').textContent = 'Save Patient';
+    if (res.ok) {
+      closePatientModal();
+      await loadPatients();
+      openPatientDetail(res.patientId);
+    } else {
+      alert(res.message);
+    }
+  }
+
+  // ================= FORM LINKS =================
+  function getBaseUrl() {
+    return window.location.origin + window.location.pathname;
+  }
+
+  function copyFormLink(type) {
+    const url = `${getBaseUrl()}?form=${type}`;
+    navigator.clipboard.writeText(url);
+    alert(`已複製連結：\n${url}`);
+  }
+
+  async function generatePrefillLink() {
+    if (!CURRENT_PATIENT) return;
+    const res = await apiPost({ action: 'create_prefill_link', token: AUTH_TOKEN, patientId: CURRENT_PATIENT.Patient_ID });
+    if (res.ok) {
+      const url = `${getBaseUrl()}?form=teledoc&token=${res.token}`;
+      navigator.clipboard.writeText(url);
+      alert(`已複製舊客預填視像醫生連結：\n${url}`);
+    } else {
+      alert(res.message);
+    }
+  }
+
+  // ================= PUBLIC SMART FORMS =================
+  async function initPublicForm(type, token) {
+    showView('view-public-form');
+    PUBLIC_FORM_MODE = type === 'intake' ? 'intake' : (token ? 'existing_prefill' : 'new_combined');
+
+    if (type === 'intake') {
+      document.getElementById('public-logo-wrap').classList.remove('hidden');
+      document.getElementById('chk-consent').required = true;
+    } else {
+      // 視像醫生表單：頂部唔放 Full Logo
+      document.getElementById('teledoc-header-wrap').classList.remove('hidden');
+      document.getElementById('teledoc-slot-section').classList.remove('hidden');
+      document.getElementById('wrap-injury-date').classList.remove('hidden');
+      document.getElementById('wrap-med').classList.remove('hidden');
+      document.getElementById('wrap-sl').classList.remove('hidden');
+      document.querySelector('#public-form [name="Injury_Date"]').required = true;
+
+      // 載入可選日期時段
+      const slotRes = await apiGet('action=teledoc_slots');
+      if (slotRes.ok) {
+        TELEDOC_DATES = slotRes.dates || [];
+        const sel = document.getElementById('td-date');
+        sel.innerHTML = TELEDOC_DATES.map(d => `<option value="${d.date}">${d.date}</option>`).join('');
+        renderTeleDocTimes();
+      }
+
+      if (token) {
+        const pre = await apiGet(`action=get_prefill&token=${encodeURIComponent(token)}`);
+        if (pre.ok) {
+          PREFILL_PATIENT_ID = pre.patientId;
+          PREFILL_ORIGIN = pre.profile;
+          const f = document.getElementById('public-form');
+          Object.keys(pre.profile).forEach(k => {
+            if (f.elements[k]) f.elements[k].value = pre.profile[k] || '';
+          });
+          if (pre.profile.Consent_Signed === 'YES') {
+            document.getElementById('safety-consent-section').classList.add('hidden');
+          }
+        } else {
+          alert(pre.message);
+        }
+      } else {
+        document.getElementById('chk-consent').required = true;
+      }
+    }
+  }
+
+  function renderTeleDocTimes() {
+    const dateVal = document.getElementById('td-date').value;
+    const found = TELEDOC_DATES.find(d => d.date === dateVal);
+    const tSel = document.getElementById('td-time');
+    tSel.innerHTML = found ? found.slots.map(s => `<option value="${s}">${s}</option>`).join('') : '';
+  }
+
+  async function submitPublicForm(e) {
+    e.preventDefault();
+    const f = e.target;
+    const data = Object.fromEntries(new FormData(f).entries());
+    data.Consent_Signed = document.getElementById('chk-consent').checked;
+
+    const btn = document.getElementById('btn-public-submit');
+    btn.disabled = true;
+    btn.textContent = '提交中...';
+
+    try {
+      if (PUBLIC_FORM_MODE === 'intake') {
+        data.Claim_Insurance = data.Need_Claim_Form;
+        const res = await apiPost({ action: 'submit_intake', data });
+        if (res.ok) {
+          f.classList.add('hidden');
+          document.getElementById('public-result').classList.remove('hidden');
+          document.getElementById('public-result-msg').textContent = '✅ ' + res.message;
+        } else alert(res.message);
+      } else {
+        data.mode = PUBLIC_FORM_MODE;
+        data.Patient_ID = PREFILL_PATIENT_ID;
+        data.Phone = data.Phone_WhatsApp;
+        data.Emergency_Phone = data.Emergency_Contact_Phone;
+        data.Emergency_Relation = data.Emergency_Contact_Relation;
+        data.Preferred_Slot = `${document.getElementById('td-date').value} ${document.getElementById('td-time').value}`;
+
+        // 舊客改資料 -> 彈提示問返「客人」自己確認先更新
+        if (PUBLIC_FORM_MODE === 'existing_prefill' && PREFILL_ORIGIN) {
+          const checkFields = ['Phone_WhatsApp', 'Email', 'Address', 'Insurance_Company'];
+          const changed = checkFields.some(k => (PREFILL_ORIGIN[k] || '') !== (data[k] || ''));
+          if (changed) {
+            data.confirmProfileUpdate = confirm('系統偵測到你修改咗聯絡電話、電郵、住址或保險資料。\n\n請問你確定要將新資料更新至你嘅診所檔案嗎？');
+          }
+        }
+
+        const res = await apiPost({ action: 'submit_teledoc', data });
+        if (res.ok) {
+          f.classList.add('hidden');
+          document.getElementById('public-result').classList.remove('hidden');
+          document.getElementById('public-result-msg').textContent = '✅ ' + res.message;
+          document.getElementById('chinese-msg-wrap').classList.remove('hidden');
+          document.getElementById('generated-chinese-msg').value = res.chineseMessage || '';
+        } else alert(res.message);
+      }
+    } finally {
+      btn.disabled = false;
+      btn.textContent = '提交資料 (Submit)';
+    }
+  }
+
+  function copyChineseMsg() {
+    const txt = document.getElementById('generated-chinese-msg').value;
+    navigator.clipboard.writeText(txt);
+    alert('已複製中文訊息，可以直接貼上發俾醫生！');
+  }
+</script>
+</body>
+</html>
