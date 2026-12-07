@@ -4,8 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>CMS – The Lost and Found Clinic</title>
-  <link rel="icon" href="small%20logo.jpeg?v=7" />
-  <link rel="shortcut icon" href="small%20logo.jpeg?v=7" />
+  <link rel="icon" href="small%20logo.jpeg?v=8" />
+  <link rel="shortcut icon" href="small%20logo.jpeg?v=8" />
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     :root {
@@ -217,7 +217,7 @@
             <div><span class="text-slate-400 block text-xs">Emergency Contact</span><span id="det-emergency" class="font-medium"></span></div>
             <div class="md:col-span-2"><span class="text-slate-400 block text-xs">Address</span><span id="det-address" class="font-medium"></span></div>
             <div><span class="text-slate-400 block text-xs">Insurance</span><span id="det-insurance" class="font-medium"></span></div>
-            <div class="md:col-span-3"><span class="text-slate-400 block text-xs">Injury / Medical Notes</span><span id="det-notes" class="font-medium"></span></div>
+            <div class="md:col-span-3"><span class="text-slate-400 block text-xs">Latest Dx / Injury Notes</span><span id="det-notes" class="font-medium"></span></div>
           </div>
         </div>
 
@@ -300,7 +300,7 @@
                 <th class="px-4 py-3">Date</th>
                 <th class="px-4 py-3">Patient</th>
                 <th class="px-4 py-3">Service</th>
-                <th class="px-4 py-3 text-right">Net Fee</th>
+                <th class="px-4 py-3 text-right">Patient Price</th>
                 <th class="px-4 py-3 text-right">NAP Rent</th>
                 <th class="px-4 py-3 text-right">Coach</th>
                 <th class="px-4 py-3 text-right">Net Income</th>
@@ -435,19 +435,32 @@
     </div>
 
     <form id="form-tx" onsubmit="submitTransaction(event)" class="space-y-4 text-sm">
+      <!-- 搜尋篩選病人 + Dropdown 揀選 -->
+      <div class="bg-sky-50/40 border border-sky-100 rounded-xl p-3 space-y-2">
+        <div class="flex items-center justify-between">
+          <label class="text-xs text-slate-700 font-semibold">*Patient（先打字搜尋篩選，再於下拉選單確認）</label>
+          <span id="tx-patient-match-count" class="text-[11px] text-slate-400"></span>
+        </div>
+        <input id="tx-patient-search" type="text" placeholder="搜尋姓名、電話、HKID 或 Patient ID..."
+          oninput="filterTxPatientDropdown()"
+          class="w-full border rounded-lg px-3 py-1.5 bg-white text-sm" />
+        <select id="tx-patient-select" required onchange="onTxPatientChanged()" class="w-full border rounded-lg px-3 py-2 bg-white text-sm font-medium"></select>
+        <input type="hidden" id="tx-patient-name" name="Patient_Name" />
+      </div>
+
+      <!-- Receipt Date & Appointment Date -->
       <div class="grid md:grid-cols-2 gap-3">
         <div>
-          <label class="text-xs text-slate-600 font-semibold">*Date</label>
-          <input id="tx-date" name="Date" type="date" required class="w-full border rounded-lg px-3 py-2 mt-1" />
+          <label class="text-xs text-slate-600 font-semibold">*Receipt Date</label>
+          <input id="tx-date" name="Date" type="date" required onchange="syncApptDateIfUnset()" class="w-full border rounded-lg px-3 py-2 mt-1" />
         </div>
         <div>
-          <label class="text-xs text-slate-600 font-semibold">*Patient</label>
-          <select id="tx-patient-select" required onchange="syncTxPatientName()" class="w-full border rounded-lg px-3 py-2 mt-1 bg-white"></select>
-          <input type="hidden" id="tx-patient-name" name="Patient_Name" />
+          <label class="text-xs text-slate-600 font-semibold">*Appointment Date（收據顯示）</label>
+          <input id="tx-appt-date" name="Appointment_Date" type="date" required class="w-full border rounded-lg px-3 py-2 mt-1" />
         </div>
       </div>
 
-      <!-- 簡潔 Service Description（預設 Physiotherapy consultation and treatment） -->
+      <!-- 簡潔 Service Description -->
       <div>
         <div class="flex items-center justify-between">
           <label class="text-xs text-slate-600 font-semibold">*Service Description (顯示於收據)</label>
@@ -456,21 +469,30 @@
         <input id="tx-service" name="Service_Type" required value="Physiotherapy consultation and treatment" class="w-full border rounded-lg px-3 py-2 mt-1" />
       </div>
 
-      <!-- 原價 ($900) + Discount Category Dropdown + 折扣金額 -->
+      <!-- Dx（下次同一病人開單／出收據會自動帶出，直到你改寫） -->
+      <div>
+        <div class="flex items-center justify-between">
+          <label class="text-xs text-slate-600 font-semibold">Dx（收據顯示，Claim 保險用；下次自動帶出）</label>
+          <span id="tx-dx-hint" class="text-[11px] text-sky-700"></span>
+        </div>
+        <input id="tx-dx" name="Dx" placeholder="例如：Right shoulder impingement / Lumbar disc protrusion..." class="w-full border rounded-lg px-3 py-2 mt-1" />
+      </div>
+
+      <!-- 原價 ($900) + Discount Category Dropdown + Patient Price（病人要俾幾多） -->
       <div class="grid md:grid-cols-3 gap-3">
         <div>
           <label class="text-xs text-slate-600 font-semibold">*Original Fee (HK$)</label>
-          <input id="tx-orig" name="Original_Fee" type="number" min="0" step="1" required value="900" oninput="recalcTxPreview()" class="w-full border rounded-lg px-3 py-2 mt-1 font-mono" />
+          <input id="tx-orig" name="Original_Fee" type="number" min="0" step="1" required value="900" oninput="recalcFromDiscountOrOrig()" class="w-full border rounded-lg px-3 py-2 mt-1 font-mono" />
         </div>
         <div>
           <label class="text-xs text-slate-600 font-semibold">Discount Category</label>
           <select id="tx-discount-select" onchange="applyTxDiscountCategory()" class="w-full border rounded-lg px-2.5 py-2 mt-1 bg-white">
-            <option value="">無折扣 ($0)</option>
+            <option value="" data-amt="0">無折扣 ($0)</option>
           </select>
         </div>
         <div>
-          <label class="text-xs text-slate-600 font-semibold">Discount Amount (HK$)</label>
-          <input id="tx-disc" name="Discount" type="number" min="0" step="1" value="0" oninput="recalcTxPreview()" class="w-full border rounded-lg px-3 py-2 mt-1 font-mono" />
+          <label class="text-xs brand-text font-bold">*Patient Price（病人要俾幾多 HK$）</label>
+          <input id="tx-patient-price" name="Patient_Price" type="number" min="0" step="1" required value="900" oninput="recalcTxPreview()" class="w-full border-2 border-sky-300 rounded-lg px-3 py-2 mt-1 font-mono font-bold text-[#163a70]" />
         </div>
       </div>
 
@@ -520,7 +542,7 @@
       <!-- Live Auto-Split Preview -->
       <div class="bg-slate-900 text-white rounded-xl p-4 grid grid-cols-4 gap-2 text-center">
         <div>
-          <div class="text-[11px] text-slate-400">Total Paid</div>
+          <div class="text-[11px] text-slate-400">Patient Price</div>
           <div id="prev-net-fee" class="font-bold text-base text-sky-300">$0</div>
         </div>
         <div>
@@ -571,7 +593,7 @@
 
     <div class="space-y-2 pt-3 border-t border-slate-100">
       <div class="flex items-center justify-between">
-        <h4 class="text-sm font-bold brand-text">2. 折扣分類及金額 (Discount Categories)</h4>
+        <h4 class="text-sm font-bold brand-text">2. 折扣分類及扣減金額 (Discount Categories)</h4>
         <button type="button" onclick="addCfgDiscountRow()" class="px-2.5 py-1 bg-sky-50 text-[#163a70] border border-sky-200 rounded-lg text-xs font-semibold">+ 新增折扣</button>
       </div>
       <div id="cfg-discounts-list" class="space-y-2"></div>
@@ -1257,7 +1279,7 @@
     box.innerHTML = (PRICING_CONFIG.discounts || []).map(d => `
       <div class="flex gap-2 items-center cfg-discount-row">
         <input type="text" value="${d.name.replace(/"/g, '&quot;')}" placeholder="折扣分類" class="flex-1 border rounded-lg px-3 py-1.5 text-sm cfg-d-name" />
-        <input type="number" min="0" value="${d.amount}" placeholder="減幾多錢" class="w-28 border rounded-lg px-3 py-1.5 text-sm font-mono cfg-d-amt" />
+        <input type="number" min="0" value="${d.amount}" placeholder="扣減幾多" class="w-28 border rounded-lg px-3 py-1.5 text-sm font-mono cfg-d-amt" />
         <button type="button" onclick="this.parentElement.remove()" class="px-2.5 py-1.5 bg-red-50 text-red-600 rounded-lg text-xs hover:bg-red-600 hover:text-white">✕</button>
       </div>
     `).join('');
@@ -1267,7 +1289,7 @@
     box.insertAdjacentHTML('beforeend', `
       <div class="flex gap-2 items-center cfg-discount-row">
         <input type="text" value="" placeholder="折扣分類" class="flex-1 border rounded-lg px-3 py-1.5 text-sm cfg-d-name" />
-        <input type="number" min="0" value="100" placeholder="減幾多錢" class="w-28 border rounded-lg px-3 py-1.5 text-sm font-mono cfg-d-amt" />
+        <input type="number" min="0" value="100" placeholder="扣減幾多" class="w-28 border rounded-lg px-3 py-1.5 text-sm font-mono cfg-d-amt" />
         <button type="button" onclick="this.parentElement.remove()" class="px-2.5 py-1.5 bg-red-50 text-red-600 rounded-lg text-xs hover:bg-red-600 hover:text-white">✕</button>
       </div>
     `);
@@ -1319,6 +1341,7 @@
       showToast('✅ 價目表、折扣及付款方式已更新！');
       if (!document.getElementById('modal-tx').classList.contains('hidden')) {
         renderTxDynamicControls();
+        recalcFromDiscountOrOrig();
       }
     } else {
       alert(res.message || '儲存失敗');
@@ -1449,7 +1472,7 @@
     document.getElementById('det-address').textContent = p.Address || '-';
     document.getElementById('det-insurance').textContent = p.Claim_Insurance === 'Yes' || p.Claim_Insurance === '需要'
       ? `Yes (${p.Insurance_Company || '-'})` : 'No';
-    document.getElementById('det-notes').textContent = [p.Injury_Location, p.Medical_Notes].filter(Boolean).join(' — ') || '-';
+    document.getElementById('det-notes').textContent = [p.Medical_Notes, p.Injury_Location].filter(Boolean).join(' · ') || '-';
 
     const alertWrap = document.getElementById('det-alerts');
     alertWrap.innerHTML = '';
@@ -1465,6 +1488,18 @@
     if (res.ok) {
       document.getElementById('det-hkid').textContent = res.hkid || '-';
       document.getElementById('btn-reveal-hkid').classList.add('hidden');
+    }
+  }
+
+  async function deleteTeleDocRecord(teleDocId) {
+    if (!confirm(`確定要刪除 Tele-Doctor 紀錄 ${teleDocId} 嗎？`)) return;
+    const res = await apiPost({ action: 'delete_teledoc', token: AUTH_TOKEN, teleDocId }, '正在刪除 Tele-Doctor 紀錄...');
+    if (res.ok) {
+      showToast('✅ 已刪除 Tele-Doctor 紀錄');
+      CURRENT_PATIENT_DATA.teleDocs = (CURRENT_PATIENT_DATA.teleDocs || []).filter(r => r.TeleDoc_ID !== teleDocId);
+      await switchDetailTab('teledoc');
+    } else {
+      alert(res.message || '刪除失敗');
     }
   }
 
@@ -1509,6 +1544,9 @@
               <button onclick="toggleTeleDocMsg(${idx})" id="td-toggle-btn-${idx}" class="px-2.5 py-1.5 bg-white border border-slate-200 text-slate-600 rounded-lg text-xs hover:bg-slate-50">
                 查看全文 ▾
               </button>
+              <button onclick="deleteTeleDocRecord('${td.TeleDoc_ID}')" class="px-2.5 py-1.5 bg-red-50 border border-red-200 text-red-600 rounded-lg text-xs font-semibold hover:bg-red-600 hover:text-white transition">
+                Delete
+              </button>
             </div>
           </div>
           ${tags.length ? `<div class="flex flex-wrap gap-1.5 mt-2.5">${tags.join('')}</div>` : ''}
@@ -1532,9 +1570,9 @@
               ${tx.Shockwave === 'S' ? '<span class="px-1.5 py-0.5 bg-amber-100 text-amber-800 text-[11px] font-bold rounded">S (-$50)</span>' : ''}
             </div>
             <div class="text-xs text-slate-500 mt-1">
-              Paid: <strong class="text-slate-800">HK$${tx.Net_Fee}</strong> (${tx.Payment_Method})
+              Patient Price: <strong class="text-slate-800">HK$${tx.Net_Fee}</strong> (${tx.Payment_Method})
               · NAP Rent: HK$${tx.NAP_Rent} · Coach: HK$${tx.Coach_Fee} · Net: <strong class="text-emerald-700">HK$${calcRowNetIncome(tx).toLocaleString()}</strong>
-              ${tx.Notes ? `<span class="text-slate-400"> · ${tx.Notes}</span>` : ''}
+              ${tx.Notes ? `<div class="text-sky-700 mt-0.5">${tx.Notes}</div>` : ''}
             </div>
           </div>
           <div class="flex items-center gap-2">
@@ -1632,31 +1670,68 @@
     `).join('');
   }
 
-  function populateTxPatientSelect(preselectId = '') {
+  function filterTxPatientDropdown(preselectId = '') {
+    const q = (document.getElementById('tx-patient-search').value || '').trim().toLowerCase();
+    const qClean = q.replace(/[\(\)\-\s]/g, '');
     const sel = document.getElementById('tx-patient-select');
-    sel.innerHTML = '<option value="">-- Select Patient --</option>' +
-      ALL_PATIENTS_CACHE.map(p => {
+
+    const filtered = ALL_PATIENTS_CACHE.filter(p => {
+      if (!q) return true;
+      const hay = [p.Patient_ID, p.English_Name, p.Chinese_Name, p.Phone_WhatsApp, p.HKID_Masked].join(' ').toLowerCase();
+      const hkidClean = String(p.HKID_Masked || '').replace(/[\(\)\-\s\*]/g, '').toLowerCase();
+      return hay.includes(q) || (qClean && hkidClean.includes(qClean));
+    });
+
+    document.getElementById('tx-patient-match-count').textContent = `顯示 ${filtered.length} / ${ALL_PATIENTS_CACHE.length} 位`;
+
+    sel.innerHTML = '<option value="">-- 請揀選病人 --</option>' +
+      filtered.map(p => {
         const name = `${p.English_Name || ''} ${p.Chinese_Name || ''}`.trim();
-        return `<option value="${p.Patient_ID}" data-name="${name}">${p.Patient_ID} · ${name} (${p.Phone_WhatsApp || ''})</option>`;
+        return `<option value="${p.Patient_ID}" data-name="${name.replace(/"/g, '&quot;')}">${p.Patient_ID} · ${name} (${p.Phone_WhatsApp || ''})</option>`;
       }).join('');
-    if (preselectId) sel.value = preselectId;
-    syncTxPatientName();
+
+    if (preselectId && filtered.some(p => p.Patient_ID === preselectId)) {
+      sel.value = preselectId;
+    } else if (filtered.length === 1 && q) {
+      sel.value = filtered[0].Patient_ID;
+    }
+    onTxPatientChanged();
   }
 
-  function syncTxPatientName() {
+  function onTxPatientChanged() {
     const sel = document.getElementById('tx-patient-select');
     const opt = sel.options[sel.selectedIndex];
+    const pid = sel.value;
     document.getElementById('tx-patient-name').value = opt ? (opt.dataset.name || '') : '';
+
+    const dxEl = document.getElementById('tx-dx');
+    const hintEl = document.getElementById('tx-dx-hint');
+    if (pid) {
+      const pObj = ALL_PATIENTS_CACHE.find(p => p.Patient_ID === pid);
+      if (pObj && pObj.Medical_Notes) {
+        dxEl.value = pObj.Medical_Notes;
+        hintEl.textContent = '已自動帶出上次 Dx';
+      } else {
+        dxEl.value = '';
+        hintEl.textContent = '';
+      }
+    } else {
+      hintEl.textContent = '';
+    }
+  }
+
+  function syncApptDateIfUnset() {
+    const rDate = document.getElementById('tx-date').value;
+    const aDate = document.getElementById('tx-appt-date');
+    if (rDate && !aDate.value) aDate.value = rDate;
   }
 
   function renderTxDynamicControls() {
-    // 1. Discount Category Dropdown
     const dSel = document.getElementById('tx-discount-select');
     const discounts = PRICING_CONFIG.discounts || [];
     dSel.innerHTML = '<option value="" data-amt="0">無折扣 ($0)</option>' +
       discounts.map((d, idx) => `<option value="${idx}" data-amt="${d.amount}">${d.name} (-$${d.amount})</option>`).join('');
 
-    // 2. 獨立付款方式按鈕 (VISA, Master, Union Pay, AE, Wechat Pay, Alipay, Payme, FPS, Cash)
     const pBox = document.getElementById('tx-payment-buttons');
     const methods = PRICING_CONFIG.paymentMethods || ['VISA', 'Master', 'Union Pay', 'AE', 'Wechat Pay', 'Alipay', 'Payme', 'FPS', 'Cash'];
     const currentMethod = document.getElementById('val-tx-method').value || methods[0];
@@ -1672,10 +1747,18 @@
   }
 
   function applyTxDiscountCategory() {
+    recalcFromDiscountOrOrig();
+  }
+
+  function recalcFromDiscountOrOrig() {
+    const orig = Math.max(0, Number(document.getElementById('tx-orig').value || 0));
     const dSel = document.getElementById('tx-discount-select');
     const opt = dSel.options[dSel.selectedIndex];
-    const amt = opt ? Number(opt.dataset.amt || 0) : 0;
-    document.getElementById('tx-disc').value = amt;
+    const discAmt = opt ? Math.max(0, Number(opt.dataset.amt || 0)) : 0;
+    const hasEx = document.getElementById('val-tx-ex').value === 'Yes';
+    const exFee = hasEx ? 150 : 0;
+    const computedPrice = Math.max(0, orig - discAmt + exFee);
+    document.getElementById('tx-patient-price').value = computedPrice;
     recalcTxPreview();
   }
 
@@ -1688,14 +1771,21 @@
 
   function openTxModal(preselectPatientId = '') {
     document.getElementById('form-tx').reset();
-    document.getElementById('tx-date').value = todayISO();
+    document.getElementById('tx-patient-search').value = '';
+    const today = todayISO();
+    document.getElementById('tx-date').value = today;
+    document.getElementById('tx-appt-date').value = today;
+
     const firstSvc = (PRICING_CONFIG.services || [])[0];
+    const basePrice = firstSvc ? Number(firstSvc.price || 900) : 900;
     document.getElementById('tx-service').value = firstSvc ? firstSvc.name : 'Physiotherapy consultation and treatment';
-    document.getElementById('tx-orig').value = firstSvc ? firstSvc.price : 900;
-    document.getElementById('tx-disc').value = '0';
+    document.getElementById('tx-orig').value = basePrice;
+    document.getElementById('tx-patient-price').value = basePrice;
+    document.getElementById('tx-dx').value = '';
+    document.getElementById('tx-dx-hint').textContent = '';
     document.getElementById('val-tx-method').value = (PRICING_CONFIG.paymentMethods || ['FPS'])[0];
 
-    populateTxPatientSelect(preselectPatientId);
+    filterTxPatientDropdown(preselectPatientId);
     renderTxDynamicControls();
     selectTxToggle('tx-ex', 'No');
     selectTxToggle('tx-nap', 'Yes');
@@ -1713,26 +1803,32 @@
 
   function selectTxToggle(groupName, val) {
     selectToggle(groupName, val);
-    recalcTxPreview();
+    if (groupName === 'tx-ex') {
+      recalcFromDiscountOrOrig();
+    } else {
+      recalcTxPreview();
+    }
   }
 
   function recalcTxPreview() {
     const orig = Math.max(0, Number(document.getElementById('tx-orig').value || 0));
-    const disc = Math.max(0, Number(document.getElementById('tx-disc').value || 0));
-    const physioNet = Math.max(0, orig - disc);
     const hasEx = document.getElementById('val-tx-ex').value === 'Yes';
-    const netFee = physioNet + (hasEx ? 150 : 0);
+    const exFee = hasEx ? 150 : 0;
 
+    let patientPrice = Number(document.getElementById('tx-patient-price').value);
+    if (isNaN(patientPrice) || patientPrice < 0) patientPrice = 0;
+
+    const physioNetForRent = Math.max(0, patientPrice - exFee);
     const useNap = document.getElementById('val-tx-nap').value === 'Yes';
     const hasSw = document.getElementById('val-tx-sw').value === 'Yes';
     const useCoach = document.getElementById('val-tx-coach').value === 'Yes';
 
-    const napRent = useNap ? Math.max(150, Math.round(physioNet * 0.2)) : 0;
+    const napRent = useNap ? Math.max(150, Math.round(physioNetForRent * 0.2)) : 0;
     const coachFee = useCoach ? 120 : 0;
     const shockwaveCost = hasSw ? 50 : 0;
-    const netIncome = netFee - napRent - coachFee - shockwaveCost;
+    const netIncome = patientPrice - napRent - coachFee - shockwaveCost;
 
-    document.getElementById('prev-net-fee').textContent = `$${netFee.toLocaleString()}`;
+    document.getElementById('prev-net-fee').textContent = `$${patientPrice.toLocaleString()}`;
     document.getElementById('prev-nap').textContent = `$${napRent.toLocaleString()}${hasSw ? ' + SW -$50' : ''}`;
     document.getElementById('prev-coach').textContent = `$${coachFee.toLocaleString()}`;
     document.getElementById('prev-income').textContent = `$${netIncome.toLocaleString()}`;
@@ -1745,20 +1841,30 @@
     const pm = document.getElementById('val-tx-method').value;
     if (!pm) return alert('請選擇付款方式');
 
+    const orig = Math.max(0, Number(document.getElementById('tx-orig').value || 900));
+    const hasEx = document.getElementById('val-tx-ex').value === 'Yes';
+    const exFee = hasEx ? 150 : 0;
+    const patientPrice = Math.max(0, Number(document.getElementById('tx-patient-price').value || 0));
+    const discount = Math.max(0, (orig + exFee) - patientPrice);
+
     const dSel = document.getElementById('tx-discount-select');
     const dOpt = dSel.options[dSel.selectedIndex];
     const discLabel = (dSel.value !== '' && dOpt) ? dOpt.textContent : '';
+    const dxVal = document.getElementById('tx-dx').value.trim();
     const rawNotes = document.getElementById('tx-notes').value.trim();
     const combinedNotes = [discLabel, rawNotes].filter(Boolean).join(' | ');
 
     const data = {
       Date: document.getElementById('tx-date').value,
+      Appointment_Date: document.getElementById('tx-appt-date').value || document.getElementById('tx-date').value,
       Patient_ID: pid,
       Patient_Name: document.getElementById('tx-patient-name').value,
       Service_Type: document.getElementById('tx-service').value,
-      Original_Fee: Number(document.getElementById('tx-orig').value || 0),
-      Discount: Number(document.getElementById('tx-disc').value || 0),
-      Has_Exercise: document.getElementById('val-tx-ex').value === 'Yes',
+      Original_Fee: orig,
+      Discount: discount,
+      Patient_Price: patientPrice,
+      Dx: dxVal,
+      Has_Exercise: hasEx,
       Payment_Method: pm,
       Use_NAP: document.getElementById('val-tx-nap').value === 'Yes',
       Shockwave: document.getElementById('val-tx-sw').value === 'Yes',
@@ -1769,19 +1875,26 @@
     const res = await apiPost({ action: 'save_transaction', token: AUTH_TOKEN, data }, '正在入數及計算拆帳...');
     if (!res.ok) return alert(res.message || '入數失敗');
 
+    if (dxVal) {
+      const pIdx = ALL_PATIENTS_CACHE.findIndex(p => p.Patient_ID === pid);
+      if (pIdx !== -1) ALL_PATIENTS_CACHE[pIdx].Medical_Notes = dxVal;
+    }
+
     closeTxModal();
     showToast(`✅ 已入數 (${res.txId})`);
 
     if (TX_AUTO_PDF) {
-      await generateReceiptPdf(res.txId, !document.getElementById('admin-patient-detail').classList.contains('hidden'));
+      await generateReceiptPdf(res.txId, !document.getElementById('admin-patient-detail').classList.contains('hidden'), dxVal);
     } else {
       if (!document.getElementById('section-accounting').classList.contains('hidden')) await loadAccounting();
       if (CURRENT_PATIENT && CURRENT_PATIENT.Patient_ID === pid) await switchDetailTab('tx');
     }
   }
 
-  async function generateReceiptPdf(txId, fromPatientDetail) {
-    const res = await apiPost({ action: 'generate_receipt_pdf', token: AUTH_TOKEN, txId }, '正在生成官方 PDF 收據...');
+  async function generateReceiptPdf(txId, fromPatientDetail, dxOverride = undefined) {
+    const payload = { action: 'generate_receipt_pdf', token: AUTH_TOKEN, txId };
+    if (dxOverride !== undefined) payload.dx = dxOverride;
+    const res = await apiPost(payload, '正在生成官方 PDF 收據...');
     if (!res.ok) return alert(res.message || 'PDF 生成失敗');
     showToast('✅ PDF 收據已生成並存入 Google Drive');
     window.open(res.receiptUrl, '_blank');
