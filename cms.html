@@ -1361,9 +1361,18 @@
     showView('view-login');
   }
 
-  async function loadAdminDashboard() {
-    const boot = await apiPost({ action: 'get_bootstrap', token: AUTH_TOKEN }, '載入診所後台...');
-    if (!boot.ok) { doLogout(); return; }
+ async function loadAdminDashboard() {
+    let boot;
+    try {
+      boot = await apiPost({ action: 'get_bootstrap', token: AUTH_TOKEN }, '載入診所後台...');
+    } catch (err) {
+      doLogout();
+      const errEl = document.getElementById('login-error');
+      errEl.textContent = '無法連接伺服器：' + (err.message || err);
+      errEl.classList.remove('hidden');
+      return;
+    }
+    if (!boot || !boot.ok) { doLogout(); return; }
     showView('view-admin');
     const nowY = new Date().getFullYear();
     populateYMD('adm-dob-year', 'adm-dob-month', 'adm-dob-day', 1920, nowY);
