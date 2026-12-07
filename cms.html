@@ -4,8 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>CMS – The Lost and Found Clinic</title>
-  <link rel="icon" href="small%20logo.jpeg?v=5" />
-  <link rel="shortcut icon" href="small%20logo.jpeg?v=5" />
+  <link rel="icon" href="small%20logo.jpeg?v=6" />
+  <link rel="shortcut icon" href="small%20logo.jpeg?v=6" />
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     :root {
@@ -235,7 +235,6 @@
 
     <!-- ========== SECTION B: ACCOUNTING & REPORTS (PHASE 2) ========== -->
     <div id="section-accounting" class="hidden space-y-6">
-      <!-- Date Filter Bar + Pricing Config Button -->
       <div class="bg-white rounded-xl border border-sky-100 p-4 shadow-sm flex flex-wrap items-end justify-between gap-3">
         <div class="flex flex-wrap items-end gap-3">
           <div>
@@ -427,7 +426,7 @@
   </div>
 </div>
 
-<!-- ==================== 3B. RECORD PAYMENT MODAL (全自訂服務/折扣/獨立付款按鈕) ==================== -->
+<!-- ==================== 3B. RECORD PAYMENT MODAL (簡潔服務 + Discount Dropdown + Exercise $150 + 9種付款方式) ==================== -->
 <div id="modal-tx" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
   <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[92vh] overflow-y-auto p-6 shadow-2xl border border-sky-100">
     <div class="flex justify-between items-center mb-4 pb-3 border-b border-slate-100">
@@ -448,49 +447,54 @@
         </div>
       </div>
 
-      <!-- 快捷揀服務（自動帶入原價，可手動改名同改價） -->
-      <div class="space-y-2">
+      <!-- 簡潔 Service Description（預設 Physiotherapy consultation and treatment） -->
+      <div>
         <div class="flex items-center justify-between">
           <label class="text-xs text-slate-600 font-semibold">*Service Description (顯示於收據)</label>
-          <button type="button" onclick="openPricingConfigModal()" class="text-xs brand-sky-text font-semibold hover:underline">⚙️ 管理價目表</button>
+          <button type="button" onclick="openPricingConfigModal()" class="text-xs brand-sky-text font-semibold hover:underline">⚙️ 價目表／折扣設定</button>
         </div>
-        <div id="tx-service-chips" class="flex flex-wrap gap-1.5"></div>
-        <input id="tx-service" name="Service_Type" required placeholder="或直接輸入服務名稱..." class="w-full border rounded-lg px-3 py-2" />
+        <input id="tx-service" name="Service_Type" required value="Physiotherapy consultation and treatment" class="w-full border rounded-lg px-3 py-2 mt-1" />
       </div>
 
-      <!-- 原價 ＋ 折扣快捷項目加減 -->
-      <div class="grid md:grid-cols-2 gap-3">
+      <!-- 原價 ($900) + Discount Category Dropdown + 折扣金額 -->
+      <div class="grid md:grid-cols-3 gap-3">
         <div>
           <label class="text-xs text-slate-600 font-semibold">*Original Fee (HK$)</label>
-          <input id="tx-orig" name="Original_Fee" type="number" min="0" step="1" required placeholder="e.g. 900" oninput="recalcTxPreview()" class="w-full border rounded-lg px-3 py-2 mt-1 font-mono" />
+          <input id="tx-orig" name="Original_Fee" type="number" min="0" step="1" required value="900" oninput="recalcTxPreview()" class="w-full border rounded-lg px-3 py-2 mt-1 font-mono" />
         </div>
         <div>
-          <label class="text-xs text-slate-600 font-semibold">Total Discount (HK$，可按下面快捷加減)</label>
+          <label class="text-xs text-slate-600 font-semibold">Discount Category</label>
+          <select id="tx-discount-select" onchange="applyTxDiscountCategory()" class="w-full border rounded-lg px-2.5 py-2 mt-1 bg-white">
+            <option value="">無折扣 ($0)</option>
+          </select>
+        </div>
+        <div>
+          <label class="text-xs text-slate-600 font-semibold">Discount Amount (HK$)</label>
           <input id="tx-disc" name="Discount" type="number" min="0" step="1" value="0" oninput="recalcTxPreview()" class="w-full border rounded-lg px-3 py-2 mt-1 font-mono" />
         </div>
       </div>
 
-      <div id="tx-discount-wrap" class="bg-sky-50/50 border border-sky-100 rounded-xl p-3 space-y-2">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-semibold brand-text">🏷️ 折扣項目（點擊加減折扣）</span>
-          <button type="button" onclick="clearTxDiscounts()" class="text-xs text-slate-400 hover:text-red-500">清除折扣</button>
-        </div>
-        <div id="tx-discount-chips" class="flex flex-wrap gap-1.5"></div>
-      </div>
-
-      <!-- 獨立付款方式按鈕（每一種獨立揀） -->
+      <!-- 獨立付款方式按鈕（VISA, Master, Union Pay, AE, Wechat Pay, Alipay, Payme, FPS, Cash） -->
       <div class="space-y-1.5">
-        <label class="text-xs text-slate-600 font-semibold">*Payment Method（獨立選擇）</label>
+        <label class="text-xs text-slate-600 font-semibold">*Payment Method</label>
         <input type="hidden" id="val-tx-method" value="" />
-        <div id="tx-payment-buttons" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+        <div id="tx-payment-buttons" class="grid grid-cols-3 gap-2"></div>
       </div>
 
-      <!-- NAP / Shockwave / Coach -->
-      <div class="grid md:grid-cols-3 gap-3 bg-sky-50/50 border border-sky-100 rounded-xl p-3.5">
+      <!-- Exercise (+$150) / NAP Venue / Shockwave (S) / Coach ($120) -->
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-2.5 bg-sky-50/50 border border-sky-100 rounded-xl p-3.5">
+        <div>
+          <label class="text-xs text-slate-700 font-semibold">Exercise (+$150)?</label>
+          <input type="hidden" id="val-tx-ex" value="No" />
+          <div class="grid grid-cols-2 gap-1 mt-1" data-toggle-group="tx-ex">
+            <button type="button" class="opt-btn active py-1.5 rounded-lg text-xs" data-val="No" onclick="selectTxToggle('tx-ex','No')">No</button>
+            <button type="button" class="opt-btn py-1.5 rounded-lg text-xs" data-val="Yes" onclick="selectTxToggle('tx-ex','Yes')">+$150</button>
+          </div>
+        </div>
         <div>
           <label class="text-xs text-slate-700 font-semibold">NAP Venue?</label>
           <input type="hidden" id="val-tx-nap" value="Yes" />
-          <div class="grid grid-cols-2 gap-1.5 mt-1" data-toggle-group="tx-nap">
+          <div class="grid grid-cols-2 gap-1 mt-1" data-toggle-group="tx-nap">
             <button type="button" class="opt-btn active py-1.5 rounded-lg text-xs" data-val="Yes" onclick="selectTxToggle('tx-nap','Yes')">Yes</button>
             <button type="button" class="opt-btn py-1.5 rounded-lg text-xs" data-val="No" onclick="selectTxToggle('tx-nap','No')">No</button>
           </div>
@@ -498,7 +502,7 @@
         <div>
           <label class="text-xs text-slate-700 font-semibold">Shockwave (S)?</label>
           <input type="hidden" id="val-tx-sw" value="No" />
-          <div class="grid grid-cols-2 gap-1.5 mt-1" data-toggle-group="tx-sw">
+          <div class="grid grid-cols-2 gap-1 mt-1" data-toggle-group="tx-sw">
             <button type="button" class="opt-btn active py-1.5 rounded-lg text-xs" data-val="No" onclick="selectTxToggle('tx-sw','No')">No</button>
             <button type="button" class="opt-btn py-1.5 rounded-lg text-xs" data-val="Yes" onclick="selectTxToggle('tx-sw','Yes')">Yes (S)</button>
           </div>
@@ -506,7 +510,7 @@
         <div>
           <label class="text-xs text-slate-700 font-semibold">Coach ($120)?</label>
           <input type="hidden" id="val-tx-coach" value="No" />
-          <div class="grid grid-cols-2 gap-1.5 mt-1" data-toggle-group="tx-coach">
+          <div class="grid grid-cols-2 gap-1 mt-1" data-toggle-group="tx-coach">
             <button type="button" class="opt-btn active py-1.5 rounded-lg text-xs" data-val="No" onclick="selectTxToggle('tx-coach','No')">No</button>
             <button type="button" class="opt-btn py-1.5 rounded-lg text-xs" data-val="Yes" onclick="selectTxToggle('tx-coach','Yes')">Yes</button>
           </div>
@@ -516,7 +520,7 @@
       <!-- Live Auto-Split Preview -->
       <div class="bg-slate-900 text-white rounded-xl p-4 grid grid-cols-4 gap-2 text-center">
         <div>
-          <div class="text-[11px] text-slate-400">Net Fee</div>
+          <div class="text-[11px] text-slate-400">Total Paid</div>
           <div id="prev-net-fee" class="font-bold text-base text-sky-300">$0</div>
         </div>
         <div>
@@ -557,25 +561,22 @@
       <button onclick="closePricingConfigModal()" class="text-slate-400 hover:text-slate-700 text-2xl leading-none">&times;</button>
     </div>
 
-    <!-- 1. 服務原價 -->
     <div class="space-y-2">
       <div class="flex items-center justify-between">
-        <h4 class="text-sm font-bold brand-text">1. 服務項目及原價 (Services)</h4>
+        <h4 class="text-sm font-bold brand-text">1. 預設服務及原價 (Default Service &amp; Price)</h4>
         <button type="button" onclick="addCfgServiceRow()" class="px-2.5 py-1 bg-sky-50 text-[#163a70] border border-sky-200 rounded-lg text-xs font-semibold">+ 新增服務</button>
       </div>
       <div id="cfg-services-list" class="space-y-2"></div>
     </div>
 
-    <!-- 2. 折扣項目 -->
     <div class="space-y-2 pt-3 border-t border-slate-100">
       <div class="flex items-center justify-between">
-        <h4 class="text-sm font-bold brand-text">2. 折扣項目及金額 (Discounts)</h4>
+        <h4 class="text-sm font-bold brand-text">2. 折扣分類及金額 (Discount Categories)</h4>
         <button type="button" onclick="addCfgDiscountRow()" class="px-2.5 py-1 bg-sky-50 text-[#163a70] border border-sky-200 rounded-lg text-xs font-semibold">+ 新增折扣</button>
       </div>
       <div id="cfg-discounts-list" class="space-y-2"></div>
     </div>
 
-    <!-- 3. 獨立付款方式 -->
     <div class="space-y-2 pt-3 border-t border-slate-100">
       <div class="flex items-center justify-between">
         <h4 class="text-sm font-bold brand-text">3. 獨立付款方式 (Payment Methods)</h4>
@@ -626,7 +627,6 @@
     </div>
 
     <form id="public-form" onsubmit="submitPublicForm(event)" class="space-y-4 text-sm">
-      <!-- Tele-Doctor 首選日期＋時間（星期一至六 09:00-13:30, 15:45-21:00） -->
       <div id="teledoc-slot-section" class="hidden bg-sky-50/40 p-4 rounded-xl border border-sky-200 space-y-3">
         <div class="font-semibold brand-text">*你幾月幾號幾點可以見醫生（首選時段，需待醫生確認）：</div>
         <div class="grid md:grid-cols-2 gap-3">
@@ -664,7 +664,6 @@
         <div id="td-weekday-badge" class="text-xs font-semibold min-h-[1rem]"></div>
       </div>
 
-      <!-- 姓名 -->
       <div class="grid md:grid-cols-2 gap-3">
         <div>
           <label class="text-xs text-slate-600 font-medium">*英文姓名 (English Name)</label>
@@ -680,7 +679,6 @@
         </div>
       </div>
 
-      <!-- *出生日期 (年 / 月 / 日) ＋ *聯絡電話 (8位數字即時驗證) -->
       <div class="grid md:grid-cols-12 gap-3">
         <div class="md:col-span-7">
           <label class="text-xs text-slate-600 font-medium">*出生日期 (年 / 月 / 日)</label>
@@ -700,7 +698,6 @@
         </div>
       </div>
 
-      <!-- *男/女 ＋ *香港身份證號碼 -->
       <div class="grid grid-cols-12 gap-3">
         <div class="col-span-4 md:col-span-3">
           <label class="text-xs text-slate-600 font-medium">*男 / 女</label>
@@ -726,7 +723,6 @@
         </div>
       </div>
 
-      <!-- 電郵 ＋ 住址 -->
       <div class="space-y-3">
         <div>
           <label class="text-xs text-slate-600 font-medium">電郵 (Email)</label>
@@ -738,7 +734,6 @@
         </div>
       </div>
 
-      <!-- 傷患位置 ＋ *受傷日子 -->
       <div class="grid md:grid-cols-2 gap-3">
         <div id="wrap-injury-loc">
           <label id="label-injury-loc" class="text-xs text-slate-600 font-medium">傷患位置</label>
@@ -756,7 +751,6 @@
         </div>
       </div>
 
-      <!-- *緊急聯絡人電話（8位數字即時驗證）＋ *緊急聯絡人關係 -->
       <div class="grid grid-cols-2 gap-3">
         <div>
           <label class="text-xs text-slate-600 font-medium">*緊急聯絡人電話（8位數字）</label>
@@ -771,7 +765,6 @@
         </div>
       </div>
 
-      <!-- 保險、藥物、病假、轉介信（免費） -->
       <div id="insurance-teledoc-section" class="hidden space-y-4 pt-3 border-t border-slate-200">
         <div>
           <label class="text-xs text-slate-700 font-semibold">*需不需要 Claim 保險？</label>
@@ -826,7 +819,6 @@
         </div>
       </div>
 
-      <!-- 安全檢查及治療同意書 -->
       <div id="safety-consent-section" class="bg-sky-50/50 border border-sky-200 rounded-xl p-4 space-y-3">
         <div class="font-semibold brand-text">*安全檢查及治療同意書 (Safety & Consent)</div>
         <div class="grid md:grid-cols-2 gap-3">
@@ -876,20 +868,15 @@
   let ALL_PATIENTS_CACHE = [];
   let PRICING_CONFIG = {
     services: [
-      { name: 'Physiotherapy Assessment & Treatment', price: 1000 },
-      { name: 'Physiotherapy Treatment', price: 900 },
-      { name: 'Physiotherapy + Exercise Rehab', price: 1100 },
-      { name: 'Shockwave Therapy', price: 1000 },
-      { name: 'Tele-Doctor Consultation', price: 400 }
+      { name: 'Physiotherapy consultation and treatment', price: 900 }
     ],
     discounts: [
       { name: '豪sir學生優惠', amount: 100 },
       { name: '舊客推薦優惠', amount: 100 },
       { name: '套票折扣', amount: 150 }
     ],
-    paymentMethods: ['FPS 轉數快', 'PayMe', 'AlipayHK', 'WeChat Pay', 'Cash 現金', '八達通', 'Credit Card', 'Bank Transfer']
+    paymentMethods: ['VISA', 'Master', 'Union Pay', 'AE', 'Wechat Pay', 'Alipay', 'Payme', 'FPS', 'Cash']
   };
-  let ACTIVE_DISCOUNTS = new Set();
   let CURRENT_PATIENT = null;
   let CURRENT_PATIENT_DATA = null;
   let PUBLIC_FORM_MODE = '';
@@ -1242,7 +1229,7 @@
 
   function renderCfgServices() {
     const box = document.getElementById('cfg-services-list');
-    box.innerHTML = (PRICING_CONFIG.services || []).map((s, i) => `
+    box.innerHTML = (PRICING_CONFIG.services || []).map(s => `
       <div class="flex gap-2 items-center cfg-service-row">
         <input type="text" value="${s.name.replace(/"/g, '&quot;')}" placeholder="服務名稱" class="flex-1 border rounded-lg px-3 py-1.5 text-sm cfg-s-name" />
         <input type="number" min="0" value="${s.price}" placeholder="原價" class="w-28 border rounded-lg px-3 py-1.5 text-sm font-mono cfg-s-price" />
@@ -1255,7 +1242,7 @@
     box.insertAdjacentHTML('beforeend', `
       <div class="flex gap-2 items-center cfg-service-row">
         <input type="text" value="" placeholder="服務名稱" class="flex-1 border rounded-lg px-3 py-1.5 text-sm cfg-s-name" />
-        <input type="number" min="0" value="0" placeholder="原價" class="w-28 border rounded-lg px-3 py-1.5 text-sm font-mono cfg-s-price" />
+        <input type="number" min="0" value="900" placeholder="原價" class="w-28 border rounded-lg px-3 py-1.5 text-sm font-mono cfg-s-price" />
         <button type="button" onclick="this.parentElement.remove()" class="px-2.5 py-1.5 bg-red-50 text-red-600 rounded-lg text-xs hover:bg-red-600 hover:text-white">✕</button>
       </div>
     `);
@@ -1265,7 +1252,7 @@
     const box = document.getElementById('cfg-discounts-list');
     box.innerHTML = (PRICING_CONFIG.discounts || []).map(d => `
       <div class="flex gap-2 items-center cfg-discount-row">
-        <input type="text" value="${d.name.replace(/"/g, '&quot;')}" placeholder="折扣名稱（如學生優惠）" class="flex-1 border rounded-lg px-3 py-1.5 text-sm cfg-d-name" />
+        <input type="text" value="${d.name.replace(/"/g, '&quot;')}" placeholder="折扣分類（如豪sir學生優惠）" class="flex-1 border rounded-lg px-3 py-1.5 text-sm cfg-d-name" />
         <input type="number" min="0" value="${d.amount}" placeholder="減幾多錢" class="w-28 border rounded-lg px-3 py-1.5 text-sm font-mono cfg-d-amt" />
         <button type="button" onclick="this.parentElement.remove()" class="px-2.5 py-1.5 bg-red-50 text-red-600 rounded-lg text-xs hover:bg-red-600 hover:text-white">✕</button>
       </div>
@@ -1275,7 +1262,7 @@
     const box = document.getElementById('cfg-discounts-list');
     box.insertAdjacentHTML('beforeend', `
       <div class="flex gap-2 items-center cfg-discount-row">
-        <input type="text" value="" placeholder="折扣名稱" class="flex-1 border rounded-lg px-3 py-1.5 text-sm cfg-d-name" />
+        <input type="text" value="" placeholder="折扣分類" class="flex-1 border rounded-lg px-3 py-1.5 text-sm cfg-d-name" />
         <input type="number" min="0" value="100" placeholder="減幾多錢" class="w-28 border rounded-lg px-3 py-1.5 text-sm font-mono cfg-d-amt" />
         <button type="button" onclick="this.parentElement.remove()" class="px-2.5 py-1.5 bg-red-50 text-red-600 rounded-lg text-xs hover:bg-red-600 hover:text-white">✕</button>
       </div>
@@ -1286,7 +1273,7 @@
     const box = document.getElementById('cfg-payments-list');
     box.innerHTML = (PRICING_CONFIG.paymentMethods || []).map(pm => `
       <div class="flex gap-2 items-center cfg-payment-row">
-        <input type="text" value="${pm.replace(/"/g, '&quot;')}" placeholder="付款方式（如 FPS 轉數快）" class="flex-1 border rounded-lg px-3 py-1.5 text-sm cfg-p-name" />
+        <input type="text" value="${pm.replace(/"/g, '&quot;')}" placeholder="付款方式" class="flex-1 border rounded-lg px-3 py-1.5 text-sm cfg-p-name" />
         <button type="button" onclick="this.parentElement.remove()" class="px-2.5 py-1.5 bg-red-50 text-red-600 rounded-lg text-xs hover:bg-red-600 hover:text-white">✕</button>
       </div>
     `).join('');
@@ -1535,6 +1522,7 @@
             <div class="text-xs text-slate-500 mt-1">
               Paid: <strong class="text-slate-800">HK$${tx.Net_Fee}</strong> (${tx.Payment_Method})
               · NAP Rent: HK$${tx.NAP_Rent} · Coach: HK$${tx.Coach_Fee} · Net: <strong class="text-emerald-700">HK$${tx.Net_Income}</strong>
+              ${tx.Notes ? `<span class="text-slate-400"> · ${tx.Notes}</span>` : ''}
             </div>
           </div>
           <div class="flex items-center gap-2">
@@ -1607,7 +1595,10 @@
         <td class="px-4 py-3 font-mono text-xs brand-text font-bold">${tx.Tx_ID}</td>
         <td class="px-4 py-3 text-xs text-slate-600 whitespace-nowrap">${tx.Date}</td>
         <td class="px-4 py-3 font-semibold text-slate-800">${tx.Patient_Name} <span class="text-xs text-slate-400 font-normal">(${tx.Patient_ID})</span></td>
-        <td class="px-4 py-3 text-xs text-slate-600">${tx.Service_Type} <span class="text-slate-400">· ${tx.Payment_Method}</span></td>
+        <td class="px-4 py-3 text-xs text-slate-600">
+          ${tx.Service_Type} <span class="text-slate-400">· ${tx.Payment_Method}</span>
+          ${tx.Notes ? `<div class="text-[11px] text-sky-700 mt-0.5">${tx.Notes}</div>` : ''}
+        </td>
         <td class="px-4 py-3 text-right font-semibold">
           $${Number(tx.Net_Fee || 0).toLocaleString()}
           ${Number(tx.Discount || 0) > 0 ? `<div class="text-[10px] text-slate-400">-$${tx.Discount}</div>` : ''}
@@ -1647,29 +1638,15 @@
   }
 
   function renderTxDynamicControls() {
-    // 1. 服務快捷按鈕
-    const sBox = document.getElementById('tx-service-chips');
-    sBox.innerHTML = (PRICING_CONFIG.services || []).map((s, idx) => `
-      <button type="button" onclick="pickTxService(${idx})"
-        class="px-2.5 py-1.5 bg-sky-50 text-[#163a70] border border-sky-200 rounded-lg text-xs font-semibold hover:bg-[#163a70] hover:text-white transition">
-        ${s.name} ($${s.price})
-      </button>
-    `).join('');
-
-    // 2. 折扣快捷開關按鈕
-    const dBox = document.getElementById('tx-discount-chips');
+    // 1. Discount Category Dropdown
+    const dSel = document.getElementById('tx-discount-select');
     const discounts = PRICING_CONFIG.discounts || [];
-    document.getElementById('tx-discount-wrap').classList.toggle('hidden', !discounts.length);
-    dBox.innerHTML = discounts.map((d, idx) => `
-      <button type="button" id="disc-chip-${idx}" onclick="toggleTxDiscount(${idx})"
-        class="opt-btn px-3 py-1.5 rounded-lg text-xs ${ACTIVE_DISCOUNTS.has(idx) ? 'active' : ''}">
-        ${d.name} (-$${d.amount})
-      </button>
-    `).join('');
+    dSel.innerHTML = '<option value="" data-amt="0">無折扣 ($0)</option>' +
+      discounts.map((d, idx) => `<option value="${idx}" data-amt="${d.amount}">${d.name} (-$${d.amount})</option>`).join('');
 
-    // 3. 獨立付款方式按鈕
+    // 2. 獨立付款方式按鈕 (VISA, Master, Union Pay, AE, Wechat Pay, Alipay, Payme, FPS, Cash)
     const pBox = document.getElementById('tx-payment-buttons');
-    const methods = PRICING_CONFIG.paymentMethods || ['FPS 轉數快'];
+    const methods = PRICING_CONFIG.paymentMethods || ['VISA', 'Master', 'Union Pay', 'AE', 'Wechat Pay', 'Alipay', 'Payme', 'FPS', 'Cash'];
     const currentMethod = document.getElementById('val-tx-method').value || methods[0];
     document.getElementById('val-tx-method').value = currentMethod;
     pBox.innerHTML = methods.map(pm => {
@@ -1682,36 +1659,11 @@
     }).join('');
   }
 
-  function pickTxService(idx) {
-    const s = (PRICING_CONFIG.services || [])[idx];
-    if (!s) return;
-    document.getElementById('tx-service').value = s.name;
-    document.getElementById('tx-orig').value = s.price;
-    recalcTxPreview();
-  }
-
-  function toggleTxDiscount(idx) {
-    const d = (PRICING_CONFIG.discounts || [])[idx];
-    if (!d) return;
-    const discEl = document.getElementById('tx-disc');
-    let cur = Math.max(0, Number(discEl.value || 0));
-    if (ACTIVE_DISCOUNTS.has(idx)) {
-      ACTIVE_DISCOUNTS.delete(idx);
-      cur = Math.max(0, cur - Number(d.amount || 0));
-    } else {
-      ACTIVE_DISCOUNTS.add(idx);
-      cur += Number(d.amount || 0);
-    }
-    discEl.value = cur;
-    const btn = document.getElementById(`disc-chip-${idx}`);
-    if (btn) btn.classList.toggle('active', ACTIVE_DISCOUNTS.has(idx));
-    recalcTxPreview();
-  }
-
-  function clearTxDiscounts() {
-    ACTIVE_DISCOUNTS.clear();
-    document.getElementById('tx-disc').value = 0;
-    document.querySelectorAll('#tx-discount-chips button').forEach(b => b.classList.remove('active'));
+  function applyTxDiscountCategory() {
+    const dSel = document.getElementById('tx-discount-select');
+    const opt = dSel.options[dSel.selectedIndex];
+    const amt = opt ? Number(opt.dataset.amt || 0) : 0;
+    document.getElementById('tx-disc').value = amt;
     recalcTxPreview();
   }
 
@@ -1724,16 +1676,16 @@
 
   function openTxModal(preselectPatientId = '') {
     document.getElementById('form-tx').reset();
-    ACTIVE_DISCOUNTS.clear();
     document.getElementById('tx-date').value = todayISO();
     const firstSvc = (PRICING_CONFIG.services || [])[0];
-    document.getElementById('tx-service').value = firstSvc ? firstSvc.name : 'Physiotherapy Treatment';
-    document.getElementById('tx-orig').value = firstSvc ? firstSvc.price : '';
+    document.getElementById('tx-service').value = firstSvc ? firstSvc.name : 'Physiotherapy consultation and treatment';
+    document.getElementById('tx-orig').value = firstSvc ? firstSvc.price : 900;
     document.getElementById('tx-disc').value = '0';
-    document.getElementById('val-tx-method').value = (PRICING_CONFIG.paymentMethods || ['FPS 轉數快'])[0];
+    document.getElementById('val-tx-method').value = (PRICING_CONFIG.paymentMethods || ['FPS'])[0];
 
     populateTxPatientSelect(preselectPatientId);
     renderTxDynamicControls();
+    selectTxToggle('tx-ex', 'No');
     selectTxToggle('tx-nap', 'Yes');
     selectTxToggle('tx-sw', 'No');
     selectTxToggle('tx-coach', 'No');
@@ -1755,10 +1707,13 @@
   function recalcTxPreview() {
     const orig = Math.max(0, Number(document.getElementById('tx-orig').value || 0));
     const disc = Math.max(0, Number(document.getElementById('tx-disc').value || 0));
-    const netFee = Math.max(0, orig - disc);
+    const physioNet = Math.max(0, orig - disc);
+    const hasEx = document.getElementById('val-tx-ex').value === 'Yes';
+    const netFee = physioNet + (hasEx ? 150 : 0);
+
     const useNap = document.getElementById('val-tx-nap').value === 'Yes';
     const useCoach = document.getElementById('val-tx-coach').value === 'Yes';
-    const napRent = useNap ? Math.max(150, Math.round(netFee * 0.2)) : 0;
+    const napRent = useNap ? Math.max(150, Math.round(physioNet * 0.2)) : 0;
     const coachFee = useCoach ? 120 : 0;
     const netIncome = netFee - napRent - coachFee;
 
@@ -1775,6 +1730,12 @@
     const pm = document.getElementById('val-tx-method').value;
     if (!pm) return alert('請選擇付款方式');
 
+    const dSel = document.getElementById('tx-discount-select');
+    const dOpt = dSel.options[dSel.selectedIndex];
+    const discLabel = (dSel.value !== '' && dOpt) ? dOpt.textContent : '';
+    const rawNotes = document.getElementById('tx-notes').value.trim();
+    const combinedNotes = [discLabel, rawNotes].filter(Boolean).join(' | ');
+
     const data = {
       Date: document.getElementById('tx-date').value,
       Patient_ID: pid,
@@ -1782,11 +1743,12 @@
       Service_Type: document.getElementById('tx-service').value,
       Original_Fee: Number(document.getElementById('tx-orig').value || 0),
       Discount: Number(document.getElementById('tx-disc').value || 0),
+      Has_Exercise: document.getElementById('val-tx-ex').value === 'Yes',
       Payment_Method: pm,
       Use_NAP: document.getElementById('val-tx-nap').value === 'Yes',
       Shockwave: document.getElementById('val-tx-sw').value === 'Yes',
       Use_Coach: document.getElementById('val-tx-coach').value === 'Yes',
-      Notes: document.getElementById('tx-notes').value
+      Notes: combinedNotes
     };
 
     const res = await apiPost({ action: 'save_transaction', token: AUTH_TOKEN, data }, '正在入數及計算拆帳...');
