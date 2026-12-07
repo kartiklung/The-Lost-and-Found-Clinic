@@ -341,7 +341,17 @@
     </div>
     <form id="form-admin-patient" onsubmit="saveAdminPatient(event)" class="space-y-4 text-sm">
       <input type="hidden" name="Patient_ID" />
-
+<div>
+        <label class="text-xs text-slate-600 font-medium">稱謂 (Title)</label>
+        <input type="hidden" name="Title" id="val-adm-Title" value="" />
+        <div class="grid grid-cols-5 gap-1.5 mt-1" data-toggle-group="adm-Title">
+          <button type="button" class="opt-btn py-1.5 rounded-lg text-xs sm:text-sm" data-val="Mr" onclick="selectToggle('adm-Title', 'Mr')">Mr</button>
+          <button type="button" class="opt-btn py-1.5 rounded-lg text-xs sm:text-sm" data-val="Ms" onclick="selectToggle('adm-Title', 'Ms')">Ms</button>
+          <button type="button" class="opt-btn py-1.5 rounded-lg text-xs sm:text-sm" data-val="Mrs" onclick="selectToggle('adm-Title', 'Mrs')">Mrs</button>
+          <button type="button" class="opt-btn py-1.5 rounded-lg text-xs sm:text-sm" data-val="Miss" onclick="selectToggle('adm-Title', 'Miss')">Miss</button>
+          <button type="button" class="opt-btn py-1.5 rounded-lg text-xs sm:text-sm" data-val="Dr" onclick="selectToggle('adm-Title', 'Dr')">Dr</button>
+        </div>
+      </div>
       <div class="grid md:grid-cols-2 gap-3">
         <div>
           <label class="text-xs text-slate-600 font-medium">*英文姓名 (English Name)</label>
@@ -716,7 +726,17 @@
         </div>
         <div id="td-weekday-badge" class="text-xs font-semibold min-h-[1rem]"></div>
       </div>
-
+<div>
+        <label class="text-xs text-slate-600 font-medium">稱謂 (Title)</label>
+        <input type="hidden" name="Title" id="val-Title" value="" />
+        <div class="grid grid-cols-5 gap-1.5 mt-1" data-toggle-group="Title">
+          <button type="button" class="opt-btn py-1.5 rounded-lg text-xs sm:text-sm" data-val="Mr" onclick="selectToggle('Title', 'Mr')">Mr</button>
+          <button type="button" class="opt-btn py-1.5 rounded-lg text-xs sm:text-sm" data-val="Ms" onclick="selectToggle('Title', 'Ms')">Ms</button>
+          <button type="button" class="opt-btn py-1.5 rounded-lg text-xs sm:text-sm" data-val="Mrs" onclick="selectToggle('Title', 'Mrs')">Mrs</button>
+          <button type="button" class="opt-btn py-1.5 rounded-lg text-xs sm:text-sm" data-val="Miss" onclick="selectToggle('Title', 'Miss')">Miss</button>
+          <button type="button" class="opt-btn py-1.5 rounded-lg text-xs sm:text-sm" data-val="Dr" onclick="selectToggle('Title', 'Dr')">Dr</button>
+        </div>
+      </div>
       <div class="grid md:grid-cols-2 gap-3">
         <div>
           <label class="text-xs text-slate-600 font-medium">*英文姓名 (English Name)</label>
@@ -1557,7 +1577,7 @@
         <tr class="hover:bg-sky-50/60 cursor-pointer" onclick="openPatientDetail('${p.Patient_ID}')">
           <td class="px-4 py-3 font-mono text-xs brand-text font-bold">${p.Patient_ID}</td>
 <td class="px-4 py-3 font-semibold">
-            ${escHtml(p.English_Name || '')} <span class="text-slate-500 font-normal">${escHtml(p.Chinese_Name || '')}</span>${p.Preferred_Name ? ` <span class="text-sky-700 font-medium">(${escHtml(p.Preferred_Name)})</span>` : ''}${agePill}
+           ${p.Title ? escHtml(p.Title) + ' ' : ''} ${escHtml(p.English_Name || '')} <span class="text-slate-500 font-normal">${escHtml(p.Chinese_Name || '')}</span>${p.Preferred_Name ? ` <span class="text-sky-700 font-medium">(${escHtml(p.Preferred_Name)})</span>` : ''}${agePill}
             ${p.Referred_By ? `<div class="text-[11px] text-slate-400 font-normal mt-0.5">介紹人：${escHtml(p.Referred_By)}</div>` : ''}
           </td>          <td class="px-4 py-3 font-mono">${escHtml(p.Phone_WhatsApp || '')}</td>
           <td class="px-4 py-3 font-mono text-slate-500">${escHtml(p.HKID_Masked || '-')}</td>
@@ -1696,8 +1716,7 @@
 
     const p = res.patient;
     document.getElementById('det-id').textContent = p.Patient_ID;
-document.getElementById('det-name').textContent = `${p.English_Name || ''} ${p.Chinese_Name || ''}${p.Preferred_Name ? ' (' + p.Preferred_Name + ')' : ''}`.trim();
-    const waDigits = formatWhatsAppDigits(p.Phone_WhatsApp);
+document.getElementById('det-name').textContent = `${p.Title ? p.Title + ' ' : ''}${p.English_Name || ''} ${p.Chinese_Name || ''}${p.Preferred_Name ? ' (' + p.Preferred_Name + ')' : ''}`.trim();    const waDigits = formatWhatsAppDigits(p.Phone_WhatsApp);
     const waHtml = waDigits
       ? `WhatsApp: <a href="https://wa.me/${waDigits}" target="_blank" class="inline-flex items-center gap-1 px-2.5 py-0.5 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-full font-semibold hover:bg-emerald-600 hover:text-white transition">💬 ${waDigits}</a>`
       : `WhatsApp: -`;
@@ -2401,6 +2420,7 @@ document.getElementById('det-name').textContent = `${p.English_Name || ''} ${p.C
     f.elements['Patient_ID'].value = '';
     setDobTriple('', 'adm-dob-year', 'adm-dob-month', 'adm-dob-day', 'adm-dob-age-badge');
     setHkidTriple('', 'adm-hkid-prefix', 'adm-hkid-num', 'adm-hkid-check');
+    selectToggle('adm-Title', '');
     selectToggle('adm-Gender', '');
     selectToggle('adm-Has_Pacemaker', 'No');
     selectToggle('adm-Has_Metal_Implants', 'No');
@@ -2426,6 +2446,7 @@ document.getElementById('det-name').textContent = `${p.English_Name || ''} ${p.C
     });
     setDobTriple(CURRENT_PATIENT.DOB, 'adm-dob-year', 'adm-dob-month', 'adm-dob-day', 'adm-dob-age-badge');
     setHkidTriple(fullHkid, 'adm-hkid-prefix', 'adm-hkid-num', 'adm-hkid-check');
+    selectToggle('adm-Title', CURRENT_PATIENT.Title || '');
     selectToggle('adm-Gender', CURRENT_PATIENT.Gender || '');
     selectToggle('adm-Has_Pacemaker', CURRENT_PATIENT.Has_Pacemaker || 'No');
     selectToggle('adm-Has_Metal_Implants', CURRENT_PATIENT.Has_Metal_Implants || 'No');
@@ -2601,7 +2622,7 @@ document.getElementById('det-name').textContent = `${p.English_Name || ''} ${p.C
           f.elements[k].value = (k === 'Phone_WhatsApp' || k === 'Emergency_Contact_Phone') ? strip852To8(saved[k]) : saved[k];
         }
       });
-      ['Gender', 'Claim_Insurance', 'Need_Claim_Form', 'Need_Medication', 'Need_Sick_Leave', 'Need_Referral', 'Has_Pacemaker', 'Has_Metal_Implants'].forEach(k => {
+     ['Title', 'Gender', 'Claim_Insurance', 'Need_Claim_Form', 'Need_Medication', 'Need_Sick_Leave', 'Need_Referral', 'Has_Pacemaker', 'Has_Metal_Implants'].forEach(k => {
         if (saved[k]) selectToggle(k, saved[k]);
       });
       if (saved.DOB) setDobTriple(saved.DOB, 'dob-year', 'dob-month', 'dob-day', 'dob-age-badge');
@@ -2716,6 +2737,7 @@ document.getElementById('det-name').textContent = `${p.English_Name || ''} ${p.C
                 ? strip852To8(pre.profile[k]) : (pre.profile[k] || '');
             }
           });
+          if (pre.profile.Title) selectToggle('Title', pre.profile.Title);
           if (pre.profile.Gender) selectToggle('Gender', pre.profile.Gender);
           if (pre.profile.Has_Pacemaker) selectToggle('Has_Pacemaker', pre.profile.Has_Pacemaker);
           if (pre.profile.Has_Metal_Implants) selectToggle('Has_Metal_Implants', pre.profile.Has_Metal_Implants);
