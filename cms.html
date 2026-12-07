@@ -4,8 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>CMS – The Lost and Found Clinic</title>
-  <link rel="icon" href="small%20logo.jpeg?v=10" />
-  <link rel="shortcut icon" href="small%20logo.jpeg?v=10" />
+  <link rel="icon" href="small%20logo.jpeg?v=11" />
+  <link rel="shortcut icon" href="small%20logo.jpeg?v=11" />
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     :root {
@@ -426,15 +426,17 @@
   </div>
 </div>
 
-<!-- ==================== 3B. RECORD PAYMENT MODAL ==================== -->
+<!-- ==================== 3B. RECORD / EDIT PAYMENT MODAL ==================== -->
 <div id="modal-tx" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
   <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[92vh] overflow-y-auto p-6 shadow-2xl border border-sky-100">
     <div class="flex justify-between items-center mb-4 pb-3 border-b border-slate-100">
-      <h3 class="text-lg font-bold brand-text">💰 Record Payment & Auto-Split</h3>
+      <h3 id="tx-modal-title" class="text-lg font-bold brand-text">💰 Record Payment & Auto-Split</h3>
       <button onclick="closeTxModal()" class="text-slate-400 hover:text-slate-700 text-2xl leading-none">&times;</button>
     </div>
 
     <form id="form-tx" onsubmit="submitTransaction(event)" class="space-y-4 text-sm">
+      <input type="hidden" id="tx-edit-id" value="" />
+
       <!-- 單一搜尋輸入框，一路打一路在下面顯示幾個相關病人揀選 -->
       <div class="relative" id="tx-patient-box">
         <div class="flex items-center justify-between">
@@ -569,8 +571,8 @@
 
       <div class="flex flex-wrap justify-end gap-2 pt-2">
         <button type="button" onclick="closeTxModal()" class="px-4 py-2 border rounded-xl text-slate-600">Cancel</button>
-        <button type="submit" onclick="TX_AUTO_PDF=false" class="px-4 py-2 brand-bg text-white rounded-xl font-semibold">Save Only</button>
-        <button type="submit" onclick="TX_AUTO_PDF=true" class="px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-semibold shadow-sm">
+        <button type="submit" id="btn-tx-save-only" onclick="TX_AUTO_PDF=false" class="px-4 py-2 brand-bg text-white rounded-xl font-semibold">Save Only</button>
+        <button type="submit" id="btn-tx-save-pdf" onclick="TX_AUTO_PDF=true" class="px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-semibold shadow-sm">
           Save &amp; Generate PDF Receipt
         </button>
       </div>
@@ -890,6 +892,7 @@
 <script>
   let AUTH_TOKEN = localStorage.getItem('TLFC_CMS_TOKEN') || '';
   let ALL_PATIENTS_CACHE = [];
+  let TX_CACHE_MAP = {};
   let PRICING_CONFIG = {
     services: [
       { name: 'Physiotherapy consultation and treatment', price: 900 }
@@ -977,6 +980,35 @@
     if (h === 12) return `中午 12${mPart}`;
     if (h < 18) return `下午 ${h - 12}${mPart}`;
     return `晚上 ${h - 12}${mPart}`;
+  }
+
+  // ================= PRIVATE PDF BLOB HELPERS =================
+  function base64ToPdfBlob(b64) {
+    const binary = atob(b64);
+    const len = binary.length;
+    const bytes = new Uint8Array(len);
+    for (let i = 0; i < len; i++) bytes[i] = binary.charCodeAt(i);
+    return new Blob([bytes], { type: 'application/pdf' });
+  }
+  function openPdfFromBase64(b64, popup) {
+    const blob = base64ToPdfBlob(b64);
+    const blobUrl = URL.createObjectURL(blob);
+    if (popup && !popup.closed) {
+      popup.location.href = blobUrl;
+    } else {
+      window.open(blobUrl, '_blank');
+    }
+  }
+  function downloadPdfFromBase64(b64, fileName) {
+    const blob = base64ToPdfBlob(b64);
+    const blobUrl = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = blobUrl;
+    a.download = fileName || 'receipt.pdf';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(blobUrl), 5000);
   }
 
   // ================= LIVE VALIDATION =================
@@ -1499,6 +1531,7 @@
     if (!CURRENT_PATIENT) return;
     const res = await apiPost({ action: 'reveal_hkid', token: AUTH_TOKEN, patientId: CURRENT_PATIENT.Patient_ID }, '讀取完整 HKID...');
     if (res.ok) {
+      CURRENT_PATIENT.HKID = res.hkid || '';
       document.getElementById('det-hkid').textContent = res.hkid || '-';
       document.getElementById('btn-reveal-hkid').classList.add('hidden');
     }
@@ -1573,11 +1606,12 @@
         box.innerHTML = `<div class="text-slate-400">No payments recorded yet. Click <strong>+ Record Payment</strong> above to add one.</div>`;
         return;
       }
+      res.transactions.forEach(tx => { TX_CACHE_MAP[tx.Tx_ID] = tx; });
       box.innerHTML = res.transactions.map(tx => `
         <div class="border border-sky-100 rounded-xl p-3.5 mb-2.5 bg-sky-50/20 flex flex-wrap items-center justify-between gap-3">
           <div>
             <div class="flex items-center gap-2">
-              <button type="button" onclick="openOrGeneratePdf('${tx.Tx_ID}', '${(tx.Receipt_URL || '').replace(/'/g, "\\'")}', true)"
+              <button type="button" onclick="openPrivatePdf('${tx.Tx_ID}', true)"
                 class="font-mono text-xs font-bold brand-text hover:underline cursor-pointer">
                 ${tx.Tx_ID}
               </button>
@@ -1591,12 +1625,14 @@
               ${tx.Notes ? `<div class="text-sky-700 mt-0.5">${tx.Notes}</div>` : ''}
             </div>
           </div>
-          <div class="flex items-center gap-2">
+          <div class="flex flex-wrap items-center gap-1.5">
             ${tx.Receipt_URL
-              ? `<a href="${tx.Receipt_URL}" target="_blank" class="px-3 py-1.5 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-lg text-xs font-semibold hover:bg-emerald-600 hover:text-white transition">📄 Open PDF</a>
-                 <button onclick="generateReceiptPdf('${tx.Tx_ID}', true)" class="px-2.5 py-1.5 bg-sky-50 text-[#163a70] border border-sky-200 rounded-lg text-xs font-semibold hover:bg-[#163a70] hover:text-white transition">🔄 重出 PDF</button>`
-              : `<button onclick="generateReceiptPdf('${tx.Tx_ID}', true)" class="px-3 py-1.5 brand-sky-bg text-white rounded-lg text-xs font-semibold transition">📄 Generate PDF</button>`
+              ? `<button onclick="openPrivatePdf('${tx.Tx_ID}', true)" class="px-2.5 py-1.5 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-lg text-xs font-semibold hover:bg-emerald-600 hover:text-white transition">📄 開啟 PDF</button>
+                 <button onclick="downloadPrivatePdf('${tx.Tx_ID}')" class="px-2.5 py-1.5 bg-slate-50 text-slate-700 border border-slate-200 rounded-lg text-xs font-semibold hover:bg-slate-700 hover:text-white transition" title="下載 PDF 傳俾客">⬇️ 下載</button>
+                 <button onclick="generateReceiptPdf('${tx.Tx_ID}', true)" class="px-2.5 py-1.5 bg-sky-50 text-[#163a70] border border-sky-200 rounded-lg text-xs font-semibold hover:bg-[#163a70] hover:text-white transition">🔄 重出</button>`
+              : `<button onclick="generateReceiptPdf('${tx.Tx_ID}', true)" class="px-3 py-1.5 brand-sky-bg text-white rounded-lg text-xs font-semibold transition">📄 生成 PDF</button>`
             }
+            <button onclick="openEditTxModal('${tx.Tx_ID}')" class="px-2.5 py-1.5 bg-amber-50 text-amber-800 border border-amber-200 rounded-lg text-xs font-semibold hover:bg-amber-600 hover:text-white transition">✏️ 編輯</button>
             <button onclick="deleteTx('${tx.Tx_ID}', true)" class="px-2.5 py-1.5 bg-red-50 text-red-600 border border-red-200 rounded-lg text-xs hover:bg-red-600 hover:text-white">Delete</button>
           </div>
         </div>
@@ -1619,7 +1655,7 @@
     btn.textContent = box.classList.toggle('hidden') ? '查看全文 ▾' : '收起全文 ▴';
   }
 
-  // ================= PHASE 2: ACCOUNTING & PDF RECEIPTS =================
+  // ================= PHASE 2: ACCOUNTING & PRIVATE PDF RECEIPTS =================
   function setAccRange(mode) {
     const now = new Date();
     const sEl = document.getElementById('acc-start');
@@ -1657,10 +1693,11 @@
       tbody.innerHTML = `<tr><td colspan="9" class="px-4 py-8 text-center text-slate-400">呢段日期暫時未有收費紀錄。</td></tr>`;
       return;
     }
+    res.transactions.forEach(tx => { TX_CACHE_MAP[tx.Tx_ID] = tx; });
     tbody.innerHTML = res.transactions.map(tx => `
       <tr class="hover:bg-sky-50/40">
         <td class="px-4 py-3 font-mono text-xs">
-          <button type="button" onclick="openOrGeneratePdf('${tx.Tx_ID}', '${(tx.Receipt_URL || '').replace(/'/g, "\\'")}', false)"
+          <button type="button" onclick="openPrivatePdf('${tx.Tx_ID}', false)"
             class="brand-text font-bold hover:underline cursor-pointer text-left">
             ${tx.Tx_ID}
           </button>
@@ -1686,28 +1723,50 @@
         </td>
         <td class="px-4 py-3 text-right text-indigo-700">$${Number(tx.Coach_Fee || 0).toLocaleString()}</td>
         <td class="px-4 py-3 text-right font-bold text-emerald-700">$${calcRowNetIncome(tx).toLocaleString()}</td>
-        <td class="px-4 py-3 text-right whitespace-nowrap space-x-1.5">
+        <td class="px-4 py-3 text-right whitespace-nowrap space-x-1">
           ${tx.Receipt_URL
-            ? `<a href="${tx.Receipt_URL}" target="_blank" class="px-2.5 py-1 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-md text-xs font-semibold hover:bg-emerald-600 hover:text-white transition">📄 Open PDF</a>
-               <button onclick="generateReceiptPdf('${tx.Tx_ID}', false)" class="px-2.5 py-1 bg-sky-50 text-[#163a70] border border-sky-200 rounded-md text-xs font-semibold hover:bg-[#163a70] hover:text-white transition">🔄 重出 PDF</button>`
+            ? `<button onclick="openPrivatePdf('${tx.Tx_ID}', false)" class="px-2 py-1 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-md text-xs font-semibold hover:bg-emerald-600 hover:text-white transition">📄 開啟</button>
+               <button onclick="downloadPrivatePdf('${tx.Tx_ID}')" class="px-2 py-1 bg-slate-50 text-slate-700 border border-slate-200 rounded-md text-xs font-semibold hover:bg-slate-700 hover:text-white transition" title="下載 PDF 傳俾客">⬇️</button>
+               <button onclick="generateReceiptPdf('${tx.Tx_ID}', false)" class="px-2 py-1 bg-sky-50 text-[#163a70] border border-sky-200 rounded-md text-xs font-semibold hover:bg-[#163a70] hover:text-white transition" title="重出 PDF">🔄</button>`
             : `<button onclick="generateReceiptPdf('${tx.Tx_ID}', false)" class="px-2.5 py-1 brand-sky-bg text-white rounded-md text-xs font-semibold transition">📄 PDF</button>`
           }
-          <button onclick="deleteTx('${tx.Tx_ID}', false)" class="px-2.5 py-1 bg-red-50 text-red-600 border border-red-200 rounded-md text-xs hover:bg-red-600 hover:text-white">Del</button>
+          <button onclick="openEditTxModal('${tx.Tx_ID}')" class="px-2 py-1 bg-amber-50 text-amber-800 border border-amber-200 rounded-md text-xs font-semibold hover:bg-amber-600 hover:text-white transition">✏️ 編輯</button>
+          <button onclick="deleteTx('${tx.Tx_ID}', false)" class="px-2 py-1 bg-red-50 text-red-600 border border-red-200 rounded-md text-xs hover:bg-red-600 hover:text-white">Del</button>
         </td>
       </tr>
     `).join('');
   }
 
-  function openOrGeneratePdf(txId, existingUrl, fromPatientDetail) {
-    if (existingUrl) {
-      window.open(existingUrl, '_blank');
-      return;
-    }
+  async function openPrivatePdf(txId, fromPatientDetail) {
     const popup = window.open('about:blank', '_blank');
-    generateReceiptPdf(txId, fromPatientDetail, undefined, popup);
+    const res = await apiPost({ action: 'get_receipt_pdf', token: AUTH_TOKEN, txId }, '正在開啟 PDF 收據...');
+    if (!res.ok) {
+      if (popup) popup.close();
+      return alert(res.message || '無法開啟 PDF 收據');
+    }
+    if (res.pdfBase64) {
+      openPdfFromBase64(res.pdfBase64, popup);
+    } else if (res.receiptUrl) {
+      if (popup && !popup.closed) popup.location.href = res.receiptUrl;
+      else window.open(res.receiptUrl, '_blank');
+    }
+    const cached = TX_CACHE_MAP[txId];
+    if (cached && !cached.Receipt_URL && res.receiptUrl) {
+      if (fromPatientDetail) await switchDetailTab('tx');
+      if (!document.getElementById('section-accounting').classList.contains('hidden')) await loadAccounting();
+    }
   }
 
-  // ================= SINGLE LIVE SEARCH DROPDOWN IN RECORD PAYMENT =================
+  async function downloadPrivatePdf(txId) {
+    const res = await apiPost({ action: 'get_receipt_pdf', token: AUTH_TOKEN, txId }, '正在準備下載 PDF...');
+    if (!res.ok || !res.pdfBase64) {
+      return alert(res.message || '下載 PDF 失敗');
+    }
+    downloadPdfFromBase64(res.pdfBase64, res.fileName || (txId + '.pdf'));
+    showToast('✅ 已下載 PDF（可直接傳送俾病人）');
+  }
+
+  // ================= SINGLE LIVE SEARCH DROPDOWN IN RECORD / EDIT PAYMENT =================
   function handleTxPatientSearchInput() {
     document.getElementById('tx-patient-id').value = '';
     document.getElementById('tx-patient-name').value = '';
@@ -1766,13 +1825,14 @@
     dd.classList.remove('hidden');
   }
 
-  function selectTxPatient(patientId, fullName, latestDx = '') {
+  function selectTxPatient(patientId, fullName, latestDx = '', skipDxOverwrite = false) {
     document.getElementById('tx-patient-id').value = patientId;
     document.getElementById('tx-patient-name').value = fullName;
     document.getElementById('tx-patient-search').value = `${patientId} · ${fullName}`;
     document.getElementById('tx-selected-badge').textContent = `✅ 已選：${patientId}`;
     document.getElementById('tx-patient-dropdown').classList.add('hidden');
 
+    if (skipDxOverwrite) return;
     const dxEl = document.getElementById('tx-dx');
     const hintEl = document.getElementById('tx-dx-hint');
     let dxToUse = latestDx;
@@ -1795,15 +1855,16 @@
     if (rDate && !aDate.value) aDate.value = rDate;
   }
 
-  function renderTxDynamicControls() {
+  function renderTxDynamicControls(ensureMethod = '') {
     const dSel = document.getElementById('tx-discount-select');
     const discounts = PRICING_CONFIG.discounts || [];
     dSel.innerHTML = '<option value="" data-amt="0">無折扣 ($0)</option>' +
       discounts.map((d, idx) => `<option value="${idx}" data-amt="${d.amount}">${d.name} (-$${d.amount})</option>`).join('');
 
     const pBox = document.getElementById('tx-payment-buttons');
-    const methods = PRICING_CONFIG.paymentMethods || ['VISA', 'Master', 'Union Pay', 'AE', 'Wechat Pay', 'Alipay', 'Payme', 'FPS', 'Cash'];
-    const currentMethod = document.getElementById('val-tx-method').value || methods[0];
+    const methods = [...(PRICING_CONFIG.paymentMethods || ['VISA', 'Master', 'Union Pay', 'AE', 'Wechat Pay', 'Alipay', 'Payme', 'FPS', 'Cash'])];
+    if (ensureMethod && !methods.includes(ensureMethod)) methods.push(ensureMethod);
+    const currentMethod = ensureMethod || document.getElementById('val-tx-method').value || methods[0];
     document.getElementById('val-tx-method').value = currentMethod;
     pBox.innerHTML = methods.map(pm => {
       const safePm = pm.replace(/'/g, "\\'");
@@ -1840,6 +1901,11 @@
 
   function openTxModal(preselectPatientId = '') {
     document.getElementById('form-tx').reset();
+    document.getElementById('tx-edit-id').value = '';
+    document.getElementById('tx-modal-title').textContent = '💰 Record Payment & Auto-Split';
+    document.getElementById('btn-tx-save-only').textContent = 'Save Only';
+    document.getElementById('btn-tx-save-pdf').textContent = 'Save & Generate PDF Receipt';
+
     document.getElementById('tx-patient-id').value = '';
     document.getElementById('tx-patient-name').value = '';
     document.getElementById('tx-patient-search').value = '';
@@ -1874,6 +1940,68 @@
         selectTxPatient(pObj.Patient_ID, fullName, pObj.Medical_Notes || '');
       }
     }
+
+    document.getElementById('modal-tx').classList.remove('hidden');
+  }
+
+  function openEditTxModal(txId) {
+    const tx = TX_CACHE_MAP[txId];
+    if (!tx) return alert('找不到該筆單據資料，請重新整理後再試。');
+
+    document.getElementById('form-tx').reset();
+    document.getElementById('tx-edit-id').value = tx.Tx_ID;
+    document.getElementById('tx-modal-title').textContent = `✏️ 編輯單據 (${tx.Tx_ID})`;
+    document.getElementById('btn-tx-save-only').textContent = '儲存修改';
+    document.getElementById('btn-tx-save-pdf').textContent = '儲存並重出 PDF';
+
+    document.getElementById('tx-patient-dropdown').classList.add('hidden');
+    selectTxPatient(tx.Patient_ID, tx.Patient_Name, '', true);
+
+    renderTxDynamicControls(tx.Payment_Method || '');
+
+    // 拆解 Notes 內儲存嘅 Appt / Dx / Exercise / 折扣標籤 / 內部備註
+    const rawParts = String(tx.Notes || '').split('|').map(s => s.trim()).filter(Boolean);
+    let apptDate = tx.Date || todayISO();
+    let dxVal = '';
+    let hasEx = false;
+    const extraNotes = [];
+    const dSel = document.getElementById('tx-discount-select');
+    const discOpts = Array.from(dSel.options);
+
+    rawParts.forEach(part => {
+      if (/^Appt:\s*/i.test(part)) {
+        apptDate = part.replace(/^Appt:\s*/i, '').trim();
+      } else if (/^Dx:\s*/i.test(part)) {
+        dxVal = part.replace(/^Dx:\s*/i, '').trim();
+      } else if (/^Exercise\s*\(\+\$150\)$/i.test(part)) {
+        hasEx = true;
+      } else if (/^Shockwave Cost\s*\(-\$50\)$/i.test(part)) {
+        // 由 Shockwave 欄位處理，避免重複
+      } else {
+        const matchedOpt = discOpts.find(o => o.value !== '' && o.textContent.trim() === part);
+        if (matchedOpt) {
+          dSel.value = matchedOpt.value;
+        } else {
+          extraNotes.push(part);
+        }
+      }
+    });
+
+    document.getElementById('tx-date').value = tx.Date || todayISO();
+    document.getElementById('tx-appt-date').value = apptDate;
+    document.getElementById('tx-service').value = tx.Service_Type || 'Physiotherapy consultation and treatment';
+    document.getElementById('tx-dx').value = dxVal;
+    document.getElementById('tx-dx-hint').textContent = '';
+    document.getElementById('tx-orig').value = Number(tx.Original_Fee || 900);
+    document.getElementById('tx-patient-price').value = Number(tx.Net_Fee || 0);
+    document.getElementById('tx-notes').value = extraNotes.join(' | ');
+
+    // 直接套用原單據開關狀態（唔觸發自動重算，以保留原實付金額）
+    selectToggle('tx-ex', hasEx ? 'Yes' : 'No');
+    selectToggle('tx-nap', tx.Use_NAP === 'Yes' ? 'Yes' : 'No');
+    selectToggle('tx-sw', tx.Shockwave === 'S' ? 'Yes' : 'No');
+    selectToggle('tx-coach', tx.Use_Coach === 'Yes' ? 'Yes' : 'No');
+    recalcTxPreview();
 
     document.getElementById('modal-tx').classList.remove('hidden');
   }
@@ -1918,12 +2046,13 @@
 
   async function submitTransaction(e) {
     e.preventDefault();
+    const editTxId = document.getElementById('tx-edit-id').value.trim();
     const pid = document.getElementById('tx-patient-id').value;
     if (!pid) return alert('請先從搜尋下拉選單點選一位病人');
     const pm = document.getElementById('val-tx-method').value;
     if (!pm) return alert('請選擇付款方式');
 
-    // 若按 Save & Generate PDF Receipt，立即在同步用戶手勢內先開分頁佔位，避免被瀏覽器阻擋彈出視窗
+    // 若按 Save & Generate/Re-generate PDF，立即在同步用戶手勢內先開分頁佔位，避免被瀏覽器阻擋彈出視窗
     let preOpenedPopup = null;
     if (TX_AUTO_PDF) {
       preOpenedPopup = window.open('about:blank', '_blank');
@@ -1959,11 +2088,14 @@
       Use_Coach: document.getElementById('val-tx-coach').value === 'Yes',
       Notes: combinedNotes
     };
+    if (editTxId) data.Tx_ID = editTxId;
 
-    const res = await apiPost({ action: 'save_transaction', token: AUTH_TOKEN, data }, '正在入數及計算拆帳...');
+    const actionName = editTxId ? 'update_transaction' : 'save_transaction';
+    const loadLabel = editTxId ? '正在更新單據及重新計算拆帳...' : '正在入數及計算拆帳...';
+    const res = await apiPost({ action: actionName, token: AUTH_TOKEN, data }, loadLabel);
     if (!res.ok) {
       if (preOpenedPopup) preOpenedPopup.close();
-      return alert(res.message || '入數失敗');
+      return alert(res.message || '儲存失敗');
     }
 
     if (dxVal) {
@@ -1976,7 +2108,7 @@
     }
 
     closeTxModal();
-    showToast(`✅ 已入數 (${res.txId})`);
+    showToast(editTxId ? `✅ 已更新單據 (${res.txId})` : `✅ 已入數 (${res.txId})`);
 
     if (TX_AUTO_PDF) {
       await generateReceiptPdf(res.txId, !document.getElementById('admin-patient-detail').classList.contains('hidden'), dxVal, preOpenedPopup);
@@ -1996,10 +2128,11 @@
       return alert(res.message || 'PDF 生成失敗');
     }
     showToast('✅ PDF 收據已生成並開啟');
-    if (popup && !popup.closed) {
-      popup.location.href = res.receiptUrl;
-    } else {
-      window.open(res.receiptUrl, '_blank');
+    if (res.pdfBase64) {
+      openPdfFromBase64(res.pdfBase64, popup);
+    } else if (res.receiptUrl) {
+      if (popup && !popup.closed) popup.location.href = res.receiptUrl;
+      else window.open(res.receiptUrl, '_blank');
     }
     if (fromPatientDetail) await switchDetailTab('tx');
     if (!document.getElementById('section-accounting').classList.contains('hidden')) await loadAccounting();
@@ -2029,8 +2162,19 @@
     document.getElementById('modal-patient').classList.remove('hidden');
   }
 
-  function openEditPatientModal() {
+  async function openEditPatientModal() {
     if (!CURRENT_PATIENT) return;
+
+    // 確保打開 Edit Profile 時顯示完整 HKID（如未解鎖遮蔽會自動向後端讀取）
+    let fullHkid = CURRENT_PATIENT.HKID || '';
+    if (!fullHkid && CURRENT_PATIENT.HKID_Masked) {
+      const res = await apiPost({ action: 'reveal_hkid', token: AUTH_TOKEN, patientId: CURRENT_PATIENT.Patient_ID }, '讀取完整病人資料中...');
+      if (res.ok) {
+        fullHkid = res.hkid || '';
+        CURRENT_PATIENT.HKID = fullHkid;
+      }
+    }
+
     document.getElementById('modal-title').textContent = `Edit Patient (${CURRENT_PATIENT.Patient_ID})`;
     const f = document.getElementById('form-admin-patient');
     f.reset();
@@ -2038,7 +2182,7 @@
       if (f.elements[k]) f.elements[k].value = CURRENT_PATIENT[k] || '';
     });
     setDobTriple(CURRENT_PATIENT.DOB, 'adm-dob-year', 'adm-dob-month', 'adm-dob-day');
-    setHkidTriple(CURRENT_PATIENT.HKID || '', 'adm-hkid-prefix', 'adm-hkid-num', 'adm-hkid-check');
+    setHkidTriple(fullHkid, 'adm-hkid-prefix', 'adm-hkid-num', 'adm-hkid-check');
     selectToggle('adm-Gender', CURRENT_PATIENT.Gender || '');
     selectToggle('adm-Has_Pacemaker', CURRENT_PATIENT.Has_Pacemaker || 'No');
     selectToggle('adm-Has_Metal_Implants', CURRENT_PATIENT.Has_Metal_Implants || 'No');
