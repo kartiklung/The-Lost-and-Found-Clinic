@@ -56,13 +56,11 @@
 <body class="text-slate-800 min-h-screen">
 
 <script>
-  // ================= 設定區 =================
   const API_URL = 'https://script.google.com/macros/s/AKfycbze3JTi661N90oVWml2tFFItPZcdIG0ZX7BUbQrE_aEmLfaNAADuICE0tow1KvZHSTN/exec';
   const CLINIC_LOGO_URL = 'https://kartiklung.github.io/The-Lost-and-Found-Clinic/big%20logo.jpeg';
-  // ==========================================
 </script>
 
-<!-- ==================== GLOBAL LOADING OVERLAY ==================== -->
+<!-- GLOBAL LOADING OVERLAY -->
 <div id="loading-overlay" class="hidden fixed inset-0 bg-slate-900/40 backdrop-blur-[2px] z-[100] flex items-center justify-center p-4">
   <div class="bg-white rounded-2xl shadow-2xl px-8 py-6 flex flex-col items-center gap-3 border border-sky-100">
     <div class="spinner"></div>
@@ -70,7 +68,7 @@
   </div>
 </div>
 
-<!-- ==================== 1. ADMIN LOGIN ==================== -->
+<!-- 1. ADMIN LOGIN -->
 <div id="view-login" class="hidden min-h-screen flex items-center justify-center p-4">
   <div class="bg-white w-full max-w-md rounded-2xl shadow-lg border border-sky-100 p-8 text-center">
     <img id="login-logo" src="" alt="The Lost and Found Clinic" class="h-24 mx-auto mb-3 rounded-xl object-contain" />
@@ -87,7 +85,7 @@
   </div>
 </div>
 
-<!-- ==================== 2. ADMIN DASHBOARD ==================== -->
+<!-- 2. ADMIN DASHBOARD -->
 <div id="view-admin" class="hidden">
   <header class="brand-header text-white shadow sticky top-0 z-30">
     <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
@@ -99,7 +97,6 @@
         </div>
       </div>
 
-      <!-- 主導覽切換：Patients / Accounting -->
       <div class="flex items-center gap-1.5 bg-white/10 p-1 rounded-xl text-xs sm:text-sm">
         <button id="nav-btn-patients" onclick="switchMainSection('patients')" class="px-3 py-1.5 rounded-lg bg-white text-[#163a70] font-bold shadow-sm transition">
           👥 Patients
@@ -109,7 +106,6 @@
         </button>
       </div>
 
-      <!-- 搜尋欄＋即時本地篩選 Dropdown -->
       <div class="flex-1 min-w-[200px] max-w-sm relative" id="search-container">
         <div class="flex gap-1.5">
           <input id="global-search" type="text" autocomplete="off" placeholder="Search Name, Phone, HKID, ID..."
@@ -130,7 +126,6 @@
   </header>
 
   <main class="max-w-7xl mx-auto p-4 md:p-6 space-y-6">
-    <!-- ========== SECTION A: PATIENTS ========== -->
     <div id="section-patients" class="space-y-6">
       <div class="grid md:grid-cols-3 gap-4">
         <div class="md:col-span-2 bg-white rounded-xl border border-sky-100 p-4 flex flex-wrap items-center justify-between gap-3 shadow-sm">
@@ -153,10 +148,8 @@
         </div>
       </div>
 
-      <!-- 重複資料跟進提示欄 -->
       <div id="dup-followup-banner" class="hidden bg-amber-50 border border-amber-300 rounded-xl p-4 shadow-sm"></div>
 
-      <!-- Patient List View -->
       <section id="admin-patient-list" class="bg-white rounded-xl border border-sky-100 shadow-sm overflow-hidden">
         <div class="px-5 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-2">
@@ -190,7 +183,6 @@
         </div>
       </section>
 
-      <!-- Patient 360° Detail View -->
       <section id="admin-patient-detail" class="hidden space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <button onclick="showPatientList()" class="text-sm brand-text font-semibold hover:underline">← Back to Patients</button>
@@ -207,7 +199,6 @@
           </div>
         </div>
 
-        <!-- 病人檔案重複資料跟進提醒框 -->
         <div id="det-dup-alert" class="hidden space-y-2"></div>
 
         <div class="bg-white rounded-xl border border-sky-100 p-6 shadow-sm">
@@ -249,7 +240,6 @@
       </section>
     </div>
 
-    <!-- ========== SECTION B: ACCOUNTING & REPORTS (PHASE 2) ========== -->
     <div id="section-accounting" class="hidden space-y-6">
       <div class="bg-white rounded-xl border border-sky-100 p-4 shadow-sm flex flex-wrap items-end justify-between gap-3">
         <div class="flex flex-wrap items-end gap-3">
@@ -278,7 +268,6 @@
         </div>
       </div>
 
-      <!-- KPI Summary Cards -->
       <div class="grid grid-cols-2 md:grid-cols-5 gap-3">
         <div class="bg-white rounded-xl border border-sky-100 p-4 shadow-sm">
           <div class="text-xs text-slate-400 font-semibold uppercase">Total Revenue</div>
@@ -303,7 +292,6 @@
         </div>
       </div>
 
-      <!-- Transactions Table -->
       <section class="bg-white rounded-xl border border-sky-100 shadow-sm overflow-hidden">
         <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
           <h2 class="font-bold brand-text">Transactions & Receipts</h2>
@@ -333,7 +321,7 @@
   </main>
 </div>
 
-<!-- ==================== 3. ADD / EDIT PATIENT MODAL ==================== -->
+<!-- 3. ADD / EDIT PATIENT MODAL -->
 <div id="modal-patient" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
   <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[92vh] overflow-y-auto p-6 shadow-2xl border border-sky-100">
     <div class="flex justify-between items-center mb-4 pb-3 border-b border-slate-100">
@@ -468,7 +456,7 @@
   </div>
 </div>
 
-<!-- ==================== 3B. RECORD / EDIT PAYMENT MODAL ==================== -->
+<!-- 3B. RECORD / EDIT PAYMENT MODAL -->
 <div id="modal-tx" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
   <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[92vh] overflow-y-auto p-6 shadow-2xl border border-sky-100">
     <div class="flex justify-between items-center mb-4 pb-3 border-b border-slate-100">
@@ -614,7 +602,7 @@
   </div>
 </div>
 
-<!-- ==================== 3C. PRICING / DISCOUNT / PAYMENT CONFIG MODAL ==================== -->
+<!-- 3C. PRICING / DISCOUNT / PAYMENT CONFIG MODAL -->
 <div id="modal-pricing-config" class="hidden fixed inset-0 bg-black/50 z-[60] flex items-center justify-center p-4">
   <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[92vh] overflow-y-auto p-6 shadow-2xl border border-sky-100 space-y-5">
     <div class="flex justify-between items-center pb-3 border-b border-slate-100">
@@ -655,7 +643,7 @@
   </div>
 </div>
 
-<!-- ==================== 4. CLIENT PUBLIC FORMS ==================== -->
+<!-- 4. CLIENT PUBLIC FORMS -->
 <div id="view-public-form" class="hidden max-w-2xl mx-auto p-4 md:p-8">
   <div class="bg-white rounded-2xl shadow-md border border-sky-100 p-6 md:p-8">
     <div id="public-logo-wrap" class="text-center mb-6 hidden">
@@ -988,7 +976,6 @@
   document.getElementById('admin-logo').src = CLINIC_LOGO_URL;
   document.getElementById('public-logo').src = CLINIC_LOGO_URL;
 
-  // ================= FORMATTERS, AGE & UI HELPERS =================
   function escHtml(str) {
     return String(str || '')
       .replace(/&/g, '&amp;')
@@ -1104,7 +1091,6 @@
     return `晚上 ${h - 12}${mPart}`;
   }
 
-  // ================= PRIVATE PDF BLOB HELPERS =================
   function base64ToPdfBlob(b64) {
     const binary = atob(b64);
     const len = binary.length;
@@ -1133,7 +1119,6 @@
     setTimeout(() => URL.revokeObjectURL(blobUrl), 5000);
   }
 
-  // ================= LIVE VALIDATION =================
   function liveValidatePhone(inputId, hintId) {
     const el = document.getElementById(inputId);
     const hint = document.getElementById(hintId);
@@ -1298,7 +1283,6 @@
     }
   }
 
-  // ================= INIT ROUTER =================
   window.addEventListener('DOMContentLoaded', async () => {
     const params = new URLSearchParams(window.location.search);
     const formType = params.get('form');
@@ -1351,7 +1335,6 @@
     }
   }
 
-  // ================= ADMIN LOGIN & 3-IN-1 BOOTSTRAP =================
   async function doLogin() {
     const pw = document.getElementById('login-password').value;
     const errEl = document.getElementById('login-error');
@@ -1407,7 +1390,6 @@
     }
   }
 
-  // ================= PRICING / DISCOUNT / PAYMENT CONFIG =================
   async function loadPricingConfig(useOverlay = false) {
     const res = await apiPost({ action: 'get_pricing_config', token: AUTH_TOKEN }, useOverlay ? '讀取價目表設定...' : '');
     if (res.ok && res.config) {
@@ -1520,7 +1502,6 @@
     }
   }
 
-  // ================= DUPLICATE FOLLOW-UP HELPERS =================
   function renderDuplicateBanner() {
     const banner = document.getElementById('dup-followup-banner');
     const flagged = LAST_SEARCH_PATIENTS.filter(p => Array.isArray(p.Duplicate_Flags) && p.Duplicate_Flags.length > 0);
@@ -1655,7 +1636,6 @@
     }).join('');
   }
 
-  // ================= 0 秒本地即時搜尋（完整 HKID 搜尋自動補查伺服器） =================
   function filterPatientsLocally(qRaw) {
     const q = String(qRaw || '').trim().toLowerCase();
     if (!q) return ALL_PATIENTS_CACHE;
@@ -1762,7 +1742,6 @@
     renderDuplicateBanner();
   }
 
-  // ================= PATIENT 360° DETAIL =================
   async function openPatientDetail(patientId) {
     const res = await apiPost({ action: 'get_patient', token: AUTH_TOKEN, patientId }, '讀取病人 360° 檔案...');
     if (!res.ok) return alert(res.message);
@@ -1980,7 +1959,6 @@
     btn.textContent = box.classList.toggle('hidden') ? '查看全文 ▾' : '收起全文 ▴';
   }
 
-  // ================= PHASE 2: ACCOUNTING & PRIVATE PDF RECEIPTS =================
   function setAccRange(mode) {
     const now = new Date();
     const sEl = document.getElementById('acc-start');
@@ -2091,7 +2069,6 @@
     showToast('✅ 已下載 PDF（可直接傳送俾病人）');
   }
 
-  // ================= SINGLE LIVE SEARCH DROPDOWN IN RECORD / EDIT PAYMENT =================
   function handleTxPatientSearchInput() {
     document.getElementById('tx-patient-id').value = '';
     document.getElementById('tx-patient-name').value = '';
@@ -2482,7 +2459,6 @@
     } else alert(res.message || '刪除失敗');
   }
 
-  // ================= ADD / EDIT PATIENT MODAL =================
   function openNewPatientModal() {
     document.getElementById('modal-title').textContent = 'New Patient';
     const f = document.getElementById('form-admin-patient');
@@ -2548,7 +2524,6 @@
     } else alert(res.message);
   }
 
-  // ================= FORM LINKS =================
   function getBaseUrl() { return window.location.origin + window.location.pathname; }
   function copyFormLink(type) {
     const url = `${getBaseUrl()}?form=${type}`;
@@ -2564,7 +2539,6 @@
     } else alert(res.message);
   }
 
-  // ================= DATE & WEEKDAY HELPERS =================
   function resolveDoctorYear(m, d) {
     const now = new Date();
     const todayMid = new Date(now.getFullYear(), now.getMonth(), now.getDate());
@@ -2603,7 +2577,6 @@
     badge.textContent = `📅 ${y}年${m}月${d}日（${WEEKDAYS_CN[dt.getDay()]}）`;
   }
 
-  // ================= AUTO-SAVE DRAFT =================
   function getDraftStorageKey() { return 'TLFC_DRAFT_' + (PUBLIC_FORM_MODE || 'intake'); }
 
   function collectCurrentFormData() {
@@ -2703,7 +2676,6 @@
     } catch (e) {}
   }
 
-  // ================= PUBLIC SMART FORMS =================
   function updateTdMinuteOptions() {
     const h = document.getElementById('td-hour').value;
     const mSel = document.getElementById('td-min');
