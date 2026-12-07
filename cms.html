@@ -4,8 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>CMS – The Lost and Found Clinic</title>
-  <link rel="icon" href="small%20logo.jpeg?v=12" />
-  <link rel="shortcut icon" href="small%20logo.jpeg?v=12" />
+  <link rel="icon" href="small%20logo.jpeg?v=13" />
+  <link rel="shortcut icon" href="small%20logo.jpeg?v=13" />
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     :root {
@@ -109,13 +109,14 @@
         </button>
       </div>
 
-      <!-- 搜尋欄＋即時 Dropdown -->
+      <!-- 搜尋欄＋即時本地篩選 Dropdown -->
       <div class="flex-1 min-w-[200px] max-w-sm relative" id="search-container">
         <div class="flex gap-1.5">
           <input id="global-search" type="text" autocomplete="off" placeholder="Search Name, Phone, HKID, ID..."
             class="w-full px-3 py-2 rounded-lg text-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-sky-400"
-            oninput="handleSearchInput()" onfocus="renderSearchDropdown()" />
-          <button onclick="loadPatients()" class="brand-sky-bg text-white px-3 py-2 rounded-lg text-sm font-medium transition">Search</button>
+            oninput="handleSearchInput()" onfocus="renderSearchDropdown()"
+            onkeydown="if(event.key==='Enter') loadPatients(true)" />
+          <button onclick="loadPatients(true)" class="brand-sky-bg text-white px-3 py-2 rounded-lg text-sm font-medium transition">Search</button>
         </div>
         <div id="search-dropdown" class="hidden absolute left-0 right-0 top-full mt-1.5 bg-white text-slate-800 rounded-xl shadow-2xl border border-sky-100 overflow-hidden z-50 max-h-72 overflow-y-auto"></div>
       </div>
@@ -162,7 +163,12 @@
             <h2 class="font-bold brand-text">Patients Directory (<span id="patient-count">0</span>)</h2>
             <span id="dup-filter-pill" class="hidden px-2 py-0.5 bg-amber-100 text-amber-900 text-xs font-semibold rounded-full">篩選中：只睇需跟進重複個案</span>
           </div>
-          <span id="search-status" class="text-xs text-slate-400"></span>
+          <div class="flex items-center gap-2">
+            <span id="search-status" class="text-xs text-slate-400"></span>
+            <button onclick="refreshAllPatients()" class="px-2.5 py-1 bg-sky-50 text-[#163a70] border border-sky-200 rounded-lg text-xs font-semibold hover:bg-sky-100 transition">
+              🔄 刷新名單
+            </button>
+          </div>
         </div>
         <div class="overflow-x-auto">
           <table class="w-full text-left text-sm">
@@ -449,7 +455,7 @@
     <form id="form-tx" onsubmit="submitTransaction(event)" class="space-y-4 text-sm">
       <input type="hidden" id="tx-edit-id" value="" />
 
-      <!-- 單一搜尋輸入框，一路打一路在下面顯示幾個相關病人揀選 -->
+      <!-- 單一搜尋輸入框，一路打一路本地 0 秒即時篩選 -->
       <div class="relative" id="tx-patient-box">
         <div class="flex items-center justify-between">
           <label class="text-xs text-slate-700 font-semibold">*Patient（輸入姓名、電話、HKID 或 ID 即時篩選）</label>
@@ -1281,7 +1287,7 @@
     }
   }
 
-  // ================= ADMIN LOGIN =================
+  // ================= ADMIN LOGIN & 3-IN-1 BOOTSTRAP =================
   async function doLogin() {
     const pw = document.getElementById('login-password').value;
     const errEl = document.getElementById('login-error');
@@ -1308,6 +1314,7 @@
     showView('view-login');
   }
 
+  // 提速核心：1 次請求同時取得設定、壽星、病人總表及價目表
   async function loadAdminDashboard() {
     const boot = await apiPost({ action: 'get_bootstrap', token: AUTH_TOKEN }, '載入診所後台...');
     if (!boot.ok) { doLogout(); return; }
@@ -1324,7 +1331,17 @@
     } else {
       bdBox.textContent = 'No birthdays today';
     }
-    await Promise.all([loadPatients(false), loadPricingConfig(false)]);
+
+    if (boot.pricingConfig) PRICING_CONFIG = boot.pricingConfig;
+
+    if (Array.isArray(boot.patients)) {
+      ALL_PATIENTS_CACHE = boot.patients;
+      LAST_SEARCH_PATIENTS = boot.patients;
+      renderDuplicateBanner();
+      renderPatientTable();
+    } else {
+      await Promise.all([loadPatients(false), loadPricingConfig(false)]);
+    }
   }
 
   // ================= PRICING / DISCOUNT / PAYMENT CONFIG =================
@@ -1537,24 +1554,46 @@
     }).join('');
   }
 
-  // ================= LIVE SEARCH DROPDOWN =================
-  function handleSearchInput() {
-    renderSearchDropdown();
-    clearTimeout(searchTimer);
-    searchTimer = setTimeout(() => loadPatients(false), 300);
+  // ================= 0 秒本地即時搜尋（完整 HKID 搜尋自動補查伺服器） =================
+  function filterPatientsLocally(qRaw) {
+    const q = String(qRaw || '').trim().toLowerCase();
+    if (!q) return ALL_PATIENTS_CACHE;
+    const qClean = q.replace(/[\(\)\-\s]/g, '');
+    return ALL_PATIENTS_CACHE.filter(p => {
+      const hay = [
+        p.Patient_ID, p.English_Name, p.Chinese_Name,
+        p.Phone_WhatsApp, p.Email, p.Address,
+        p.Injury_Location, p.Medical_Notes, p.HKID_Masked
+      ].join(' ').toLowerCase();
+      const hkidClean = String(p.HKID_Masked || '').replace(/[\(\)\-\s\*]/g, '').toLowerCase();
+      return hay.includes(q) || (qClean && hkidClean.includes(qClean));
+    });
   }
 
-  function renderSearchDropdown(serverResults = null) {
-    const q = document.getElementById('global-search').value.trim().toLowerCase();
+  function handleSearchInput() {
+    const q = document.getElementById('global-search').value.trim();
+    const localMatches = filterPatientsLocally(q);
+    LAST_SEARCH_PATIENTS = localMatches;
+    renderDuplicateBanner();
+    renderPatientTable();
+    renderSearchDropdown(localMatches);
+
+    // 只有當本地搵唔到（例如輸入完整 HKID）先去問伺服器，避免打字拖慢
+    clearTimeout(searchTimer);
+    if (q.length >= 3 && localMatches.length === 0) {
+      searchTimer = setTimeout(() => loadPatients(false), 350);
+    }
+  }
+
+  function renderSearchDropdown(matchesInput = null, isServerChecked = false) {
+    const q = document.getElementById('global-search').value.trim();
     const dd = document.getElementById('search-dropdown');
     if (!q) { dd.classList.add('hidden'); return; }
 
-    let matches = Array.isArray(serverResults)
-      ? serverResults.slice(0, 8)
-      : ALL_PATIENTS_CACHE.filter(p => [p.Patient_ID, p.English_Name, p.Chinese_Name, p.Phone_WhatsApp, p.HKID_Masked].join(' ').toLowerCase().includes(q)).slice(0, 8);
+    const matches = (Array.isArray(matchesInput) ? matchesInput : filterPatientsLocally(q)).slice(0, 8);
 
     if (!matches.length) {
-      dd.innerHTML = `<div class="px-4 py-3 text-xs text-slate-400">${serverResults ? '找不到相符病人。' : '正在搜尋姓名／電話／完整 HKID...'}</div>`;
+      dd.innerHTML = `<div class="px-4 py-3 text-xs text-slate-400">${isServerChecked ? '找不到相符病人。' : '本地未見相符，正在比對完整 HKID...'}</div>`;
       dd.classList.remove('hidden');
       return;
     }
@@ -1584,16 +1623,22 @@
     openPatientDetail(patientId);
   }
 
+  async function refreshAllPatients() {
+    document.getElementById('global-search').value = '';
+    await loadPatients(true);
+    showToast('✅ 已更新最新病人名單');
+  }
+
   async function loadPatients(useOverlay = true) {
     const q = document.getElementById('global-search').value.trim();
-    document.getElementById('search-status').textContent = 'Searching...';
-    const res = await apiPost({ action: 'search_patients', token: AUTH_TOKEN, query: q }, useOverlay ? '搜尋病人資料中...' : '');
+    document.getElementById('search-status').textContent = 'Syncing...';
+    const res = await apiPost({ action: 'search_patients', token: AUTH_TOKEN, query: q }, useOverlay ? '同步病人資料中...' : '');
     document.getElementById('search-status').textContent = '';
     if (!res.ok) return;
 
     LAST_SEARCH_PATIENTS = res.patients || [];
     if (!q) ALL_PATIENTS_CACHE = LAST_SEARCH_PATIENTS;
-    else if (document.activeElement === document.getElementById('global-search')) renderSearchDropdown(LAST_SEARCH_PATIENTS);
+    else if (document.activeElement === document.getElementById('global-search')) renderSearchDropdown(LAST_SEARCH_PATIENTS, true);
 
     renderDuplicateBanner();
     renderPatientTable();
@@ -1603,8 +1648,11 @@
     event.stopPropagation();
     if (!confirm(`確定要永久刪除病人【${name} (${patientId})】嘅資料嗎？\n\n此操作無法復原。`)) return;
     const res = await apiPost({ action: 'delete_patient', token: AUTH_TOKEN, patientId }, '正在刪除病人資料...');
-    if (res.ok) { showToast('✅ 已刪除病人資料'); await loadPatients(false); }
-    else alert(res.message || '刪除失敗');
+    if (res.ok) {
+      showToast('✅ 已刪除病人資料');
+      document.getElementById('global-search').value = '';
+      await loadPatients(false);
+    } else alert(res.message || '刪除失敗');
   }
 
   function showPatientList() {
@@ -1654,7 +1702,6 @@
     if (p.Has_Pacemaker === 'Yes') alertWrap.innerHTML += '<span class="px-3 py-1 bg-red-100 text-red-700 text-xs font-bold rounded-full">⚠️ Pacemaker</span>';
     if (p.Has_Metal_Implants === 'Yes') alertWrap.innerHTML += '<span class="px-3 py-1 bg-amber-100 text-amber-800 text-xs font-bold rounded-full">⚠️ Metal Implants</span>';
 
-    // 渲染重複資料跟進提醒框
     const dupBox = document.getElementById('det-dup-alert');
     const flags = p.Duplicate_Flags || [];
     if (flags.length) {
@@ -1716,7 +1763,8 @@
     return nf - nr - cf - sw;
   }
 
-  async function switchDetailTab(tab) {
+  // 提速核心：直接顯示已載入嘅 transactions（0 秒秒開）；只有增刪改後先傳 forceRefresh=true 重讀
+  async function switchDetailTab(tab, forceRefresh = false) {
     ['teledoc', 'tx', 'appts', 'notes'].forEach(t => {
       const btn = document.getElementById('tab-btn-' + t);
       btn.className = t === tab
@@ -1759,14 +1807,19 @@
         </div>`;
       }).join('');
     } else if (tab === 'tx') {
-      box.innerHTML = '<div class="text-slate-400">Loading receipts & payments...</div>';
-      const res = await apiPost({ action: 'get_transactions', token: AUTH_TOKEN, patientId: CURRENT_PATIENT.Patient_ID });
-      if (!res.ok || !res.transactions.length) {
+      let txs = d.transactions;
+      if (forceRefresh || !Array.isArray(txs)) {
+        box.innerHTML = '<div class="text-slate-400">Updating receipts & payments...</div>';
+        const res = await apiPost({ action: 'get_transactions', token: AUTH_TOKEN, patientId: CURRENT_PATIENT.Patient_ID });
+        txs = (res.ok && Array.isArray(res.transactions)) ? res.transactions : [];
+        d.transactions = txs;
+      }
+      if (!txs.length) {
         box.innerHTML = `<div class="text-slate-400">No payments recorded yet. Click <strong>+ Record Payment</strong> above to add one.</div>`;
         return;
       }
-      res.transactions.forEach(tx => { TX_CACHE_MAP[tx.Tx_ID] = tx; });
-      box.innerHTML = res.transactions.map(tx => `
+      txs.forEach(tx => { TX_CACHE_MAP[tx.Tx_ID] = tx; });
+      box.innerHTML = txs.map(tx => `
         <div class="border border-sky-100 rounded-xl p-3.5 mb-2.5 bg-sky-50/20 flex flex-wrap items-center justify-between gap-3">
           <div>
             <div class="flex items-center gap-2">
@@ -1833,10 +1886,10 @@
     loadAccounting();
   }
 
-  async function loadAccounting() {
+  async function loadAccounting(useOverlay = true) {
     const startDate = document.getElementById('acc-start').value;
     const endDate = document.getElementById('acc-end').value;
-    const res = await apiPost({ action: 'get_transactions', token: AUTH_TOKEN, startDate, endDate }, '讀取財務報表中...');
+    const res = await apiPost({ action: 'get_transactions', token: AUTH_TOKEN, startDate, endDate }, useOverlay ? '讀取財務報表中...' : '');
     if (!res.ok) return alert(res.message || '讀取失敗');
 
     const t = res.totals || {};
@@ -1911,8 +1964,8 @@
     }
     const cached = TX_CACHE_MAP[txId];
     if (cached && !cached.Receipt_URL && res.receiptUrl) {
-      if (fromPatientDetail) await switchDetailTab('tx');
-      if (!document.getElementById('section-accounting').classList.contains('hidden')) await loadAccounting();
+      if (fromPatientDetail) await switchDetailTab('tx', true);
+      if (!document.getElementById('section-accounting').classList.contains('hidden')) await loadAccounting(false);
     }
   }
 
@@ -1930,39 +1983,30 @@
     document.getElementById('tx-patient-id').value = '';
     document.getElementById('tx-patient-name').value = '';
     document.getElementById('tx-selected-badge').textContent = '';
-    renderTxPatientDropdown();
 
-    clearTimeout(txSearchTimer);
     const q = document.getElementById('tx-patient-search').value.trim();
-    if (q.length >= 2) {
+    const localMatches = filterPatientsLocally(q);
+    renderTxPatientDropdown(localMatches);
+
+    // 只有本地無匹配先問伺服器（例如輸入完整 HKID）
+    clearTimeout(txSearchTimer);
+    if (q.length >= 3 && localMatches.length === 0) {
       txSearchTimer = setTimeout(async () => {
         const res = await apiPost({ action: 'search_patients', token: AUTH_TOKEN, query: q });
         if (res.ok && Array.isArray(res.patients)) {
-          renderTxPatientDropdown(res.patients);
+          renderTxPatientDropdown(res.patients, true);
         }
-      }, 250);
+      }, 300);
     }
   }
 
-  function renderTxPatientDropdown(serverMatches = null) {
+  function renderTxPatientDropdown(matchesInput = null, isServerChecked = false) {
     const dd = document.getElementById('tx-patient-dropdown');
-    const q = (document.getElementById('tx-patient-search').value || '').trim().toLowerCase();
-    const qClean = q.replace(/[\(\)\-\s]/g, '');
-
-    let list = [];
-    if (Array.isArray(serverMatches)) {
-      list = serverMatches.slice(0, 8);
-    } else {
-      list = ALL_PATIENTS_CACHE.filter(p => {
-        if (!q) return true;
-        const hay = [p.Patient_ID, p.English_Name, p.Chinese_Name, p.Phone_WhatsApp, p.HKID_Masked].join(' ').toLowerCase();
-        const hkidClean = String(p.HKID_Masked || '').replace(/[\(\)\-\s\*]/g, '').toLowerCase();
-        return hay.includes(q) || (qClean && hkidClean.includes(qClean));
-      }).slice(0, 8);
-    }
+    const q = (document.getElementById('tx-patient-search').value || '').trim();
+    const list = (Array.isArray(matchesInput) ? matchesInput : filterPatientsLocally(q)).slice(0, 8);
 
     if (!list.length) {
-      dd.innerHTML = `<div class="px-4 py-3 text-xs text-slate-400">找不到相符病人，可輸入電話或完整 HKID 再試。</div>`;
+      dd.innerHTML = `<div class="px-4 py-3 text-xs text-slate-400">${isServerChecked ? '找不到相符病人。' : '本地未見相符，正在比對完整 HKID...'}</div>`;
       dd.classList.remove('hidden');
       return;
     }
@@ -2201,6 +2245,7 @@
     document.getElementById('prev-income').textContent = `$${netIncome.toLocaleString()}`;
   }
 
+  // 提速核心：Save / Update + Generate PDF 單次呼叫完成
   async function submitTransaction(e) {
     e.preventDefault();
     const editTxId = document.getElementById('tx-edit-id').value.trim();
@@ -2247,8 +2292,11 @@
     if (editTxId) data.Tx_ID = editTxId;
 
     const actionName = editTxId ? 'update_transaction' : 'save_transaction';
-    const loadLabel = editTxId ? '正在更新單據及重新計算拆帳...' : '正在入數及計算拆帳...';
-    const res = await apiPost({ action: actionName, token: AUTH_TOKEN, data }, loadLabel);
+    const loadLabel = TX_AUTO_PDF
+      ? (editTxId ? '正在更新單據並生成 PDF 收據...' : '正在入數並生成 PDF 收據...')
+      : (editTxId ? '正在更新單據及重新計算拆帳...' : '正在入數及計算拆帳...');
+
+    const res = await apiPost({ action: actionName, token: AUTH_TOKEN, data, generatePdf: TX_AUTO_PDF }, loadLabel);
     if (!res.ok) {
       if (preOpenedPopup) preOpenedPopup.close();
       return alert(res.message || '儲存失敗');
@@ -2264,13 +2312,33 @@
     }
 
     closeTxModal();
-    showToast(editTxId ? `✅ 已更新單據 (${res.txId})` : `✅ 已入數 (${res.txId})`);
 
     if (TX_AUTO_PDF) {
-      await generateReceiptPdf(res.txId, !document.getElementById('admin-patient-detail').classList.contains('hidden'), dxVal, preOpenedPopup);
+      if (res.pdfBase64) {
+        openPdfFromBase64(res.pdfBase64, preOpenedPopup);
+        showToast(editTxId ? `✅ 已更新並開啟 PDF (${res.txId})` : `✅ 已入數並開啟 PDF (${res.txId})`);
+      } else if (res.receiptUrl) {
+        if (preOpenedPopup && !preOpenedPopup.closed) preOpenedPopup.location.href = res.receiptUrl;
+        else window.open(res.receiptUrl, '_blank');
+        showToast(`✅ 已完成並開啟 PDF (${res.txId})`);
+      } else {
+        if (preOpenedPopup) preOpenedPopup.close();
+        alert(res.pdfError || '單據已儲存，但 PDF 生成失敗，可按「生成 PDF」重試。');
+      }
     } else {
-      if (!document.getElementById('section-accounting').classList.contains('hidden')) await loadAccounting();
-      if (CURRENT_PATIENT && CURRENT_PATIENT.Patient_ID === pid) await switchDetailTab('tx');
+      showToast(editTxId ? `✅ 已更新單據 (${res.txId})` : `✅ 已入數 (${res.txId})`);
+    }
+
+    // 背景靜默刷新目前列表，唔阻住睇 PDF
+    if (!document.getElementById('section-accounting').classList.contains('hidden')) {
+      loadAccounting(false);
+    }
+    if (CURRENT_PATIENT && CURRENT_PATIENT.Patient_ID === pid) {
+      if (!document.getElementById('admin-patient-detail').classList.contains('hidden')) {
+        switchDetailTab('tx', true);
+      } else if (CURRENT_PATIENT_DATA) {
+        CURRENT_PATIENT_DATA.transactions = null;
+      }
     }
   }
 
@@ -2290,8 +2358,8 @@
       if (popup && !popup.closed) popup.location.href = res.receiptUrl;
       else window.open(res.receiptUrl, '_blank');
     }
-    if (fromPatientDetail) await switchDetailTab('tx');
-    if (!document.getElementById('section-accounting').classList.contains('hidden')) await loadAccounting();
+    if (fromPatientDetail) switchDetailTab('tx', true);
+    if (!document.getElementById('section-accounting').classList.contains('hidden')) loadAccounting(false);
   }
 
   async function deleteTx(txId, fromPatientDetail) {
@@ -2299,8 +2367,8 @@
     const res = await apiPost({ action: 'delete_transaction', token: AUTH_TOKEN, txId }, '正在刪除紀錄...');
     if (res.ok) {
       showToast('✅ 已刪除紀錄');
-      if (fromPatientDetail) await switchDetailTab('tx');
-      if (!document.getElementById('section-accounting').classList.contains('hidden')) await loadAccounting();
+      if (fromPatientDetail) await switchDetailTab('tx', true);
+      if (!document.getElementById('section-accounting').classList.contains('hidden')) await loadAccounting(false);
     } else alert(res.message || '刪除失敗');
   }
 
@@ -2362,8 +2430,8 @@
     const res = await apiPost({ action: 'save_patient', token: AUTH_TOKEN, data }, '儲存病人資料中...');
     if (res.ok) {
       closePatientModal();
-      await loadPatients(false);
-      await openPatientDetail(res.patientId);
+      document.getElementById('global-search').value = '';
+      await Promise.all([loadPatients(false), openPatientDetail(res.patientId)]);
       showToast('✅ 病人資料已儲存');
     } else alert(res.message);
   }
