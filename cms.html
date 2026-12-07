@@ -153,7 +153,7 @@
         </div>
       </div>
 
-      <!-- 重複資料跟進提示欄（有重複 HKID / 聯絡電話 / 緊急聯絡人電話時顯示） -->
+      <!-- 重複資料跟進提示欄 -->
       <div id="dup-followup-banner" class="hidden bg-amber-50 border border-amber-300 rounded-xl p-4 shadow-sm"></div>
 
       <!-- Patient List View -->
@@ -175,7 +175,7 @@
             <thead class="bg-sky-50/80 text-[#163a70] uppercase text-xs">
               <tr>
                 <th class="px-4 py-3">ID</th>
-                <th class="px-4 py-3">Name / Age</th>
+                <th class="px-4 py-3">Preferred / English / 中文</th>
                 <th class="px-4 py-3">Phone (WhatsApp)</th>
                 <th class="px-4 py-3">HKID (Masked)</th>
                 <th class="px-4 py-3">Alerts & Follow-up</th>
@@ -232,8 +232,9 @@
             <div><span class="text-slate-400 block text-xs">Emergency Contact</span><span id="det-emergency" class="font-medium"></span></div>
             <div class="md:col-span-2"><span class="text-slate-400 block text-xs">Address</span><span id="det-address" class="font-medium"></span></div>
             <div><span class="text-slate-400 block text-xs">Insurance</span><span id="det-insurance" class="font-medium"></span></div>
-<div class="md:col-span-2"><span class="text-slate-400 block text-xs">Latest Dx / Injury Notes</span><span id="det-notes" class="font-medium"></span></div>
-            <div><span class="text-slate-400 block text-xs">介紹人 (Referred by)</span><span id="det-referred-by" class="font-medium"></span></div>          </div>
+            <div class="md:col-span-2"><span class="text-slate-400 block text-xs">Latest Dx / Injury Notes</span><span id="det-notes" class="font-medium"></span></div>
+            <div><span class="text-slate-400 block text-xs">介紹人 (Referred by)</span><span id="det-referred-by" class="font-medium"></span></div>
+          </div>
         </div>
 
         <div class="bg-white rounded-xl border border-sky-100 shadow-sm p-5">
@@ -341,7 +342,8 @@
     </div>
     <form id="form-admin-patient" onsubmit="saveAdminPatient(event)" class="space-y-4 text-sm">
       <input type="hidden" name="Patient_ID" />
-<div>
+
+      <div>
         <label class="text-xs text-slate-600 font-medium">稱謂 (Title)</label>
         <input type="hidden" name="Title" id="val-adm-Title" value="" />
         <div class="grid grid-cols-5 gap-1.5 mt-1" data-toggle-group="adm-Title">
@@ -352,6 +354,7 @@
           <button type="button" class="opt-btn py-1.5 rounded-lg text-xs sm:text-sm" data-val="Dr" onclick="selectToggle('adm-Title', 'Dr')">Dr</button>
         </div>
       </div>
+
       <div class="grid md:grid-cols-2 gap-3">
         <div>
           <label class="text-xs text-slate-600 font-medium">*英文姓名 (English Name)</label>
@@ -362,7 +365,8 @@
           <input name="Chinese_Name" class="w-full border rounded-lg px-3 py-2 mt-1" />
         </div>
       </div>
-<div class="grid md:grid-cols-2 gap-3">
+
+      <div class="grid md:grid-cols-2 gap-3">
         <div>
           <label class="text-xs text-slate-600 font-medium">常用稱呼 (Preferred Name)</label>
           <input name="Preferred_Name" placeholder="例如：Chris / 阿明（選填）" class="w-full border rounded-lg px-3 py-2 mt-1 placeholder-slate-400" />
@@ -372,6 +376,7 @@
           <input name="Referred_By" placeholder="如有朋友／教練／醫生介紹（選填）" class="w-full border rounded-lg px-3 py-2 mt-1 placeholder-slate-400" />
         </div>
       </div>
+
       <div class="grid md:grid-cols-12 gap-3">
         <div class="md:col-span-7">
           <div class="flex items-center justify-between">
@@ -474,7 +479,6 @@
     <form id="form-tx" onsubmit="submitTransaction(event)" class="space-y-4 text-sm">
       <input type="hidden" id="tx-edit-id" value="" />
 
-      <!-- 單一搜尋輸入框，一路打一路本地 0 秒即時篩選 -->
       <div class="relative" id="tx-patient-box">
         <div class="flex items-center justify-between">
           <label class="text-xs text-slate-700 font-semibold">*Patient（輸入姓名、電話、HKID 或 ID 即時篩選）</label>
@@ -490,7 +494,6 @@
         <div id="tx-patient-dropdown" class="hidden absolute left-0 right-0 top-full mt-1 bg-white rounded-xl shadow-2xl border border-sky-200 overflow-hidden z-50 max-h-56 overflow-y-auto"></div>
       </div>
 
-      <!-- Receipt Date & Appointment Date -->
       <div class="grid md:grid-cols-2 gap-3">
         <div>
           <label class="text-xs text-slate-600 font-semibold">*Receipt Date</label>
@@ -502,7 +505,6 @@
         </div>
       </div>
 
-      <!-- 簡潔 Service Description -->
       <div>
         <div class="flex items-center justify-between">
           <label class="text-xs text-slate-600 font-semibold">*Service Description (顯示於收據)</label>
@@ -511,7 +513,6 @@
         <input id="tx-service" name="Service_Type" required value="Physiotherapy consultation and treatment" class="w-full border rounded-lg px-3 py-2 mt-1" />
       </div>
 
-      <!-- Dx（下次同一病人開單／出收據會自動帶出，直到你改寫） -->
       <div>
         <div class="flex items-center justify-between">
           <label class="text-xs text-slate-600 font-semibold">Dx（收據放於服務名稱下方，Claim 保險用；下次自動帶出）</label>
@@ -520,7 +521,6 @@
         <input id="tx-dx" name="Dx" placeholder="例如：Right shoulder impingement / Lumbar disc protrusion..." class="w-full border rounded-lg px-3 py-2 mt-1" />
       </div>
 
-      <!-- 原價 ($900) + Discount Category Dropdown + Patient Price（病人要實付） -->
       <div class="grid md:grid-cols-3 gap-3">
         <div>
           <label class="text-xs text-slate-600 font-semibold">*Original Fee (HK$)</label>
@@ -538,14 +538,12 @@
         </div>
       </div>
 
-      <!-- 獨立付款方式按鈕 -->
       <div class="space-y-1.5">
         <label class="text-xs text-slate-600 font-semibold">*Payment Method</label>
         <input type="hidden" id="val-tx-method" value="" />
         <div id="tx-payment-buttons" class="grid grid-cols-3 gap-2"></div>
       </div>
 
-      <!-- Exercise (+$150) / NAP Venue / Shockwave (S, -$50 cost) / Coach ($120) -->
       <div class="grid grid-cols-2 md:grid-cols-4 gap-2.5 bg-sky-50/50 border border-sky-100 rounded-xl p-3.5">
         <div>
           <label class="text-xs text-slate-700 font-semibold">Exercise (+$150)?</label>
@@ -581,7 +579,6 @@
         </div>
       </div>
 
-      <!-- Live Auto-Split Preview -->
       <div class="bg-slate-900 text-white rounded-xl p-4 grid grid-cols-4 gap-2 text-center">
         <div>
           <div class="text-[11px] text-slate-400">Patient Price（實付）</div>
@@ -726,7 +723,8 @@
         </div>
         <div id="td-weekday-badge" class="text-xs font-semibold min-h-[1rem]"></div>
       </div>
-<div>
+
+      <div>
         <label class="text-xs text-slate-600 font-medium">稱謂 (Title)</label>
         <input type="hidden" name="Title" id="val-Title" value="" />
         <div class="grid grid-cols-5 gap-1.5 mt-1" data-toggle-group="Title">
@@ -737,6 +735,7 @@
           <button type="button" class="opt-btn py-1.5 rounded-lg text-xs sm:text-sm" data-val="Dr" onclick="selectToggle('Title', 'Dr')">Dr</button>
         </div>
       </div>
+
       <div class="grid md:grid-cols-2 gap-3">
         <div>
           <label class="text-xs text-slate-600 font-medium">*英文姓名 (English Name)</label>
@@ -751,7 +750,8 @@
           <div id="hint-zh-name" class="text-xs mt-1 min-h-[1rem]"></div>
         </div>
       </div>
-<div class="grid md:grid-cols-2 gap-3">
+
+      <div class="grid md:grid-cols-2 gap-3">
         <div>
           <label class="text-xs text-slate-600 font-medium">常用稱呼 (Preferred Name)</label>
           <input name="Preferred_Name" placeholder="例如：Chris / 阿明（選填）" class="w-full border rounded-lg px-3 py-2 mt-1 placeholder-slate-400" />
@@ -761,6 +761,7 @@
           <input name="Referred_By" placeholder="如有朋友／教練／醫生介紹（選填）" class="w-full border rounded-lg px-3 py-2 mt-1 placeholder-slate-400" />
         </div>
       </div>
+
       <div class="grid md:grid-cols-12 gap-3">
         <div class="md:col-span-7">
           <div class="flex items-center justify-between">
@@ -1049,10 +1050,17 @@
     el.textContent = age !== null ? `🎂 ${age} 歲` : '';
   }
   function formatDobYMD(dobStr) {
-    function formatDobMDYWeekday(dobStr) {
+    const s = String(dobStr || '').trim();
+    if (!s) return '-';
+    let m = s.match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})$/);
+    if (m) return `${m[1]}/${m[2].padStart(2, '0')}/${m[3].padStart(2, '0')}`;
+    m = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
+    if (m) return `${m[3]}/${m[2].padStart(2, '0')}/${m[1].padStart(2, '0')}`;
+    return s;
+  }
+  function formatDobMDYWeekday(dobStr) {
     const raw = String(dobStr || '').trim();
     if (!raw) return '-';
-    // 清走可能出現嘅 GMT / 時區尾巴
     const clean = raw.replace(/\s*\(.*?\)\s*$/, '').replace(/\s+\d{1,2}:\d{2}(:\d{2})?.*$/, '').trim();
     const wkEn = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
@@ -1063,7 +1071,6 @@
     } else {
       match = clean.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
       if (match) {
-        // 兼容 MM/DD/YYYY 或 DD/MM/YYYY
         const a = Number(match[1]), b = Number(match[2]);
         y = Number(match[3]);
         if (a > 12 && b <= 12) { d = a; m = b; }
@@ -1075,14 +1082,6 @@
     const dt = new Date(y, m - 1, d);
     const wd = isNaN(dt.getTime()) ? '' : ` (${wkEn[dt.getDay()]})`;
     return `${String(m).padStart(2, '0')}/${String(d).padStart(2, '0')}/${y}${wd}`;
-  }
-    const s = String(dobStr || '').trim();
-    if (!s) return '-';
-    let m = s.match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})$/);
-    if (m) return `${m[1]}/${m[2].padStart(2, '0')}/${m[3].padStart(2, '0')}`;
-    m = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
-    if (m) return `${m[3]}/${m[2].padStart(2, '0')}/${m[1].padStart(2, '0')}`;
-    return s;
   }
   function formatWhatsAppDigits(phone) {
     let d = String(phone || '').replace(/\D/g, '');
@@ -1379,7 +1378,6 @@
     showView('view-login');
   }
 
-  // 提速核心：1 次請求同時取得設定、壽星、病人總表及價目表
   async function loadAdminDashboard() {
     const boot = await apiPost({ action: 'get_bootstrap', token: AUTH_TOKEN }, '載入診所後台...');
     if (!boot.ok) { doLogout(); return; }
@@ -1557,8 +1555,13 @@
     banner.classList.remove('hidden');
   }
 
-  function toggleDuplicateFilter() {.
-    async function approveDuplicate(event, patientId, dupType, stayInDetail = false) {
+  function toggleDuplicateFilter() {
+    FILTER_DUPLICATES_ONLY = !FILTER_DUPLICATES_ONLY;
+    renderDuplicateBanner();
+    renderPatientTable();
+  }
+
+  async function approveDuplicate(event, patientId, dupType, stayInDetail = false) {
     if (event) event.stopPropagation();
     const res = await apiPost({ action: 'approve_duplicate', token: AUTH_TOKEN, patientId, dupType }, '記錄批准保留中...');
     if (res.ok) {
@@ -1570,10 +1573,6 @@
     } else {
       alert(res.message || '操作失敗');
     }
-  }
-    FILTER_DUPLICATES_ONLY = !FILTER_DUPLICATES_ONLY;
-    renderDuplicateBanner();
-    renderPatientTable();
   }
 
   function renderPatientTable() {
@@ -1608,7 +1607,7 @@
       });
 
       const age = calcAgeFromDob(p.DOB);
-const agePill = age !== null
+      const agePill = age !== null
         ? `<span class="ml-1.5 px-1.5 py-0.5 bg-slate-100 text-slate-600 text-[11px] font-semibold rounded">Age: ${age}</span>`
         : '';
       const safeName = `${p.Preferred_Name || p.English_Name || p.Chinese_Name || p.Patient_ID}`.trim().replace(/'/g, "\\'");
@@ -1653,23 +1652,6 @@ const agePill = age !== null
             </button>
           </td>
         </tr>`;
-        <tr class="hover:bg-sky-50/60 cursor-pointer" onclick="openPatientDetail('${p.Patient_ID}')">
-          <td class="px-4 py-3 font-mono text-xs brand-text font-bold">${p.Patient_ID}</td>
-<td class="px-4 py-3 font-semibold">
-           ${p.Title ? escHtml(p.Title) + ' ' : ''} ${escHtml(p.English_Name || '')} <span class="text-slate-500 font-normal">${escHtml(p.Chinese_Name || '')}</span>${p.Preferred_Name ? ` <span class="text-sky-700 font-medium">(${escHtml(p.Preferred_Name)})</span>` : ''}${agePill}
-            ${p.Referred_By ? `<div class="text-[11px] text-slate-400 font-normal mt-0.5">介紹人：${escHtml(p.Referred_By)}</div>` : ''}
-          </td>          <td class="px-4 py-3 font-mono">${escHtml(p.Phone_WhatsApp || '')}</td>
-          <td class="px-4 py-3 font-mono text-slate-500">${escHtml(p.HKID_Masked || '-')}</td>
-          <td class="px-4 py-3"><div class="flex flex-wrap gap-1">${alerts.join('') || '<span class="text-slate-300">-</span>'}</div></td>
-          <td class="px-4 py-3 text-slate-600">${escHtml(p.Injury_Location || '-')}</td>
-          <td class="px-4 py-3 text-right space-x-2 whitespace-nowrap">
-            <button class="brand-sky-text font-semibold hover:underline">Open</button>
-            <button onclick="deletePatient(event, '${p.Patient_ID}', '${safeName}')"
-              class="px-2.5 py-1 bg-red-50 text-red-600 border border-red-200 rounded-md text-xs font-semibold hover:bg-red-600 hover:text-white transition">
-              Delete
-            </button>
-          </td>
-        </tr>`;
     }).join('');
   }
 
@@ -1698,7 +1680,6 @@ const agePill = age !== null
     renderPatientTable();
     renderSearchDropdown(localMatches);
 
-    // 只有當本地搵唔到（例如輸入完整 HKID）先去問伺服器，避免打字拖慢
     clearTimeout(searchTimer);
     if (q.length >= 3 && localMatches.length === 0) {
       searchTimer = setTimeout(() => loadPatients(false), 350);
@@ -1722,7 +1703,7 @@ const agePill = age !== null
       <div onclick="selectFromDropdown('${p.Patient_ID}')"
         class="px-4 py-2.5 hover:bg-sky-50 cursor-pointer border-b border-slate-100 last:border-0 flex items-center justify-between gap-2">
         <div>
-          <div class="font-semibold text-sm text-slate-900">${escHtml(p.English_Name || '')} <span class="text-slate-500 font-normal">${escHtml(p.Chinese_Name || '')}</span></div>
+          <div class="font-semibold text-sm text-slate-900">${p.Preferred_Name ? `<span class="text-sky-800">[${escHtml(p.Preferred_Name)}]</span> ` : ''}${escHtml(p.English_Name || '')} <span class="text-slate-500 font-normal">${escHtml(p.Chinese_Name || '')}</span></div>
           <div class="text-xs text-slate-500 font-mono">${escHtml(p.Phone_WhatsApp || '-')} · ${escHtml(p.HKID_Masked || '-')}</div>
         </div>
         <span class="px-2 py-0.5 bg-sky-100 text-[#163a70] text-xs font-bold rounded">${p.Patient_ID}</span>
@@ -1795,25 +1776,27 @@ const agePill = age !== null
 
     const p = res.patient;
     document.getElementById('det-id').textContent = p.Patient_ID;
-const nameParts = [
+
+    const nameParts = [
       p.Preferred_Name ? `(${p.Preferred_Name})` : '',
       `${p.Title ? p.Title + ' ' : ''}${p.English_Name || ''}`.trim(),
       p.Chinese_Name || ''
     ].filter(Boolean);
-    document.getElementById('det-name').textContent = nameParts.join(' · ') || p.Patient_ID;    const waHtml = waDigits
+    document.getElementById('det-name').textContent = nameParts.join(' · ') || p.Patient_ID;
+
+    const waDigits = formatWhatsAppDigits(p.Phone_WhatsApp);
+    const waHtml = waDigits
       ? `WhatsApp: <a href="https://wa.me/${waDigits}" target="_blank" class="inline-flex items-center gap-1 px-2.5 py-0.5 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-full font-semibold hover:bg-emerald-600 hover:text-white transition">💬 ${waDigits}</a>`
       : `WhatsApp: -`;
     const emailHtml = p.Email ? `<span class="text-slate-300">|</span> Email: ${escHtml(p.Email)}` : '';
     document.getElementById('det-sub').innerHTML = `${waHtml} ${emailHtml}`;
 
     const age = calcAgeFromDob(p.DOB);
-    const dobDisplay = formatDobYMD(p.DOB);
-    const dobWithAge = age !== null ? `${dobDisplay}（${age}歲）` : dobDisplay;
-const age = calcAgeFromDob(p.DOB);
     const dobDisplay = formatDobMDYWeekday(p.DOB);
     const ageText = age !== null ? `Age: ${age}` : 'Age: -';
     const genderText = `Gender: ${p.Gender || '-'}`;
     document.getElementById('det-dob-gender').textContent = `${dobDisplay}  |  ${ageText}  |  ${genderText}`;
+
     document.getElementById('det-hkid').textContent = p.HKID_Masked || '-';
     document.getElementById('btn-reveal-hkid').classList.remove('hidden');
     document.getElementById('det-emergency').textContent = `${p.Emergency_Contact_Phone || '-'} (${p.Emergency_Contact_Relation || '-'})`;
@@ -1841,13 +1824,7 @@ const age = calcAgeFromDob(p.DOB);
             👉 查看 ${escHtml(o.id)} (${escHtml(o.name)})
           </button>
         `).join('');
-        return `
-          <div class="border rounded-xl p-3.5 shadow-sm flex flex-wrap items-center justify-between gap-2 ${cls}">
-            <div class="text-xs sm:text-sm">
-              <span class="font-bold">⚠️ 跟進提醒：${escHtml(f.label)}</span>
-              <span class="ml-1.5 opacity-90">— ${escHtml(f.advice)}</span>
-            </div>
-const approveBtn = `
+        const approveBtn = `
           <button type="button" onclick="approveDuplicate(event, '${p.Patient_ID}', '${f.type}', true)"
             class="px-2.5 py-1 bg-emerald-600 text-white rounded-lg text-xs font-semibold hover:bg-emerald-700 transition">
             ✅ 批准保留（不再跟進）
@@ -1859,7 +1836,7 @@ const approveBtn = `
               <span class="ml-1.5 opacity-90">— ${escHtml(f.advice)}</span>
             </div>
             <div class="flex flex-wrap gap-1.5">${btns}${approveBtn}</div>
-          </div>`;          </div>`;
+          </div>`;
       }).join('');
       dupBox.classList.remove('hidden');
     } else {
@@ -1900,7 +1877,6 @@ const approveBtn = `
     return nf - nr - cf - sw;
   }
 
-  // 提速核心：直接顯示已載入嘅 transactions（0 秒秒開）；只有增刪改後先傳 forceRefresh=true 重讀
   async function switchDetailTab(tab, forceRefresh = false) {
     ['teledoc', 'tx', 'appts', 'notes'].forEach(t => {
       const btn = document.getElementById('tab-btn-' + t);
@@ -2125,7 +2101,6 @@ const approveBtn = `
     const localMatches = filterPatientsLocally(q);
     renderTxPatientDropdown(localMatches);
 
-    // 只有本地無匹配先問伺服器（例如輸入完整 HKID）
     clearTimeout(txSearchTimer);
     if (q.length >= 3 && localMatches.length === 0) {
       txSearchTimer = setTimeout(async () => {
@@ -2382,7 +2357,6 @@ const approveBtn = `
     document.getElementById('prev-income').textContent = `$${netIncome.toLocaleString()}`;
   }
 
-  // 提速核心：Save / Update + Generate PDF 單次呼叫完成
   async function submitTransaction(e) {
     e.preventDefault();
     const editTxId = document.getElementById('tx-edit-id').value.trim();
@@ -2466,7 +2440,6 @@ const approveBtn = `
       showToast(editTxId ? `✅ 已更新單據 (${res.txId})` : `✅ 已入數 (${res.txId})`);
     }
 
-    // 背景靜默刷新目前列表，唔阻住睇 PDF
     if (!document.getElementById('section-accounting').classList.contains('hidden')) {
       loadAccounting(false);
     }
@@ -2539,7 +2512,8 @@ const approveBtn = `
     document.getElementById('modal-title').textContent = `Edit Patient (${CURRENT_PATIENT.Patient_ID})`;
     const f = document.getElementById('form-admin-patient');
     f.reset();
-['Patient_ID', 'English_Name', 'Chinese_Name', 'Preferred_Name', 'Referred_By', 'Phone_WhatsApp', 'Email', 'Address', 'Emergency_Contact_Phone', 'Emergency_Contact_Relation'].forEach(k => {      if (f.elements[k]) f.elements[k].value = CURRENT_PATIENT[k] || '';
+    ['Patient_ID', 'English_Name', 'Chinese_Name', 'Preferred_Name', 'Referred_By', 'Phone_WhatsApp', 'Email', 'Address', 'Emergency_Contact_Phone', 'Emergency_Contact_Relation'].forEach(k => {
+      if (f.elements[k]) f.elements[k].value = CURRENT_PATIENT[k] || '';
     });
     setDobTriple(CURRENT_PATIENT.DOB, 'adm-dob-year', 'adm-dob-month', 'adm-dob-day', 'adm-dob-age-badge');
     setHkidTriple(fullHkid, 'adm-hkid-prefix', 'adm-hkid-num', 'adm-hkid-check');
@@ -2719,7 +2693,7 @@ const approveBtn = `
           f.elements[k].value = (k === 'Phone_WhatsApp' || k === 'Emergency_Contact_Phone') ? strip852To8(saved[k]) : saved[k];
         }
       });
-     ['Title', 'Gender', 'Claim_Insurance', 'Need_Claim_Form', 'Need_Medication', 'Need_Sick_Leave', 'Need_Referral', 'Has_Pacemaker', 'Has_Metal_Implants'].forEach(k => {
+      ['Title', 'Gender', 'Claim_Insurance', 'Need_Claim_Form', 'Need_Medication', 'Need_Sick_Leave', 'Need_Referral', 'Has_Pacemaker', 'Has_Metal_Implants'].forEach(k => {
         if (saved[k]) selectToggle(k, saved[k]);
       });
       if (saved.DOB) setDobTriple(saved.DOB, 'dob-year', 'dob-month', 'dob-day', 'dob-age-badge');
