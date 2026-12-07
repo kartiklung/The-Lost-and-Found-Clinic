@@ -232,8 +232,8 @@
             <div><span class="text-slate-400 block text-xs">Emergency Contact</span><span id="det-emergency" class="font-medium"></span></div>
             <div class="md:col-span-2"><span class="text-slate-400 block text-xs">Address</span><span id="det-address" class="font-medium"></span></div>
             <div><span class="text-slate-400 block text-xs">Insurance</span><span id="det-insurance" class="font-medium"></span></div>
-            <div class="md:col-span-3"><span class="text-slate-400 block text-xs">Latest Dx / Injury Notes</span><span id="det-notes" class="font-medium"></span></div>
-          </div>
+<div class="md:col-span-2"><span class="text-slate-400 block text-xs">Latest Dx / Injury Notes</span><span id="det-notes" class="font-medium"></span></div>
+            <div><span class="text-slate-400 block text-xs">介紹人 (Referred by)</span><span id="det-referred-by" class="font-medium"></span></div>          </div>
         </div>
 
         <div class="bg-white rounded-xl border border-sky-100 shadow-sm p-5">
@@ -352,7 +352,16 @@
           <input name="Chinese_Name" class="w-full border rounded-lg px-3 py-2 mt-1" />
         </div>
       </div>
-
+<div class="grid md:grid-cols-2 gap-3">
+        <div>
+          <label class="text-xs text-slate-600 font-medium">常用稱呼 (Preferred Name)</label>
+          <input name="Preferred_Name" placeholder="例如：Chris / 阿明（選填）" class="w-full border rounded-lg px-3 py-2 mt-1 placeholder-slate-400" />
+        </div>
+        <div>
+          <label class="text-xs text-slate-600 font-medium">介紹人 (Referred by)</label>
+          <input name="Referred_By" placeholder="如有朋友／教練／醫生介紹（選填）" class="w-full border rounded-lg px-3 py-2 mt-1 placeholder-slate-400" />
+        </div>
+      </div>
       <div class="grid md:grid-cols-12 gap-3">
         <div class="md:col-span-7">
           <div class="flex items-center justify-between">
@@ -722,7 +731,16 @@
           <div id="hint-zh-name" class="text-xs mt-1 min-h-[1rem]"></div>
         </div>
       </div>
-
+<div class="grid md:grid-cols-2 gap-3">
+        <div>
+          <label class="text-xs text-slate-600 font-medium">常用稱呼 (Preferred Name)</label>
+          <input name="Preferred_Name" placeholder="例如：Chris / 阿明（選填）" class="w-full border rounded-lg px-3 py-2 mt-1 placeholder-slate-400" />
+        </div>
+        <div>
+          <label class="text-xs text-slate-600 font-medium">介紹人 (Referred by)</label>
+          <input name="Referred_By" placeholder="如有朋友／教練／醫生介紹（選填）" class="w-full border rounded-lg px-3 py-2 mt-1 placeholder-slate-400" />
+        </div>
+      </div>
       <div class="grid md:grid-cols-12 gap-3">
         <div class="md:col-span-7">
           <div class="flex items-center justify-between">
@@ -1538,8 +1556,10 @@
       return `
         <tr class="hover:bg-sky-50/60 cursor-pointer" onclick="openPatientDetail('${p.Patient_ID}')">
           <td class="px-4 py-3 font-mono text-xs brand-text font-bold">${p.Patient_ID}</td>
-          <td class="px-4 py-3 font-semibold">${escHtml(p.English_Name || '')} <span class="text-slate-500 font-normal">${escHtml(p.Chinese_Name || '')}</span>${agePill}</td>
-          <td class="px-4 py-3 font-mono">${escHtml(p.Phone_WhatsApp || '')}</td>
+<td class="px-4 py-3 font-semibold">
+            ${escHtml(p.English_Name || '')} <span class="text-slate-500 font-normal">${escHtml(p.Chinese_Name || '')}</span>${p.Preferred_Name ? ` <span class="text-sky-700 font-medium">(${escHtml(p.Preferred_Name)})</span>` : ''}${agePill}
+            ${p.Referred_By ? `<div class="text-[11px] text-slate-400 font-normal mt-0.5">介紹人：${escHtml(p.Referred_By)}</div>` : ''}
+          </td>          <td class="px-4 py-3 font-mono">${escHtml(p.Phone_WhatsApp || '')}</td>
           <td class="px-4 py-3 font-mono text-slate-500">${escHtml(p.HKID_Masked || '-')}</td>
           <td class="px-4 py-3"><div class="flex flex-wrap gap-1">${alerts.join('') || '<span class="text-slate-300">-</span>'}</div></td>
           <td class="px-4 py-3 text-slate-600">${escHtml(p.Injury_Location || '-')}</td>
@@ -1563,6 +1583,7 @@
       const hay = [
         p.Patient_ID, p.English_Name, p.Chinese_Name,
         p.Phone_WhatsApp, p.Email, p.Address,
+        p.Preferred_Name, p.Referred_By,
         p.Injury_Location, p.Medical_Notes, p.HKID_Masked
       ].join(' ').toLowerCase();
       const hkidClean = String(p.HKID_Masked || '').replace(/[\(\)\-\s\*]/g, '').toLowerCase();
@@ -1675,8 +1696,7 @@
 
     const p = res.patient;
     document.getElementById('det-id').textContent = p.Patient_ID;
-    document.getElementById('det-name').textContent = `${p.English_Name || ''} ${p.Chinese_Name || ''}`.trim();
-
+document.getElementById('det-name').textContent = `${p.English_Name || ''} ${p.Chinese_Name || ''}${p.Preferred_Name ? ' (' + p.Preferred_Name + ')' : ''}`.trim();
     const waDigits = formatWhatsAppDigits(p.Phone_WhatsApp);
     const waHtml = waDigits
       ? `WhatsApp: <a href="https://wa.me/${waDigits}" target="_blank" class="inline-flex items-center gap-1 px-2.5 py-0.5 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-full font-semibold hover:bg-emerald-600 hover:text-white transition">💬 ${waDigits}</a>`
@@ -1696,6 +1716,7 @@
     document.getElementById('det-insurance').textContent = p.Claim_Insurance === 'Yes' || p.Claim_Insurance === '需要'
       ? `Yes (${p.Insurance_Company || '-'})` : 'No';
     document.getElementById('det-notes').textContent = [p.Medical_Notes, p.Injury_Location].filter(Boolean).join(' · ') || '-';
+    document.getElementById('det-referred-by').textContent = p.Referred_By || '-';
 
     const alertWrap = document.getElementById('det-alerts');
     alertWrap.innerHTML = '';
@@ -2401,8 +2422,7 @@
     document.getElementById('modal-title').textContent = `Edit Patient (${CURRENT_PATIENT.Patient_ID})`;
     const f = document.getElementById('form-admin-patient');
     f.reset();
-    ['Patient_ID', 'English_Name', 'Chinese_Name', 'Phone_WhatsApp', 'Email', 'Address', 'Emergency_Contact_Phone', 'Emergency_Contact_Relation'].forEach(k => {
-      if (f.elements[k]) f.elements[k].value = CURRENT_PATIENT[k] || '';
+['Patient_ID', 'English_Name', 'Chinese_Name', 'Preferred_Name', 'Referred_By', 'Phone_WhatsApp', 'Email', 'Address', 'Emergency_Contact_Phone', 'Emergency_Contact_Relation'].forEach(k => {      if (f.elements[k]) f.elements[k].value = CURRENT_PATIENT[k] || '';
     });
     setDobTriple(CURRENT_PATIENT.DOB, 'adm-dob-year', 'adm-dob-month', 'adm-dob-day', 'adm-dob-age-badge');
     setHkidTriple(fullHkid, 'adm-hkid-prefix', 'adm-hkid-num', 'adm-hkid-check');
