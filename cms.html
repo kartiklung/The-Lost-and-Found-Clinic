@@ -816,8 +816,7 @@
 
         <div class="grid md:grid-cols-2 gap-3">
           <div>
-            <label class="text-xs text-slate-700 font-semibold">*需不需要藥物？（如需要藥物，醫生會再同你傾番價錢）</label>
-            <input type="hidden" name="Need_Medication" id="val-Need_Medication" value="" />
+<label class="text-xs text-slate-700 font-semibold">*需不需要藥物？（如需要藥物，醫生會報價）</label>            <input type="hidden" name="Need_Medication" id="val-Need_Medication" value="" />
             <div class="grid grid-cols-2 gap-2 mt-1.5" data-toggle-group="Need_Medication">
               <button type="button" class="opt-btn py-2 rounded-xl text-sm" data-val="不需要" onclick="selectToggle('Need_Medication', '不需要')">不需要</button>
               <button type="button" class="opt-btn py-2 rounded-xl text-sm" data-val="需要" onclick="selectToggle('Need_Medication', '需要')">需要</button>
@@ -2370,7 +2369,7 @@
       items.push({ label: 'X-Ray / MRI 轉介信', price: null, note: '視乎需要' });
     }
     const extras = [];
-    if (data.Need_Medication === '需要') extras.push('需要藥物（價錢由醫生另行報價）');
+   if (data.Need_Medication === '需要') extras.push('需要藥物（醫生會報價）');
     if (data.Need_Sick_Leave === '需要') extras.push('需要病假紙');
 
     const itemsHtml = items.map(it => `
@@ -2407,8 +2406,8 @@
             <span>預算基本收費（未計藥物）</span>
             <span>HK$${total}</span>
           </div>
-          <div class="text-xs text-slate-400">＊如需藥物，醫生會於診症時與你確認價錢；實際收費以醫生最終開具項目為準。</div>
-        </div>
+<div class="text-xs text-slate-400">＊如需要藥物，醫生會報價；實際收費以醫生最終開具項目為準。</div>
+</div>
 
         <div class="bg-white/90 border border-sky-100 rounded-xl p-3.5 text-xs text-slate-500 leading-relaxed">
           🔒 <strong>私隱保障：</strong>你所提供嘅所有個人及健康資料只會作診所及視像醫生評估用途，我會嚴格保密並妥善保管，請放心。
