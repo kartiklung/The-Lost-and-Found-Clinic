@@ -1049,6 +1049,33 @@
     el.textContent = age !== null ? `🎂 ${age} 歲` : '';
   }
   function formatDobYMD(dobStr) {
+    function formatDobMDYWeekday(dobStr) {
+    const raw = String(dobStr || '').trim();
+    if (!raw) return '-';
+    // 清走可能出現嘅 GMT / 時區尾巴
+    const clean = raw.replace(/\s*\(.*?\)\s*$/, '').replace(/\s+\d{1,2}:\d{2}(:\d{2})?.*$/, '').trim();
+    const wkEn = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+    let y = null, m = null, d = null;
+    let match = clean.match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})$/);
+    if (match) {
+      y = Number(match[1]); m = Number(match[2]); d = Number(match[3]);
+    } else {
+      match = clean.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
+      if (match) {
+        // 兼容 MM/DD/YYYY 或 DD/MM/YYYY
+        const a = Number(match[1]), b = Number(match[2]);
+        y = Number(match[3]);
+        if (a > 12 && b <= 12) { d = a; m = b; }
+        else { m = a; d = b; }
+      }
+    }
+
+    if (!y || !m || !d) return clean;
+    const dt = new Date(y, m - 1, d);
+    const wd = isNaN(dt.getTime()) ? '' : ` (${wkEn[dt.getDay()]})`;
+    return `${String(m).padStart(2, '0')}/${String(d).padStart(2, '0')}/${y}${wd}`;
+  }
     const s = String(dobStr || '').trim();
     if (!s) return '-';
     let m = s.match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})$/);
@@ -1530,7 +1557,20 @@
     banner.classList.remove('hidden');
   }
 
-  function toggleDuplicateFilter() {
+  function toggleDuplicateFilter() {.
+    async function approveDuplicate(event, patientId, dupType, stayInDetail = false) {
+    if (event) event.stopPropagation();
+    const res = await apiPost({ action: 'approve_duplicate', token: AUTH_TOKEN, patientId, dupType }, '記錄批准保留中...');
+    if (res.ok) {
+      showToast('✅ 已批准繼續存在，此項不再跟進');
+      await loadPatients(false);
+      if (stayInDetail && CURRENT_PATIENT && CURRENT_PATIENT.Patient_ID === patientId) {
+        await openPatientDetail(patientId);
+      }
+    } else {
+      alert(res.message || '操作失敗');
+    }
+  }
     FILTER_DUPLICATES_ONLY = !FILTER_DUPLICATES_ONLY;
     renderDuplicateBanner();
     renderPatientTable();
@@ -1568,12 +1608,51 @@
       });
 
       const age = calcAgeFromDob(p.DOB);
-      const agePill = age !== null
-        ? `<span class="ml-1.5 px-1.5 py-0.5 bg-slate-100 text-slate-600 text-[11px] font-semibold rounded">${age}歲</span>`
+const agePill = age !== null
+        ? `<span class="ml-1.5 px-1.5 py-0.5 bg-slate-100 text-slate-600 text-[11px] font-semibold rounded">Age: ${age}</span>`
         : '';
-      const safeName = `${p.English_Name || ''} ${p.Chinese_Name || ''}`.trim().replace(/'/g, "\\'");
+      const safeName = `${p.Preferred_Name || p.English_Name || p.Chinese_Name || p.Patient_ID}`.trim().replace(/'/g, "\\'");
+      const waDigits = formatWhatsAppDigits(p.Phone_WhatsApp);
+      const waCellHtml = waDigits
+        ? `<a href="https://wa.me/${waDigits}" target="_blank" onclick="event.stopPropagation()"
+             class="inline-flex items-center gap-1 px-2.5 py-1 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-lg font-mono text-xs font-semibold hover:bg-emerald-600 hover:text-white transition">
+             💬 ${escHtml(p.Phone_WhatsApp)}
+           </a>`
+        : `<span class="font-mono text-slate-400">-</span>`;
+
+      const approveBtns = (p.Duplicate_Flags || []).map(f => `
+        <button type="button" onclick="approveDuplicate(event, '${p.Patient_ID}', '${f.type}')"
+          class="px-1.5 py-0.5 bg-emerald-600 text-white text-[11px] font-semibold rounded hover:bg-emerald-700 transition">
+          ✓ 批准保留 (${f.type === 'HKID' ? 'HKID' : (f.type === 'Phone' ? '電話' : '緊急電話')})
+        </button>
+      `).join('');
 
       return `
+        <tr class="hover:bg-sky-50/60 cursor-pointer" onclick="openPatientDetail('${p.Patient_ID}')">
+          <td class="px-4 py-3 font-mono text-xs brand-text font-bold">${p.Patient_ID}</td>
+          <td class="px-4 py-3 font-semibold">
+            <span class="text-sky-800 font-bold">${p.Preferred_Name ? escHtml(p.Preferred_Name) : '<span class="text-slate-300 font-normal">-</span>'}</span>
+            <span class="mx-1 text-slate-300">·</span>
+            <span>${p.Title ? escHtml(p.Title) + ' ' : ''}${escHtml(p.English_Name || '-')}</span>
+            <span class="text-slate-500 font-normal ml-1">${escHtml(p.Chinese_Name || '')}</span>
+            ${agePill}
+            ${p.Referred_By ? `<div class="text-[11px] text-slate-400 font-normal mt-0.5">介紹人：${escHtml(p.Referred_By)}</div>` : ''}
+          </td>
+          <td class="px-4 py-3">${waCellHtml}</td>
+          <td class="px-4 py-3 font-mono text-slate-500">${escHtml(p.HKID_Masked || '-')}</td>
+          <td class="px-4 py-3">
+            <div class="flex flex-wrap items-center gap-1">${alerts.join('') || '<span class="text-slate-300">-</span>'}</div>
+            ${approveBtns ? `<div class="flex flex-wrap gap-1 mt-1">${approveBtns}</div>` : ''}
+          </td>
+          <td class="px-4 py-3 text-slate-600">${escHtml(p.Injury_Location || '-')}</td>
+          <td class="px-4 py-3 text-right space-x-2 whitespace-nowrap">
+            <button class="brand-sky-text font-semibold hover:underline">Open</button>
+            <button onclick="deletePatient(event, '${p.Patient_ID}', '${safeName}')"
+              class="px-2.5 py-1 bg-red-50 text-red-600 border border-red-200 rounded-md text-xs font-semibold hover:bg-red-600 hover:text-white transition">
+              Delete
+            </button>
+          </td>
+        </tr>`;
         <tr class="hover:bg-sky-50/60 cursor-pointer" onclick="openPatientDetail('${p.Patient_ID}')">
           <td class="px-4 py-3 font-mono text-xs brand-text font-bold">${p.Patient_ID}</td>
 <td class="px-4 py-3 font-semibold">
@@ -1716,8 +1795,12 @@
 
     const p = res.patient;
     document.getElementById('det-id').textContent = p.Patient_ID;
-document.getElementById('det-name').textContent = `${p.Title ? p.Title + ' ' : ''}${p.English_Name || ''} ${p.Chinese_Name || ''}${p.Preferred_Name ? ' (' + p.Preferred_Name + ')' : ''}`.trim();    const waDigits = formatWhatsAppDigits(p.Phone_WhatsApp);
-    const waHtml = waDigits
+const nameParts = [
+      p.Preferred_Name ? `(${p.Preferred_Name})` : '',
+      `${p.Title ? p.Title + ' ' : ''}${p.English_Name || ''}`.trim(),
+      p.Chinese_Name || ''
+    ].filter(Boolean);
+    document.getElementById('det-name').textContent = nameParts.join(' · ') || p.Patient_ID;    const waHtml = waDigits
       ? `WhatsApp: <a href="https://wa.me/${waDigits}" target="_blank" class="inline-flex items-center gap-1 px-2.5 py-0.5 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-full font-semibold hover:bg-emerald-600 hover:text-white transition">💬 ${waDigits}</a>`
       : `WhatsApp: -`;
     const emailHtml = p.Email ? `<span class="text-slate-300">|</span> Email: ${escHtml(p.Email)}` : '';
@@ -1726,8 +1809,11 @@ document.getElementById('det-name').textContent = `${p.Title ? p.Title + ' ' : '
     const age = calcAgeFromDob(p.DOB);
     const dobDisplay = formatDobYMD(p.DOB);
     const dobWithAge = age !== null ? `${dobDisplay}（${age}歲）` : dobDisplay;
-    document.getElementById('det-dob-gender').textContent = `${dobWithAge} / ${p.Gender || '-'}`;
-
+const age = calcAgeFromDob(p.DOB);
+    const dobDisplay = formatDobMDYWeekday(p.DOB);
+    const ageText = age !== null ? `Age: ${age}` : 'Age: -';
+    const genderText = `Gender: ${p.Gender || '-'}`;
+    document.getElementById('det-dob-gender').textContent = `${dobDisplay}  |  ${ageText}  |  ${genderText}`;
     document.getElementById('det-hkid').textContent = p.HKID_Masked || '-';
     document.getElementById('btn-reveal-hkid').classList.remove('hidden');
     document.getElementById('det-emergency').textContent = `${p.Emergency_Contact_Phone || '-'} (${p.Emergency_Contact_Relation || '-'})`;
@@ -1761,8 +1847,19 @@ document.getElementById('det-name').textContent = `${p.Title ? p.Title + ' ' : '
               <span class="font-bold">⚠️ 跟進提醒：${escHtml(f.label)}</span>
               <span class="ml-1.5 opacity-90">— ${escHtml(f.advice)}</span>
             </div>
-            <div class="flex flex-wrap gap-1.5">${btns}</div>
-          </div>`;
+const approveBtn = `
+          <button type="button" onclick="approveDuplicate(event, '${p.Patient_ID}', '${f.type}', true)"
+            class="px-2.5 py-1 bg-emerald-600 text-white rounded-lg text-xs font-semibold hover:bg-emerald-700 transition">
+            ✅ 批准保留（不再跟進）
+          </button>`;
+        return `
+          <div class="border rounded-xl p-3.5 shadow-sm flex flex-wrap items-center justify-between gap-2 ${cls}">
+            <div class="text-xs sm:text-sm">
+              <span class="font-bold">⚠️ 跟進提醒：${escHtml(f.label)}</span>
+              <span class="ml-1.5 opacity-90">— ${escHtml(f.advice)}</span>
+            </div>
+            <div class="flex flex-wrap gap-1.5">${btns}${approveBtn}</div>
+          </div>`;          </div>`;
       }).join('');
       dupBox.classList.remove('hidden');
     } else {
