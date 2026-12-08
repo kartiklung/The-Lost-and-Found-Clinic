@@ -149,7 +149,6 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
-          <!-- Tick 決定 Show / 唔 Show 每個 Calendar -->
           <div id="tt-legend" class="flex flex-wrap items-center gap-3 text-xs mr-2"></div>
           <button type="button" onclick="openCreateExerciseModal()"
             class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-lg text-xs font-bold shadow-sm transition">
@@ -179,7 +178,7 @@
             <div id="tt-count" class="font-semibold">0 items</div>
           </div>
           <div class="pt-2 border-t border-slate-100 text-[10px] text-slate-400 leading-relaxed">
-            💡 7 日視圖預設由星期一開始；過去日子或已過時段會變淺色；空白格拖拉可開新預約；撳預約可按 <strong>Arrive</strong> 直出收據。
+            💡 7 日視圖預設由星期一開始；✅ 代表已到達／已付費；過去日子或已過時段會變淺色；空白格拖拉可開新預約。
           </div>
         </aside>
 
@@ -440,6 +439,28 @@
         <div>
           <label class="text-xs text-slate-600 font-semibold">*End</label>
           <input id="tt-ev-end" type="time" required class="w-full border rounded-lg px-2.5 py-2 mt-1 font-mono" />
+        </div>
+      </div>
+
+      <!-- 同時加 Exercise 落 Eddie Exercise（格式：E 幾點到達的case case） -->
+      <div id="tt-add-eddie-box" class="bg-emerald-50/80 border border-emerald-200 rounded-xl p-3 space-y-2.5">
+        <label class="flex items-center gap-2 text-xs font-bold text-emerald-950 cursor-pointer">
+          <input id="tt-ev-add-eddie" type="checkbox" onchange="toggleAddEddieInputs()" />
+          <span>同時加 Exercise 落 Eddie Exercise（格式：<code>E {到達時間} {case}</code>）</span>
+        </label>
+        <div id="tt-eddie-fields" class="hidden grid grid-cols-3 gap-2 text-xs">
+          <div>
+            <span class="text-slate-600 block">Case 到達時間</span>
+            <input id="tt-ev-arrival-time" type="time" class="w-full border rounded-lg px-2 py-1.5 mt-0.5 bg-white font-mono" />
+          </div>
+          <div>
+            <span class="text-slate-600 block">Exercise 開始</span>
+            <input id="tt-ev-eddie-start" type="time" onchange="onEddieStartChange()" class="w-full border rounded-lg px-2 py-1.5 mt-0.5 bg-white font-mono" />
+          </div>
+          <div>
+            <span class="text-slate-600 block">Exercise 結束</span>
+            <input id="tt-ev-eddie-end" type="time" class="w-full border rounded-lg px-2 py-1.5 mt-0.5 bg-white font-mono" />
+          </div>
         </div>
       </div>
 
@@ -1149,6 +1170,7 @@
   let TT_VISIBLE_SOURCES = { main: true, nap: true, eddie: true };
   let TT_CAL_COLORS = Object.assign({}, TT_FIXED_COLORS);
   let TT_ITEMS_MAP = {};
+  let TT_LAST_ITEMS = [];
   let TT_DRAG_STATE = null;
   let TT_SUPPRESS_CLICK_ONCE = false;
 
@@ -1306,7 +1328,7 @@
   function getMondayOfWeekISO_(ymd) {
     const p = String(ymd || todayISO()).split('-').map(Number);
     const dt = new Date(p[0], p[1] - 1, p[2]);
-    const day = dt.getDay(); // 0=Sun..6=Sat
+    const day = dt.getDay();
     const diffToMon = day === 0 ? -6 : 1 - day;
     dt.setDate(dt.getDate() + diffToMon);
     return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
@@ -1642,7 +1664,7 @@
     }
   }
 
-  // ================= TIMETABLE (MON-START 7 DAYS + TICK TOGGLE + PAST DIMMED + EXERCISE) =================
+  // ================= TIMETABLE =================
 
   function initTimetableState(anchorYmd, mode) {
     TT_ANCHOR_DATE = anchorYmd || todayISO();
@@ -1856,7 +1878,25 @@
     renderTimetableGrid_();
   }
 
-  let TT_LAST_ITEMS = [];
+  function matchPatientIdForTimetableItem_(it) {
+    if (it.patientId) return it.patientId;
+    const pPhone8 = strip852To8(it.phone || '');
+    if (pPhone8 && pPhone8.length === 8) {
+      const byPhone = ALL_PATIENTS_CACHE.find(p => strip852To8(p.Phone_WhatsApp) === pPhone8);
+      if (byPhone) return byPhone.Patient_ID;
+    }
+    const cleanTitle = String(it.title || '').replace(/^✓\s*/, '').trim().toLowerCase();
+    if (cleanTitle.length >= 2) {
+      const byName = ALL_PATIENTS_CACHE.find(p => {
+        const cands = [p.Preferred_Name, p.English_Name, p.Chinese_Name]
+          .map(s => String(s || '').trim().toLowerCase())
+          .filter(Boolean);
+        return cands.some(c => cleanTitle.includes(c) || c.includes(cleanTitle));
+      });
+      if (byName) return byName.Patient_ID;
+    }
+    return '';
+  }
 
   async function loadTimetable() {
     const startDate = document.getElementById('tt-start').value;
@@ -1878,25 +1918,7 @@
     TT_LAST_ITEMS = Array.isArray(res.items) ? res.items : [];
     renderTimetableGrid_();
   }
-function matchPatientIdForTimetableItem_(it) {
-    if (it.patientId) return it.patientId;
-    const pPhone8 = strip852To8(it.phone || '');
-    if (pPhone8 && pPhone8.length === 8) {
-      const byPhone = ALL_PATIENTS_CACHE.find(p => strip852To8(p.Phone_WhatsApp) === pPhone8);
-      if (byPhone) return byPhone.Patient_ID;
-    }
-    const cleanTitle = String(it.title || '').replace(/^✓\s*/, '').trim().toLowerCase();
-    if (cleanTitle.length >= 2) {
-      const byName = ALL_PATIENTS_CACHE.find(p => {
-        const cands = [p.Preferred_Name, p.English_Name, p.Chinese_Name]
-          .map(s => String(s || '').trim().toLowerCase())
-          .filter(Boolean);
-        return cands.some(c => cleanTitle.includes(c) || c.includes(cleanTitle));
-      });
-      if (byName) return byName.Patient_ID;
-    }
-    return '';
-  }
+
   function renderTimetableGrid_() {
     const startDate = document.getElementById('tt-start').value;
     const endDate = document.getElementById('tt-end').value;
@@ -1920,210 +1942,6 @@ function matchPatientIdForTimetableItem_(it) {
       listEl.innerHTML = `<div class="text-slate-400 text-center py-6">日期範圍無效。</div>`;
       return;
     }
-
-    function getMinsFromCanvasY_(canvasEl, clientY, startHour, pxPerMin) {
-    const rect = canvasEl.getBoundingClientRect();
-    const relY = Math.max(0, Math.min(rect.height, clientY - rect.top));
-    const rawMins = startHour * 60 + relY / pxPerMin;
-    return Math.round(rawMins / 15) * 15;
-  }
-
-  function onTtSlotMouseDown(e, ymd) {
-    if (e.button !== 0) return;
-    if (e.target.closest('.tt-event-block')) return;
-    const canvasEl = e.currentTarget;
-    const startHour = 8;
-    const pxPerMin = 48 / 60;
-    const anchorMins = getMinsFromCanvasY_(canvasEl, e.clientY, startHour, pxPerMin);
-    const ghostEl = canvasEl.querySelector('.tt-drag-ghost');
-
-    TT_DRAG_STATE = {
-      mode: 'create',
-      date: ymd,
-      canvasEl: canvasEl,
-      ghostEl: ghostEl,
-      startHour: startHour,
-      pxPerMin: pxPerMin,
-      anchorMins: anchorMins,
-      curStartMins: anchorMins,
-      curEndMins: anchorMins + 60,
-      moved: false
-    };
-
-    if (ghostEl) {
-      const topPx = (anchorMins - startHour * 60) * pxPerMin;
-      const hPx = Math.max(12, 60 * pxPerMin);
-      ghostEl.style.top = `${topPx}px`;
-      ghostEl.style.height = `${hPx}px`;
-      ghostEl.textContent = `${minsToHhmm_(anchorMins)}–${minsToHhmm_(anchorMins + 60)}`;
-      ghostEl.classList.remove('hidden');
-    }
-
-    document.addEventListener('mousemove', onTtDocumentMouseMove);
-    document.addEventListener('mouseup', onTtDocumentMouseUp);
-  }
-
-  function onTtEventMouseDown(e, uid, mode) {
-    if (e.button !== 0) return;
-    if (e.target.closest('button')) return;
-    const it = TT_ITEMS_MAP[uid];
-    if (!it || !it.eventId) return;
-
-    const blockEl = e.currentTarget;
-    const canvasEl = blockEl.closest('.tt-day-canvas');
-    if (!canvasEl) return;
-
-    const startHour = 8;
-    const pxPerMin = 48 / 60;
-    const origStartMins = parseTimeToMins_(it.startTime);
-    const origEndMins = Math.max(origStartMins + 15, parseTimeToMins_(it.endTime));
-
-    TT_DRAG_STATE = {
-      mode: mode,
-      uid: uid,
-      item: it,
-      blockEl: blockEl,
-      canvasEl: canvasEl,
-      startHour: startHour,
-      pxPerMin: pxPerMin,
-      startX: e.clientX,
-      startY: e.clientY,
-      origStartMins: origStartMins,
-      origEndMins: origEndMins,
-      durationMins: origEndMins - origStartMins,
-      targetDate: it.date,
-      newStartMins: origStartMins,
-      newEndMins: origEndMins,
-      moved: false
-    };
-
-    document.addEventListener('mousemove', onTtDocumentMouseMove);
-    document.addEventListener('mouseup', onTtDocumentMouseUp);
-  }
-
-  function onTtDocumentMouseMove(e) {
-    const st = TT_DRAG_STATE;
-    if (!st) return;
-
-    if (st.mode === 'create') {
-      const curMins = getMinsFromCanvasY_(st.canvasEl, e.clientY, st.startHour, st.pxPerMin);
-      if (Math.abs(curMins - st.anchorMins) >= 15) st.moved = true;
-      const sMin = Math.min(st.anchorMins, curMins);
-      const eMin = Math.max(st.anchorMins + 30, curMins);
-      st.curStartMins = sMin;
-      st.curEndMins = eMin;
-      if (st.ghostEl) {
-        st.ghostEl.style.top = `${(sMin - st.startHour * 60) * st.pxPerMin}px`;
-        st.ghostEl.style.height = `${Math.max(12, (eMin - sMin) * st.pxPerMin)}px`;
-        st.ghostEl.textContent = `${minsToHhmm_(sMin)}–${minsToHhmm_(eMin)}`;
-      }
-      return;
-    }
-
-    const deltaY = e.clientY - st.startY;
-    const deltaX = e.clientX - st.startX;
-    if (Math.abs(deltaY) > 5 || Math.abs(deltaX) > 10) {
-      st.moved = true;
-    }
-    if (!st.moved) return;
-
-    const deltaMins = Math.round((deltaY / st.pxPerMin) / 15) * 15;
-    if (st.mode === 'resize') {
-      const nextEnd = Math.max(st.origStartMins + 15, Math.min(23 * 60, st.origEndMins + deltaMins));
-      st.newStartMins = st.origStartMins;
-      st.newEndMins = nextEnd;
-      st.blockEl.style.height = `${Math.max(22, (nextEnd - st.origStartMins) * st.pxPerMin)}px`;
-      const timeLbl = st.blockEl.querySelector('.tt-ev-time');
-      if (timeLbl) timeLbl.textContent = `${minsToHhmm_(st.newStartMins)}–${minsToHhmm_(st.newEndMins)}`;
-    } else if (st.mode === 'move') {
-      const nextStart = Math.max(8 * 60, Math.min(23 * 60 - st.durationMins, st.origStartMins + deltaMins));
-      const nextEnd = nextStart + st.durationMins;
-      st.newStartMins = nextStart;
-      st.newEndMins = nextEnd;
-      st.blockEl.style.top = `${(nextStart - st.startHour * 60) * st.pxPerMin}px`;
-
-      const cols = Array.from(document.querySelectorAll('.tt-day-col'));
-      const matchedCol = cols.find(col => {
-        const r = col.getBoundingClientRect();
-        return e.clientX >= r.left && e.clientX <= r.right;
-      });
-      if (matchedCol && matchedCol.dataset.ttDate) {
-        st.targetDate = matchedCol.dataset.ttDate;
-      }
-      const timeLbl = st.blockEl.querySelector('.tt-ev-time');
-      if (timeLbl) timeLbl.textContent = `${minsToHhmm_(st.newStartMins)}–${minsToHhmm_(st.newEndMins)}`;
-    }
-  }
-
-  async function onTtDocumentMouseUp() {
-    document.removeEventListener('mousemove', onTtDocumentMouseMove);
-    document.removeEventListener('mouseup', onTtDocumentMouseUp);
-
-    const st = TT_DRAG_STATE;
-    TT_DRAG_STATE = null;
-    if (!st) return;
-
-    if (st.mode === 'create') {
-      if (st.ghostEl) st.ghostEl.classList.add('hidden');
-      const startStr = minsToHhmm_(st.curStartMins);
-      const endStr = minsToHhmm_(st.moved ? st.curEndMins : Math.min(23 * 60, st.curStartMins + 60));
-      openCreateTimetableModal(st.date, startStr, endStr);
-      return;
-    }
-
-    if (!st.moved) return;
-    TT_SUPPRESS_CLICK_ONCE = true;
-    setTimeout(() => { TT_SUPPRESS_CLICK_ONCE = false; }, 120);
-
-    const nextDate = st.targetDate;
-    const nextStart = minsToHhmm_(st.newStartMins);
-    const nextEnd = minsToHhmm_(st.newEndMins);
-
-    if (nextDate === st.item.date && nextStart === st.item.startTime && nextEnd === st.item.endTime) {
-      renderTimetableGrid_();
-      return;
-    }
-
-    const notifyClient = confirm(
-      `已調整【${st.item.title}】至 ${nextDate} ${nextStart}–${nextEnd}。\n\n要唔要同時通知客人？\n（按「確定」＝通知客人；按「取消」＝唔通知客人，只更新日曆）`
-    );
-
-    const cleanNotes = String(st.item.description || '').replace(/\n?\[CMS_META\][\s\S]*$/g, '').trim();
-    const res = await apiPost({
-      action: 'update_timetable_event',
-      token: AUTH_TOKEN,
-      data: {
-        eventId: st.item.eventId,
-        napEventId: st.item.napEventId || '',
-        source: st.item.source || 'main',
-        title: st.item.title,
-        date: nextDate,
-        startTime: nextStart,
-        endTime: nextEnd,
-        phone: st.item.phone || '',
-        email: st.item.email || '',
-        notes: cleanNotes,
-        syncNap: Boolean(st.item.napEventId),
-        napPrice: st.item.napPrice || '900',
-        hasShockwave: Boolean(st.item.hasShockwave),
-        hasExercise: Boolean(st.item.hasExercise),
-        notifyClient: notifyClient
-      }
-    }, '更新預約時間中...');
-
-    if (!res || !res.ok) {
-      alert((res && res.message) || '更新時間失敗');
-    } else {
-      showToast('✅ ' + (res.message || '已更新預約時間'));
-    }
-    await loadTimetable();
-  }
-
-  function onTtEventClick(e, uid) {
-    if (TT_SUPPRESS_CLICK_ONCE) return;
-    if (e.target.closest('button')) return;
-    openTimetableDetailModal(uid);
-  }
 
     const startHour = 8;
     const endHour = 23;
@@ -2182,12 +2000,16 @@ function matchPatientIdForTimetableItem_(it) {
 
         const isPastEvent = isPastDay || (isTodayCol && box.eMin <= nowMins);
         const pastCls = isPastEvent ? 'opacity-45 saturate-50' : 'opacity-100';
+        const doneBadge = it.isCompleted
+          ? `<span title="已完成（已到達／已付費）" class="shrink-0 inline-flex items-center justify-center w-3.5 h-3.5 rounded-full bg-emerald-600 text-white text-[8px] font-bold">✓</span>`
+          : '';
 
+        const titleText = escHtml(it.title);
         const titleHtml = it._linkedPatientId
           ? `<button type="button" onclick="event.stopPropagation(); jumpToPatientFromAccounting('${escHtml(it._linkedPatientId)}')"
                class="text-[10px] font-bold text-slate-900 leading-tight truncate underline decoration-slate-500/60 hover:text-[#163a70] text-left block max-w-full"
-               title="開啟 ${escHtml(it._linkedPatientId)} 檔案">${escHtml(it.title)}</button>`
-          : `<div class="text-[10px] font-bold text-slate-900 leading-tight truncate">${escHtml(it.title)}</div>`;
+               title="開啟 ${escHtml(it._linkedPatientId)} 檔案">${titleText}</button>`
+          : `<div class="text-[10px] font-bold text-slate-900 leading-tight truncate">${titleText}</div>`;
 
         return `
           <div data-tt-uid="${escHtml(it._uid)}"
@@ -2195,7 +2017,10 @@ function matchPatientIdForTimetableItem_(it) {
             onclick="onTtEventClick(event, '${escHtml(it._uid)}')"
             class="tt-event-block ${pastCls} absolute rounded px-1 py-0.5 shadow-xs overflow-hidden cursor-grab active:cursor-grabbing hover:opacity-100 hover:brightness-95 transition border border-black/10 select-none"
             style="top:${topPx}px; height:${heightPx}px; left:calc(${leftPct}% + 1px); width:calc(${widthPct}% - 2px); background-color:${escHtml(calCol)}24; border-left:3px solid ${escHtml(calCol)};">
-            ${titleHtml}
+            <div class="flex items-center gap-1 min-w-0">
+              ${doneBadge}
+              <div class="min-w-0 flex-1">${titleHtml}</div>
+            </div>
             <div class="tt-ev-time text-[9px] font-mono text-slate-700 leading-tight truncate">${escHtml(it.startTime)}–${escHtml(it.endTime)}</div>
             <div onmousedown="event.stopPropagation(); onTtEventMouseDown(event, '${escHtml(it._uid)}', 'resize')"
               title="拖拉底部調整時長"
@@ -2421,10 +2246,6 @@ function matchPatientIdForTimetableItem_(it) {
         phone: st.item.phone || '',
         email: st.item.email || '',
         notes: cleanNotes,
-        syncNap: Boolean(st.item.napEventId),
-        napPrice: st.item.napPrice || '900',
-        hasShockwave: Boolean(st.item.hasShockwave),
-        hasExercise: Boolean(st.item.hasExercise),
         notifyClient: notifyClient
       }
     }, '更新預約時間中...');
@@ -2443,6 +2264,29 @@ function matchPatientIdForTimetableItem_(it) {
     openTimetableDetailModal(uid);
   }
 
+  function toggleAddEddieInputs() {
+    const enabled = document.getElementById('tt-ev-add-eddie').checked;
+    document.getElementById('tt-eddie-fields').classList.toggle('hidden', !enabled);
+    if (enabled) {
+      const apptStart = document.getElementById('tt-ev-start').value || '14:00';
+      if (!document.getElementById('tt-ev-arrival-time').value) {
+        document.getElementById('tt-ev-arrival-time').value = apptStart;
+      }
+      if (!document.getElementById('tt-ev-eddie-start').value) {
+        const eStart = addMinsToHhmm_(apptStart, -30);
+        document.getElementById('tt-ev-eddie-start').value = eStart;
+        document.getElementById('tt-ev-eddie-end').value = addMinsToHhmm_(eStart, 60);
+      }
+    }
+  }
+
+  function onEddieStartChange() {
+    const eStart = document.getElementById('tt-ev-eddie-start').value;
+    if (eStart && !document.getElementById('tt-ev-eddie-end').value) {
+      document.getElementById('tt-ev-eddie-end').value = addMinsToHhmm_(eStart, 60);
+    }
+  }
+
   function openCreateTimetableModal(defaultDate = '', defaultStart = '10:00', defaultEnd = '11:00', defaultSource = 'main') {
     document.getElementById('form-tt-event').reset();
     document.getElementById('tt-modal-title').textContent = defaultSource === 'eddie' ? '🏋️ 新增 Exercise 排期（30 分鐘一組）' : '➕ 新增預約 / 排期';
@@ -2454,6 +2298,12 @@ function matchPatientIdForTimetableItem_(it) {
     document.getElementById('tt-ev-date').value = defaultDate || TT_ANCHOR_DATE || todayISO();
     document.getElementById('tt-ev-start').value = defaultStart;
     document.getElementById('tt-ev-end').value = defaultSource === 'eddie' ? addMinsToHhmm_(defaultStart, 30) : defaultEnd;
+    document.getElementById('tt-ev-add-eddie').checked = false;
+    document.getElementById('tt-eddie-fields').classList.add('hidden');
+    document.getElementById('tt-ev-arrival-time').value = defaultStart;
+    const eStart = addMinsToHhmm_(defaultStart, -30);
+    document.getElementById('tt-ev-eddie-start').value = eStart;
+    document.getElementById('tt-ev-eddie-end').value = addMinsToHhmm_(eStart, 60);
     document.getElementById('tt-ev-notify').checked = false;
     document.getElementById('tt-arrive-bar').classList.add('hidden');
     document.getElementById('btn-tt-delete').classList.add('hidden');
@@ -2469,6 +2319,7 @@ function matchPatientIdForTimetableItem_(it) {
   function onTtModalSourceChange() {
     const src = document.getElementById('tt-ev-source').value;
     document.getElementById('tt-exercise-helper').classList.toggle('hidden', src !== 'eddie');
+    document.getElementById('tt-add-eddie-box').classList.toggle('hidden', src !== 'main');
     if (src === 'eddie') {
       const sVal = document.getElementById('tt-ev-start').value;
       if (sVal) document.getElementById('tt-ev-end').value = addMinsToHhmm_(sVal, 30);
@@ -2480,6 +2331,9 @@ function matchPatientIdForTimetableItem_(it) {
     const sVal = document.getElementById('tt-ev-start').value;
     if (src === 'eddie' && sVal) {
       document.getElementById('tt-ev-end').value = addMinsToHhmm_(sVal, 30);
+    }
+    if (sVal && !document.getElementById('tt-ev-arrival-time').value) {
+      document.getElementById('tt-ev-arrival-time').value = sVal;
     }
   }
 
@@ -2509,8 +2363,15 @@ function matchPatientIdForTimetableItem_(it) {
 
     const cleanNotes = String(it.description || '').replace(/\n?\[CMS_META\][\s\S]*$/g, '').trim();
     document.getElementById('tt-ev-notes').value = cleanNotes;
+    document.getElementById('tt-ev-add-eddie').checked = false;
+    document.getElementById('tt-eddie-fields').classList.add('hidden');
+    document.getElementById('tt-ev-arrival-time').value = it.startTime || '';
+    const eStart = addMinsToHhmm_(it.startTime || '14:00', -30);
+    document.getElementById('tt-ev-eddie-start').value = eStart;
+    document.getElementById('tt-ev-eddie-end').value = addMinsToHhmm_(eStart, 60);
     document.getElementById('tt-ev-notify').checked = false;
 
+    document.getElementById('tt-add-eddie-box').classList.toggle('hidden', it.source !== 'main');
     document.getElementById('tt-exercise-helper').classList.toggle('hidden', it.source !== 'eddie');
     document.getElementById('tt-arrive-bar').classList.toggle('hidden', it.source !== 'main');
     document.getElementById('btn-tt-delete').classList.toggle('hidden', !it.eventId);
@@ -2536,6 +2397,7 @@ function matchPatientIdForTimetableItem_(it) {
         it.title = res.title || ('✓ ' + it.title);
       }
     }
+    it.isCompleted = true;
 
     closeTimetableModal();
     renderTimetableGrid_();
@@ -2555,9 +2417,8 @@ function matchPatientIdForTimetableItem_(it) {
 
   async function saveTimetableEvent(e) {
     e.preventDefault();
-    const uid = document.getElementById('tt-ev-uid').value;
-    const existing = TT_ITEMS_MAP[uid] || {};
     const evId = document.getElementById('tt-ev-id').value.trim();
+    const addEddie = document.getElementById('tt-ev-add-eddie').checked;
 
     const data = {
       eventId: evId,
@@ -2570,10 +2431,10 @@ function matchPatientIdForTimetableItem_(it) {
       phone: document.getElementById('tt-ev-phone').value.trim(),
       email: document.getElementById('tt-ev-email').value.trim(),
       notes: document.getElementById('tt-ev-notes').value.trim(),
-      syncNap: Boolean(existing.napEventId),
-      napPrice: existing.napPrice || '900',
-      hasShockwave: Boolean(existing.hasShockwave),
-      hasExercise: Boolean(existing.hasExercise),
+      addEddieExercise: addEddie,
+      arrivalTime: document.getElementById('tt-ev-arrival-time').value.trim(),
+      eddieStartTime: document.getElementById('tt-ev-eddie-start').value.trim(),
+      eddieEndTime: document.getElementById('tt-ev-eddie-end').value.trim(),
       notifyClient: document.getElementById('tt-ev-notify').checked
     };
 
@@ -3782,7 +3643,7 @@ function matchPatientIdForTimetableItem_(it) {
       showToast(editTxId ? `✅ 已更新單據 (${res.txId})` : `✅ 已入數 (${res.txId})`);
     }
 
-    if (!document.getElementById('section-timetable').classList.contains('hidden') && linkedStart) {
+    if (!document.getElementById('section-timetable').classList.contains('hidden')) {
       loadTimetable();
     }
     if (!document.getElementById('section-accounting').classList.contains('hidden')) {
