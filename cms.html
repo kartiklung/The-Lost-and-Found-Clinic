@@ -206,9 +206,10 @@
         <div class="bg-white rounded-xl border border-sky-100 p-6 shadow-sm">
           <div class="flex flex-wrap justify-between items-start gap-4 border-b border-slate-100 pb-4 mb-4">
             <div>
-              <div class="flex items-center gap-2">
+              <div class="flex flex-wrap items-center gap-2.5">
                 <span id="det-id" class="px-2 py-0.5 bg-sky-100 text-[#163a70] text-xs font-bold rounded"></span>
-                <h2 id="det-name" class="text-2xl font-bold text-slate-900"></h2>
+                <h2 id="det-name" class="text-xl font-bold text-slate-900"></h2>
+                <span id="det-name-sub" class="text-xs text-slate-500"></span>
               </div>
               <p id="det-sub" class="text-sm text-slate-500 mt-1.5 flex flex-wrap items-center gap-2"></p>
             </div>
@@ -979,7 +980,8 @@
       .replace(/"/g, '&quot;')
       .replace(/'/g, '&#39;');
   }
-const DAILY_BIBLE_VERSES = [
+
+  const DAILY_BIBLE_VERSES = [
     { text: '靠著那加給我力量的，凡事都能做。', ref: '腓立比書 4:13' },
     { text: '喜樂的心乃是良藥；憂傷的靈使骨枯乾。', ref: '箴言 17:22' },
     { text: '你要專心仰賴耶和華，不可倚靠自己的聰明，在你一切所行的事上都要認定他，他必指引你的路。', ref: '箴言 3:5-6' },
@@ -1002,22 +1004,12 @@ const DAILY_BIBLE_VERSES = [
     { text: '神賜給我們，不是膽怯的心，乃是剛強、仁愛、謹守的心。', ref: '提摩太後書 1:7' }
   ];
 
-  let DAILY_VERSE_FETCHED = false;
+  let DAILY_VERSE_CURSOR = 0;
 
-  function getFallbackBibleVerse() {
-    const now = new Date();
-    const dayKey = now.getFullYear() * 1000 + (now.getMonth() + 1) * 40 + now.getDate();
-    return DAILY_BIBLE_VERSES[dayKey % DAILY_BIBLE_VERSES.length];
-  }
-
-  function getCachedDailyVerse() {
-    try {
-      const raw = localStorage.getItem('TLFC_DAILY_VERSE');
-      if (!raw) return null;
-      const obj = JSON.parse(raw);
-      if (obj && obj.date === todayISO() && obj.text) return obj;
-    } catch (e) {}
-    return null;
+  function getNextLoadingBibleVerse() {
+    const v = DAILY_BIBLE_VERSES[DAILY_VERSE_CURSOR % DAILY_BIBLE_VERSES.length];
+    DAILY_VERSE_CURSOR += 1;
+    return v;
   }
 
   function renderLoadingVerse(v) {
@@ -1027,34 +1019,9 @@ const DAILY_BIBLE_VERSES = [
     vEl.classList.remove('hidden');
   }
 
-  function fetchOnlineDailyVerseOnce() {
-    if (DAILY_VERSE_FETCHED || getCachedDailyVerse()) return;
-    DAILY_VERSE_FETCHED = true;
-    const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), 3000);
-
-    fetch('https://bible-api.com/?random=verse&translation=cuv', { signal: ctrl.signal })
-      .then(r => r.ok ? r.json() : null)
-      .then(data => {
-        clearTimeout(timer);
-        if (!data || !data.text) return;
-        const text = String(data.text).replace(/\s+/g, ' ').trim();
-        const ref = String(data.reference || '').trim();
-        if (!text) return;
-        const verseObj = { date: todayISO(), text, ref };
-        try { localStorage.setItem('TLFC_DAILY_VERSE', JSON.stringify(verseObj)); } catch (e) {}
-        if (!document.getElementById('loading-overlay').classList.contains('hidden')) {
-          renderLoadingVerse(verseObj);
-        }
-      })
-      .catch(() => clearTimeout(timer));
-  }
-
   function showLoading(msg) {
     document.getElementById('loading-text').textContent = msg || '載入中，請稍候...';
-    const cached = getCachedDailyVerse();
-    renderLoadingVerse(cached || getFallbackBibleVerse());
-    if (!cached) fetchOnlineDailyVerseOnce();
+    renderLoadingVerse(getNextLoadingBibleVerse());
     document.getElementById('loading-overlay').classList.remove('hidden');
   }
   function hideLoading() { document.getElementById('loading-overlay').classList.add('hidden'); }
@@ -1430,7 +1397,7 @@ const DAILY_BIBLE_VERSES = [
     showView('view-login');
   }
 
- async function loadAdminDashboard() {
+  async function loadAdminDashboard() {
     let boot;
     try {
       boot = await apiPost({ action: 'get_bootstrap', token: AUTH_TOKEN }, '載入診所後台...');
@@ -1667,9 +1634,11 @@ const DAILY_BIBLE_VERSES = [
 
       const age = calcAgeFromDob(p.DOB);
       const agePill = age !== null
-        ? `<span class="ml-1.5 px-1.5 py-0.5 bg-slate-100 text-slate-600 text-[11px] font-semibold rounded">Age: ${age}</span>`
+        ? `<span class="inline-block mt-0.5 px-1.5 py-0.5 bg-slate-100 text-slate-600 text-[11px] font-semibold rounded">Age: ${age}</span>`
         : '';
-      const safeName = `${p.Preferred_Name || p.English_Name || p.Chinese_Name || p.Patient_ID}`.trim().replace(/'/g, "\\'");
+      const primaryDisplay = p.Preferred_Name || p.English_Name || p.Chinese_Name || p.Patient_ID;
+      const enLineText = `${p.Title ? p.Title + ' ' : ''}${p.English_Name || ''}`.trim();
+      const safeName = `${primaryDisplay}`.trim().replace(/'/g, "\\'");
       const waDigits = formatWhatsAppDigits(p.Phone_WhatsApp);
       const waCellHtml = waDigits
         ? `<a href="https://wa.me/${waDigits}" target="_blank" onclick="event.stopPropagation()"
@@ -1688,13 +1657,12 @@ const DAILY_BIBLE_VERSES = [
       return `
         <tr class="hover:bg-sky-50/60 cursor-pointer" onclick="openPatientDetail('${p.Patient_ID}')">
           <td class="px-4 py-3 font-mono text-xs brand-text font-bold">${p.Patient_ID}</td>
-          <td class="px-4 py-3 font-semibold">
-            <span class="text-sky-800 font-bold">${p.Preferred_Name ? escHtml(p.Preferred_Name) : '<span class="text-slate-300 font-normal">-</span>'}</span>
-            <span class="mx-1 text-slate-300">·</span>
-            <span>${p.Title ? escHtml(p.Title) + ' ' : ''}${escHtml(p.English_Name || '-')}</span>
-            <span class="text-slate-500 font-normal ml-1">${escHtml(p.Chinese_Name || '')}</span>
+          <td class="px-4 py-3 leading-snug">
+            <div class="font-bold text-slate-900 text-sm">${escHtml(primaryDisplay)}</div>
+            ${enLineText ? `<div class="text-xs text-slate-700 font-medium">${escHtml(enLineText)}</div>` : ''}
+            ${p.Chinese_Name ? `<div class="text-xs text-slate-400">${escHtml(p.Chinese_Name)}</div>` : ''}
             ${agePill}
-            ${p.Referred_By ? `<div class="text-[11px] text-slate-400 font-normal mt-0.5">介紹人：${escHtml(p.Referred_By)}</div>` : ''}
+            ${p.Referred_By ? `<div class="text-[11px] text-slate-400 mt-0.5">介紹人：${escHtml(p.Referred_By)}</div>` : ''}
           </td>
           <td class="px-4 py-3">${waCellHtml}</td>
           <td class="px-4 py-3 font-mono text-slate-500">${escHtml(p.HKID_Masked || '-')}</td>
@@ -1834,12 +1802,13 @@ const DAILY_BIBLE_VERSES = [
     const p = res.patient;
     document.getElementById('det-id').textContent = p.Patient_ID;
 
-    const nameParts = [
-      p.Preferred_Name ? `(${p.Preferred_Name})` : '',
-      `${p.Title ? p.Title + ' ' : ''}${p.English_Name || ''}`.trim(),
-      p.Chinese_Name || ''
-    ].filter(Boolean);
-    document.getElementById('det-name').textContent = nameParts.join(' · ') || p.Patient_ID;
+    const mainTitle = p.Preferred_Name || p.English_Name || p.Chinese_Name || p.Patient_ID;
+    const enFull = `${p.Title ? p.Title + ' ' : ''}${p.English_Name || ''}`.trim();
+    const subNames = p.Preferred_Name
+      ? [enFull, p.Chinese_Name || ''].filter(Boolean).join(' · ')
+      : (p.English_Name && p.Chinese_Name ? p.Chinese_Name : '');
+    document.getElementById('det-name').textContent = mainTitle;
+    document.getElementById('det-name-sub').textContent = subNames;
 
     const waDigits = formatWhatsAppDigits(p.Phone_WhatsApp);
     const waHtml = waDigits
