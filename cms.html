@@ -1878,7 +1878,25 @@
     TT_LAST_ITEMS = Array.isArray(res.items) ? res.items : [];
     renderTimetableGrid_();
   }
-
+function matchPatientIdForTimetableItem_(it) {
+    if (it.patientId) return it.patientId;
+    const pPhone8 = strip852To8(it.phone || '');
+    if (pPhone8 && pPhone8.length === 8) {
+      const byPhone = ALL_PATIENTS_CACHE.find(p => strip852To8(p.Phone_WhatsApp) === pPhone8);
+      if (byPhone) return byPhone.Patient_ID;
+    }
+    const cleanTitle = String(it.title || '').replace(/^✓\s*/, '').trim().toLowerCase();
+    if (cleanTitle.length >= 2) {
+      const byName = ALL_PATIENTS_CACHE.find(p => {
+        const cands = [p.Preferred_Name, p.English_Name, p.Chinese_Name]
+          .map(s => String(s || '').trim().toLowerCase())
+          .filter(Boolean);
+        return cands.some(c => cleanTitle.includes(c) || c.includes(cleanTitle));
+      });
+      if (byName) return byName.Patient_ID;
+    }
+    return '';
+  }
   function renderTimetableGrid_() {
     const startDate = document.getElementById('tt-start').value;
     const endDate = document.getElementById('tt-end').value;
