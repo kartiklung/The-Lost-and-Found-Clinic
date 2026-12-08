@@ -130,14 +130,14 @@
   </header>
 
   <main class="max-w-[1600px] mx-auto p-3 md:p-5 space-y-4">
-    <!-- 1. TIMETABLE SECTION (DEFAULT FIRST PAGE, 7 DAYS IN ONE PAGE) -->
+    <!-- 1. TIMETABLE SECTION -->
     <div id="section-timetable" class="space-y-3">
       <div class="bg-white rounded-xl border border-sky-100 p-3 shadow-sm flex flex-wrap items-center justify-between gap-2">
         <div class="flex flex-wrap items-center gap-2">
           <button type="button" onclick="setTimetableViewMode('today')" id="tt-mode-today"
             class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Today</button>
           <button type="button" onclick="setTimetableViewMode('week')" id="tt-mode-week"
-            class="px-3 py-1.5 rounded-lg text-xs font-bold bg-[#163a70] text-white transition">7 Days</button>
+            class="px-3 py-1.5 rounded-lg text-xs font-bold bg-[#163a70] text-white transition">7 Days (Mon–Sun)</button>
           <button type="button" onclick="shiftTimetableDate(-1)"
             class="px-2.5 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-xs font-bold">‹</button>
           <button type="button" onclick="shiftTimetableDate(1)"
@@ -149,9 +149,14 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
+          <!-- Tick 決定 Show / 唔 Show 每個 Calendar -->
           <div id="tt-legend" class="flex flex-wrap items-center gap-3 text-xs mr-2"></div>
+          <button type="button" onclick="openCreateExerciseModal()"
+            class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-lg text-xs font-bold shadow-sm transition">
+            + 加 Exercise (30m)
+          </button>
           <button type="button" onclick="openCreateTimetableModal()"
-            class="bg-emerald-500 hover:bg-emerald-600 text-white px-3.5 py-1.5 rounded-lg text-xs font-bold shadow-sm transition">
+            class="brand-sky-bg text-white px-3.5 py-1.5 rounded-lg text-xs font-bold shadow-sm transition">
             + Add Booking
           </button>
           <span id="tt-warnings" class="text-xs text-amber-700 font-medium"></span>
@@ -174,7 +179,7 @@
             <div id="tt-count" class="font-semibold">0 items</div>
           </div>
           <div class="pt-2 border-t border-slate-100 text-[10px] text-slate-400 leading-relaxed">
-            💡 空白格拖拉可開新預約；拖拉可改期；拉底部改時長；撳預約可按 <strong>Arrive</strong> 直出收據。
+            💡 7 日視圖預設由星期一開始；過去日子或已過時段會變淺色；空白格拖拉可開新預約；撳預約可按 <strong>Arrive</strong> 直出收據。
           </div>
         </aside>
 
@@ -392,7 +397,6 @@
       <button onclick="closeTimetableModal()" class="text-slate-400 hover:text-slate-700 text-2xl leading-none">&times;</button>
     </div>
 
-    <!-- ARRIVE -> DIRECT PAYMENT BAR -->
     <div id="tt-arrive-bar" class="hidden bg-emerald-50 border border-emerald-200 rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-2">
       <div>
         <div class="text-xs font-bold text-emerald-900">客人已到達診所？</div>
@@ -412,10 +416,10 @@
       <div class="grid grid-cols-2 gap-3">
         <div>
           <label class="text-xs text-slate-600 font-semibold">Calendar</label>
-          <select id="tt-ev-source" class="w-full border rounded-lg px-3 py-2 mt-1 bg-white">
+          <select id="tt-ev-source" onchange="onTtModalSourceChange()" class="w-full border rounded-lg px-3 py-2 mt-1 bg-white">
             <option value="main">Main Booking</option>
-            <option value="nap">NAP Kartik</option>
             <option value="eddie">Eddie Exercise</option>
+            <option value="nap">NAP Kartik</option>
           </select>
         </div>
         <div>
@@ -431,12 +435,17 @@
         </div>
         <div>
           <label class="text-xs text-slate-600 font-semibold">*Start</label>
-          <input id="tt-ev-start" type="time" required class="w-full border rounded-lg px-2.5 py-2 mt-1 font-mono" />
+          <input id="tt-ev-start" type="time" required onchange="onTtStartTimeChange()" class="w-full border rounded-lg px-2.5 py-2 mt-1 font-mono" />
         </div>
         <div>
           <label class="text-xs text-slate-600 font-semibold">*End</label>
           <input id="tt-ev-end" type="time" required class="w-full border rounded-lg px-2.5 py-2 mt-1 font-mono" />
         </div>
+      </div>
+
+      <div id="tt-exercise-helper" class="hidden bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2 text-xs text-emerald-900 flex items-center justify-between gap-2">
+        <span>🏋️ <strong>Eddie Exercise</strong>：預設半小時（30 分鐘）一組</span>
+        <button type="button" onclick="applyHalfHourExercise()" class="px-2.5 py-1 bg-emerald-600 text-white rounded-lg font-bold hover:bg-emerald-700">設為 +30 分鐘</button>
       </div>
 
       <div class="grid grid-cols-2 gap-3">
@@ -1128,7 +1137,7 @@
   let txSearchTimer = null;
   let toastTimer = null;
 
-  // Timetable state (Default 7 Days on first page)
+  // Timetable state (Default 7 Days starting Monday on first page)
   let TT_VIEW_MODE = 'week';
   let TT_ANCHOR_DATE = '';
   let TT_MINI_MONTH_DATE = null;
@@ -1137,6 +1146,7 @@
     nap: '#f59e0b',    // 琥珀黃：NAP Kartik
     eddie: '#10b981'   // 翠綠色：Eddie Exercise
   };
+  let TT_VISIBLE_SOURCES = { main: true, nap: true, eddie: true };
   let TT_CAL_COLORS = Object.assign({}, TT_FIXED_COLORS);
   let TT_ITEMS_MAP = {};
   let TT_DRAG_STATE = null;
@@ -1177,7 +1187,7 @@
     { text: '愛是恆久忍耐，又有恩慈。', ref: '哥林多前書 13:4' },
     { text: '每早晨，這都是新的；你的誠實極其廣大！', ref: '耶利米哀歌 3:23' },
     { text: '人心籌算自己的道路；惟耶和華指引他的腳步。', ref: '箴言 16:9' },
-    { text: '耶和華必時常引導你，在乾旱之地使你心滿意足，骨頭強壯。', ref: '以賽亞書 58:11' },
+    { text: '耶華必時常引導你，在乾旱之地使你心滿意足，骨頭強壯。', ref: '以賽亞書 58:11' },
     { text: '神賜給我們，不是膽怯的心，乃是剛強、仁愛、謹守的心。', ref: '提摩太後書 1:7' }
   ];
 
@@ -1291,6 +1301,14 @@
   function addDaysISO_(ymd, deltaDays) {
     const p = String(ymd || todayISO()).split('-').map(Number);
     const dt = new Date(p[0], p[1] - 1, p[2] + Number(deltaDays || 0));
+    return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+  }
+  function getMondayOfWeekISO_(ymd) {
+    const p = String(ymd || todayISO()).split('-').map(Number);
+    const dt = new Date(p[0], p[1] - 1, p[2]);
+    const day = dt.getDay(); // 0=Sun..6=Sat
+    const diffToMon = day === 0 ? -6 : 1 - day;
+    dt.setDate(dt.getDate() + diffToMon);
     return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
   }
   function calcAgeFromYMD(y, m, d) {
@@ -1624,7 +1642,7 @@
     }
   }
 
-  // ================= TIMETABLE (7 DAYS IN ONE PAGE + DRAG/RESIZE + ARRIVE -> PAYMENT) =================
+  // ================= TIMETABLE (MON-START 7 DAYS + TICK TOGGLE + PAST DIMMED + EXERCISE) =================
 
   function initTimetableState(anchorYmd, mode) {
     TT_ANCHOR_DATE = anchorYmd || todayISO();
@@ -1668,8 +1686,8 @@
 
   function syncTimetableRangeInputs() {
     document.getElementById('tt-anchor-date').value = TT_ANCHOR_DATE;
-    const startStr = TT_ANCHOR_DATE;
-    const endStr = TT_VIEW_MODE === 'week' ? addDaysISO_(TT_ANCHOR_DATE, 6) : TT_ANCHOR_DATE;
+    const startStr = TT_VIEW_MODE === 'week' ? getMondayOfWeekISO_(TT_ANCHOR_DATE) : TT_ANCHOR_DATE;
+    const endStr = TT_VIEW_MODE === 'week' ? addDaysISO_(startStr, 6) : startStr;
     document.getElementById('tt-start').value = startStr;
     document.getElementById('tt-end').value = endStr;
 
@@ -1741,6 +1759,10 @@
     const h = Math.floor(clamped / 60);
     const m = clamped % 60;
     return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+  }
+
+  function addMinsToHhmm_(hhmm, deltaMins) {
+    return minsToHhmm_(parseTimeToMins_(hhmm) + Number(deltaMins || 30));
   }
 
   function buildDateRangeList_(startStr, endStr) {
@@ -1818,29 +1840,23 @@
     ];
     legendEl.innerHTML = defs.map(d => {
       const col = TT_CAL_COLORS[d.key] || TT_FIXED_COLORS[d.key];
-      return `<span class="inline-flex items-center gap-1.5 font-medium text-slate-700"><span class="w-2.5 h-2.5 rounded-full inline-block" style="background:${escHtml(col)}"></span>${escHtml(d.name)}</span>`;
+      const checked = TT_VISIBLE_SOURCES[d.key] !== false ? 'checked' : '';
+      return `
+        <label class="inline-flex items-center gap-1.5 font-semibold text-slate-700 cursor-pointer select-none">
+          <input type="checkbox" ${checked} onchange="toggleTimetableSource('${d.key}', this.checked)" class="rounded" />
+          <span class="w-2.5 h-2.5 rounded-full inline-block" style="background:${escHtml(col)}"></span>
+          <span>${escHtml(d.name)}</span>
+        </label>
+      `;
     }).join('');
   }
 
-  function matchPatientIdForTimetableItem_(it) {
-    if (it.patientId) return it.patientId;
-    const pPhone8 = strip852To8(it.phone || '');
-    if (pPhone8 && pPhone8.length === 8) {
-      const byPhone = ALL_PATIENTS_CACHE.find(p => strip852To8(p.Phone_WhatsApp) === pPhone8);
-      if (byPhone) return byPhone.Patient_ID;
-    }
-    const cleanTitle = String(it.title || '').replace(/^✓\s*/, '').trim().toLowerCase();
-    if (cleanTitle.length >= 2) {
-      const byName = ALL_PATIENTS_CACHE.find(p => {
-        const cands = [p.Preferred_Name, p.English_Name, p.Chinese_Name]
-          .map(s => String(s || '').trim().toLowerCase())
-          .filter(Boolean);
-        return cands.some(c => cleanTitle.includes(c) || c.includes(cleanTitle));
-      });
-      if (byName) return byName.Patient_ID;
-    }
-    return '';
+  function toggleTimetableSource(key, isChecked) {
+    TT_VISIBLE_SOURCES[key] = Boolean(isChecked);
+    renderTimetableGrid_();
   }
+
+  let TT_LAST_ITEMS = [];
 
   async function loadTimetable() {
     const startDate = document.getElementById('tt-start').value;
@@ -1850,7 +1866,6 @@
     const res = await apiPost({ action: 'get_timetable', token: AUTH_TOKEN, startDate, endDate }, '讀取 Timetable 日曆中...');
     const listEl = document.getElementById('tt-list');
     const warnEl = document.getElementById('tt-warnings');
-    const countEl = document.getElementById('tt-count');
 
     if (!res || !res.ok) {
       listEl.innerHTML = `<div class="text-red-600 text-center py-6">${escHtml((res && res.message) || '讀取失敗')}</div>`;
@@ -1859,13 +1874,22 @@
 
     TT_CAL_COLORS = Object.assign({}, TT_FIXED_COLORS);
     renderTimetableLegend_();
-
     warnEl.textContent = Array.isArray(res.warnings) && res.warnings.length ? res.warnings.join(' · ') : '';
-    const items = res.items || [];
-    countEl.textContent = `${items.length} items`;
+    TT_LAST_ITEMS = Array.isArray(res.items) ? res.items : [];
+    renderTimetableGrid_();
+  }
+
+  function renderTimetableGrid_() {
+    const startDate = document.getElementById('tt-start').value;
+    const endDate = document.getElementById('tt-end').value;
+    const listEl = document.getElementById('tt-list');
+    const countEl = document.getElementById('tt-count');
+
+    const visibleItems = TT_LAST_ITEMS.filter(it => TT_VISIBLE_SOURCES[it.source] !== false);
+    countEl.textContent = `${visibleItems.length} items`;
 
     TT_ITEMS_MAP = {};
-    items.forEach((it, i) => {
+    visibleItems.forEach((it, i) => {
       const key = it.eventId ? `${it.source}_${it.eventId}` : `${it.source}_${i}`;
       it._uid = key;
       it.calendarColor = TT_FIXED_COLORS[it.source] || '#0284c7';
@@ -1903,9 +1927,10 @@
       </div>
     `;
 
-    // 7 日全版一頁並排（grid-cols-7 / grid-cols-1），唔用橫向滾動條
     const gridColsCls = dates.length === 1 ? 'grid-cols-1' : 'grid-cols-7';
+    const now = new Date();
     const todayStr = todayISO();
+    const nowMins = now.getHours() * 60 + now.getMinutes();
 
     const dayColsHtml = dates.map(ymd => {
       const p = ymd.split('-').map(Number);
@@ -1913,12 +1938,17 @@
       const wdShort = WEEKDAYS_SHORT_EN[dt.getDay()];
       const dayLabel = `${wdShort} ${p[2]}/${p[1]}`;
       const isTodayCol = ymd === todayStr;
-      const dayItems = items.filter(it => it.date === ymd);
+      const isPastDay = ymd < todayStr;
+      const dayItems = visibleItems.filter(it => it.date === ymd);
       const laidOut = layoutNonOverlappingDayEvents_(dayItems, startHour, endHour);
 
       const gridLinesHtml = hoursArr.map((_, idx) => `
         <div class="absolute left-0 right-0 border-t border-slate-100 pointer-events-none" style="top:${idx * hourHeight}px;"></div>
       `).join('');
+
+      const nowLineHtml = isTodayCol && nowMins >= startHour * 60 && nowMins <= endHour * 60
+        ? `<div class="absolute left-0 right-0 border-t-2 border-rose-500 pointer-events-none z-20" style="top:${(nowMins - startHour * 60) * pxPerMin}px;"></div>`
+        : '';
 
       const blocksHtml = laidOut.map(box => {
         const it = box.item;
@@ -1927,6 +1957,9 @@
         const widthPct = 100 / box.cols;
         const leftPct = box.col * widthPct;
         const calCol = it.calendarColor || TT_FIXED_COLORS[it.source] || '#0284c7';
+
+        const isPastEvent = isPastDay || (isTodayCol && box.eMin <= nowMins);
+        const pastCls = isPastEvent ? 'opacity-45 saturate-50' : 'opacity-100';
 
         const titleHtml = it._linkedPatientId
           ? `<button type="button" onclick="event.stopPropagation(); jumpToPatientFromAccounting('${escHtml(it._linkedPatientId)}')"
@@ -1938,7 +1971,7 @@
           <div data-tt-uid="${escHtml(it._uid)}"
             onmousedown="onTtEventMouseDown(event, '${escHtml(it._uid)}', 'move')"
             onclick="onTtEventClick(event, '${escHtml(it._uid)}')"
-            class="tt-event-block absolute rounded px-1 py-0.5 shadow-xs overflow-hidden cursor-grab active:cursor-grabbing hover:brightness-95 transition border border-black/10 select-none"
+            class="tt-event-block ${pastCls} absolute rounded px-1 py-0.5 shadow-xs overflow-hidden cursor-grab active:cursor-grabbing hover:opacity-100 hover:brightness-95 transition border border-black/10 select-none"
             style="top:${topPx}px; height:${heightPx}px; left:calc(${leftPct}% + 1px); width:calc(${widthPct}% - 2px); background-color:${escHtml(calCol)}24; border-left:3px solid ${escHtml(calCol)};">
             ${titleHtml}
             <div class="tt-ev-time text-[9px] font-mono text-slate-700 leading-tight truncate">${escHtml(it.startTime)}–${escHtml(it.endTime)}</div>
@@ -1949,15 +1982,24 @@
         `;
       }).join('');
 
+      const colBgCls = isTodayCol
+        ? 'bg-sky-50/45 ring-1 ring-inset ring-sky-300'
+        : (isPastDay ? 'bg-slate-50/70' : 'bg-white');
+
+      const headerCls = isTodayCol
+        ? 'bg-[#163a70] text-white'
+        : (isPastDay ? 'bg-slate-100/80 text-slate-400' : 'bg-sky-50/40 text-[#163a70]');
+
       return `
-        <div data-tt-date="${escHtml(ymd)}" class="tt-day-col min-w-0 border-r last:border-r-0 border-slate-200">
-          <div class="h-10 px-1 border-b border-slate-200 ${isTodayCol ? 'bg-sky-100/80 text-[#0f2952]' : 'bg-sky-50/40 text-[#163a70]'} flex items-center justify-center text-[11px] font-bold truncate">
-            ${escHtml(dayLabel)}
+        <div data-tt-date="${escHtml(ymd)}" class="tt-day-col min-w-0 border-r last:border-r-0 border-slate-200 ${isPastDay ? 'opacity-75' : ''}">
+          <div class="h-10 px-1 border-b border-slate-200 ${headerCls} flex items-center justify-center text-[11px] font-bold truncate">
+            ${escHtml(dayLabel)}${isTodayCol ? ' · Today' : ''}
           </div>
           <div onmousedown="onTtSlotMouseDown(event, '${escHtml(ymd)}')"
-            class="tt-day-canvas relative bg-white select-none cursor-crosshair"
+            class="tt-day-canvas relative ${colBgCls} select-none cursor-crosshair"
             style="height:${totalHeight}px;">
             ${gridLinesHtml}
+            ${nowLineHtml}
             ${blocksHtml}
             <div class="tt-drag-ghost hidden absolute left-0.5 right-0.5 rounded border-2 border-dashed border-[#0284c7] bg-sky-100/70 pointer-events-none z-20 px-1 py-0.5 text-[10px] font-mono font-bold text-[#163a70]"></div>
           </div>
@@ -2134,7 +2176,7 @@
     const nextEnd = minsToHhmm_(st.newEndMins);
 
     if (nextDate === st.item.date && nextStart === st.item.startTime && nextEnd === st.item.endTime) {
-      await loadTimetable();
+      renderTimetableGrid_();
       return;
     }
 
@@ -2157,7 +2199,7 @@
         phone: st.item.phone || '',
         email: st.item.email || '',
         notes: cleanNotes,
-        syncNap: Boolean(st.item.napEventId || st.item.napPrice),
+        syncNap: Boolean(st.item.napEventId),
         napPrice: st.item.napPrice || '900',
         hasShockwave: Boolean(st.item.hasShockwave),
         hasExercise: Boolean(st.item.hasExercise),
@@ -2179,21 +2221,50 @@
     openTimetableDetailModal(uid);
   }
 
-  function openCreateTimetableModal(defaultDate = '', defaultStart = '10:00', defaultEnd = '11:00') {
+  function openCreateTimetableModal(defaultDate = '', defaultStart = '10:00', defaultEnd = '11:00', defaultSource = 'main') {
     document.getElementById('form-tt-event').reset();
-    document.getElementById('tt-modal-title').textContent = '➕ 新增預約 / 排期';
+    document.getElementById('tt-modal-title').textContent = defaultSource === 'eddie' ? '🏋️ 新增 Exercise 排期（30 分鐘一組）' : '➕ 新增預約 / 排期';
     document.getElementById('tt-ev-uid').value = '';
     document.getElementById('tt-ev-id').value = '';
     document.getElementById('tt-ev-nap-id').value = '';
-    document.getElementById('tt-ev-source').value = 'main';
+    document.getElementById('tt-ev-source').value = defaultSource;
     document.getElementById('tt-ev-source').disabled = false;
     document.getElementById('tt-ev-date').value = defaultDate || TT_ANCHOR_DATE || todayISO();
     document.getElementById('tt-ev-start').value = defaultStart;
-    document.getElementById('tt-ev-end').value = defaultEnd;
+    document.getElementById('tt-ev-end').value = defaultSource === 'eddie' ? addMinsToHhmm_(defaultStart, 30) : defaultEnd;
     document.getElementById('tt-ev-notify').checked = false;
     document.getElementById('tt-arrive-bar').classList.add('hidden');
     document.getElementById('btn-tt-delete').classList.add('hidden');
+    onTtModalSourceChange();
     document.getElementById('modal-tt-event').classList.remove('hidden');
+  }
+
+  function openCreateExerciseModal() {
+    const startDefault = '10:00';
+    openCreateTimetableModal(TT_ANCHOR_DATE || todayISO(), startDefault, addMinsToHhmm_(startDefault, 30), 'eddie');
+  }
+
+  function onTtModalSourceChange() {
+    const src = document.getElementById('tt-ev-source').value;
+    document.getElementById('tt-exercise-helper').classList.toggle('hidden', src !== 'eddie');
+    if (src === 'eddie') {
+      const sVal = document.getElementById('tt-ev-start').value;
+      if (sVal) document.getElementById('tt-ev-end').value = addMinsToHhmm_(sVal, 30);
+    }
+  }
+
+  function onTtStartTimeChange() {
+    const src = document.getElementById('tt-ev-source').value;
+    const sVal = document.getElementById('tt-ev-start').value;
+    if (src === 'eddie' && sVal) {
+      document.getElementById('tt-ev-end').value = addMinsToHhmm_(sVal, 30);
+    }
+  }
+
+  function applyHalfHourExercise() {
+    const sVal = document.getElementById('tt-ev-start').value || '10:00';
+    document.getElementById('tt-ev-start').value = sVal;
+    document.getElementById('tt-ev-end').value = addMinsToHhmm_(sVal, 30);
   }
 
   function openTimetableDetailModal(uid) {
@@ -2218,7 +2289,7 @@
     document.getElementById('tt-ev-notes').value = cleanNotes;
     document.getElementById('tt-ev-notify').checked = false;
 
-    // 只有 Main Booking 先顯示 Arrive & 開單收費按鈕
+    document.getElementById('tt-exercise-helper').classList.toggle('hidden', it.source !== 'eddie');
     document.getElementById('tt-arrive-bar').classList.toggle('hidden', it.source !== 'main');
     document.getElementById('btn-tt-delete').classList.toggle('hidden', !it.eventId);
     document.getElementById('modal-tt-event').classList.remove('hidden');
@@ -2245,7 +2316,7 @@
     }
 
     closeTimetableModal();
-    loadTimetable();
+    renderTimetableGrid_();
 
     const linkedPid = it._linkedPatientId || matchPatientIdForTimetableItem_(it);
     const cleanName = String(it.title || '').replace(/^✓\s*/, '').trim();
@@ -2382,7 +2453,6 @@
       await Promise.all([loadPatients(false), loadPricingConfig(false)]);
     }
 
-    // 入 CMS 第一版直接打開 7 Days Timetable
     switchMainSection('timetable');
   }
 
