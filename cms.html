@@ -89,8 +89,8 @@
 <!-- 2. ADMIN DASHBOARD -->
 <div id="view-admin" class="hidden">
   <header class="brand-header text-white shadow sticky top-0 z-30">
-    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-3 cursor-pointer" onclick="switchMainSection('patients')">
+    <div class="max-w-[1600px] mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3 cursor-pointer" onclick="switchMainSection('timetable')">
         <img id="admin-logo" src="" alt="Logo" class="h-10 rounded-lg bg-white p-0.5" />
         <div>
           <div class="font-bold leading-tight">The Lost and Found Clinic</div>
@@ -99,14 +99,14 @@
       </div>
 
       <div class="flex items-center gap-1.5 bg-white/10 p-1 rounded-xl text-xs sm:text-sm">
-        <button id="nav-btn-patients" onclick="switchMainSection('patients')" class="px-3 py-1.5 rounded-lg bg-white text-[#163a70] font-bold shadow-sm transition">
+        <button id="nav-btn-timetable" onclick="switchMainSection('timetable')" class="px-3 py-1.5 rounded-lg bg-white text-[#163a70] font-bold shadow-sm transition">
+          📅 Timetable
+        </button>
+        <button id="nav-btn-patients" onclick="switchMainSection('patients')" class="px-3 py-1.5 rounded-lg text-white/90 hover:bg-white/10 font-semibold transition">
           👥 Patients
         </button>
         <button id="nav-btn-accounting" onclick="switchMainSection('accounting')" class="px-3 py-1.5 rounded-lg text-white/90 hover:bg-white/10 font-semibold transition">
           💰 Accounting
-        </button>
-        <button id="nav-btn-timetable" onclick="switchMainSection('timetable')" class="px-3 py-1.5 rounded-lg text-white/90 hover:bg-white/10 font-semibold transition">
-          📅 Timetable
         </button>
       </div>
 
@@ -129,8 +129,65 @@
     </div>
   </header>
 
-  <main class="max-w-7xl mx-auto p-4 md:p-6 space-y-6">
-    <div id="section-patients" class="space-y-6">
+  <main class="max-w-[1600px] mx-auto p-3 md:p-5 space-y-4">
+    <!-- 1. TIMETABLE SECTION (DEFAULT FIRST PAGE, 7 DAYS IN ONE PAGE) -->
+    <div id="section-timetable" class="space-y-3">
+      <div class="bg-white rounded-xl border border-sky-100 p-3 shadow-sm flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="setTimetableViewMode('today')" id="tt-mode-today"
+            class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Today</button>
+          <button type="button" onclick="setTimetableViewMode('week')" id="tt-mode-week"
+            class="px-3 py-1.5 rounded-lg text-xs font-bold bg-[#163a70] text-white transition">7 Days</button>
+          <button type="button" onclick="shiftTimetableDate(-1)"
+            class="px-2.5 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-xs font-bold">‹</button>
+          <button type="button" onclick="shiftTimetableDate(1)"
+            class="px-2.5 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-xs font-bold">›</button>
+          <input id="tt-anchor-date" type="date" onchange="onTimetableAnchorChange()"
+            class="border rounded-lg px-2.5 py-1.5 text-xs font-mono" />
+          <input id="tt-start" type="hidden" />
+          <input id="tt-end" type="hidden" />
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <div id="tt-legend" class="flex flex-wrap items-center gap-3 text-xs mr-2"></div>
+          <button type="button" onclick="openCreateTimetableModal()"
+            class="bg-emerald-500 hover:bg-emerald-600 text-white px-3.5 py-1.5 rounded-lg text-xs font-bold shadow-sm transition">
+            + Add Booking
+          </button>
+          <span id="tt-warnings" class="text-xs text-amber-700 font-medium"></span>
+        </div>
+      </div>
+
+      <div class="grid lg:grid-cols-12 gap-3 items-start">
+        <aside class="lg:col-span-2 bg-white rounded-xl border border-sky-100 p-3 shadow-sm space-y-2.5">
+          <div class="flex items-center justify-between">
+            <button type="button" onclick="shiftMiniMonth(-1)" class="px-1.5 py-1 rounded hover:bg-slate-100 text-xs font-bold">‹</button>
+            <div id="tt-mini-month-label" class="text-xs font-bold brand-text"></div>
+            <button type="button" onclick="shiftMiniMonth(1)" class="px-1.5 py-1 rounded hover:bg-slate-100 text-xs font-bold">›</button>
+          </div>
+          <div class="grid grid-cols-7 text-center text-[10px] font-semibold text-slate-400">
+            <div>M</div><div>T</div><div>W</div><div>T</div><div>F</div><div>S</div><div>S</div>
+          </div>
+          <div id="tt-mini-grid" class="grid grid-cols-7 gap-0.5 text-center text-[11px]"></div>
+          <div class="pt-2 border-t border-slate-100 text-[10px] text-slate-500 space-y-1">
+            <div>Range: <strong id="tt-range-label" class="text-slate-700 block"></strong></div>
+            <div id="tt-count" class="font-semibold">0 items</div>
+          </div>
+          <div class="pt-2 border-t border-slate-100 text-[10px] text-slate-400 leading-relaxed">
+            💡 空白格拖拉可開新預約；拖拉可改期；拉底部改時長；撳預約可按 <strong>Arrive</strong> 直出收據。
+          </div>
+        </aside>
+
+        <section class="lg:col-span-10 bg-white rounded-xl border border-sky-100 shadow-sm overflow-hidden">
+          <div id="tt-list" class="p-2 text-sm">
+            <div class="text-slate-400 text-center py-8">載入 7 日時間表中...</div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- 2. PATIENTS SECTION -->
+    <div id="section-patients" class="hidden space-y-6">
       <div class="grid md:grid-cols-3 gap-4">
         <div class="md:col-span-2 bg-white rounded-xl border border-sky-100 p-4 flex flex-wrap items-center justify-between gap-3 shadow-sm">
           <div>
@@ -245,63 +302,7 @@
       </section>
     </div>
 
-    <!-- CLINIKO-STYLE TIMETABLE SECTION -->
-    <div id="section-timetable" class="hidden space-y-4">
-      <div class="bg-white rounded-xl border border-sky-100 p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
-        <div class="flex flex-wrap items-center gap-2">
-          <button type="button" onclick="setTimetableViewMode('today')" id="tt-mode-today"
-            class="px-3 py-1.5 rounded-lg text-xs font-bold bg-[#163a70] text-white transition">Today</button>
-          <button type="button" onclick="setTimetableViewMode('week')" id="tt-mode-week"
-            class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">7 Days</button>
-          <button type="button" onclick="shiftTimetableDate(-1)"
-            class="px-2.5 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-xs font-bold">‹</button>
-          <button type="button" onclick="shiftTimetableDate(1)"
-            class="px-2.5 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-xs font-bold">›</button>
-          <input id="tt-anchor-date" type="date" onchange="onTimetableAnchorChange()"
-            class="border rounded-lg px-2.5 py-1.5 text-xs font-mono" />
-          <input id="tt-start" type="hidden" />
-          <input id="tt-end" type="hidden" />
-        </div>
-
-        <div class="flex flex-wrap items-center gap-2">
-          <div id="tt-legend" class="flex flex-wrap items-center gap-3 text-xs mr-2"></div>
-          <button type="button" onclick="openCreateTimetableModal()"
-            class="bg-emerald-500 hover:bg-emerald-600 text-white px-3.5 py-1.5 rounded-lg text-xs font-bold shadow-sm transition">
-            + Add Booking
-          </button>
-          <span id="tt-warnings" class="text-xs text-amber-700 font-medium"></span>
-        </div>
-      </div>
-
-      <div class="text-[11px] text-slate-500 px-1">
-        💡 提示：喺空白時間格向下拖拉可開新預約；拖拉時段可改期／改時間；拉底部邊緣可調校長度；撳病人名可直入 Patient Detail。
-      </div>
-
-      <div class="grid lg:grid-cols-12 gap-4 items-start">
-        <aside class="lg:col-span-3 bg-white rounded-xl border border-sky-100 p-4 shadow-sm space-y-3">
-          <div class="flex items-center justify-between">
-            <button type="button" onclick="shiftMiniMonth(-1)" class="px-2 py-1 rounded hover:bg-slate-100 text-xs font-bold">‹</button>
-            <div id="tt-mini-month-label" class="text-sm font-bold brand-text"></div>
-            <button type="button" onclick="shiftMiniMonth(1)" class="px-2 py-1 rounded hover:bg-slate-100 text-xs font-bold">›</button>
-          </div>
-          <div class="grid grid-cols-7 text-center text-[11px] font-semibold text-slate-400">
-            <div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div><div>Sun</div>
-          </div>
-          <div id="tt-mini-grid" class="grid grid-cols-7 gap-1 text-center text-xs"></div>
-          <div class="pt-2 border-t border-slate-100 text-[11px] text-slate-500 flex items-center justify-between">
-            <span>Showing: <strong id="tt-range-label" class="text-slate-700"></strong></span>
-            <span id="tt-count" class="font-semibold">0 items</span>
-          </div>
-        </aside>
-
-        <section class="lg:col-span-9 bg-white rounded-xl border border-sky-100 shadow-sm overflow-hidden">
-          <div id="tt-list" class="p-3 overflow-x-auto text-sm">
-            <div class="text-slate-400 text-center py-8">載入時間表中...</div>
-          </div>
-        </section>
-      </div>
-    </div>
-
+    <!-- 3. ACCOUNTING SECTION -->
     <div id="section-accounting" class="hidden space-y-6">
       <div class="bg-white rounded-xl border border-sky-100 p-4 shadow-sm flex flex-wrap items-end justify-between gap-3">
         <div class="flex flex-wrap items-end gap-3">
@@ -391,14 +392,27 @@
       <button onclick="closeTimetableModal()" class="text-slate-400 hover:text-slate-700 text-2xl leading-none">&times;</button>
     </div>
 
+    <!-- ARRIVE -> DIRECT PAYMENT BAR -->
+    <div id="tt-arrive-bar" class="hidden bg-emerald-50 border border-emerald-200 rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-2">
+      <div>
+        <div class="text-xs font-bold text-emerald-900">客人已到達診所？</div>
+        <div class="text-[11px] text-emerald-700">標記到達並直接開 Payment 揀折扣／S／E 出單同步 NAP</div>
+      </div>
+      <button type="button" onclick="arriveAndOpenPayment()"
+        class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shadow-sm transition">
+        ✅ Arrive &amp; 開單收費
+      </button>
+    </div>
+
     <form id="form-tt-event" onsubmit="saveTimetableEvent(event)" class="space-y-3.5">
+      <input type="hidden" id="tt-ev-uid" value="" />
       <input type="hidden" id="tt-ev-id" value="" />
       <input type="hidden" id="tt-ev-nap-id" value="" />
 
       <div class="grid grid-cols-2 gap-3">
         <div>
           <label class="text-xs text-slate-600 font-semibold">Calendar</label>
-          <select id="tt-ev-source" onchange="onTtSourceChange()" class="w-full border rounded-lg px-3 py-2 mt-1 bg-white">
+          <select id="tt-ev-source" class="w-full border rounded-lg px-3 py-2 mt-1 bg-white">
             <option value="main">Main Booking</option>
             <option value="nap">NAP Kartik</option>
             <option value="eddie">Eddie Exercise</option>
@@ -433,27 +447,6 @@
         <div>
           <label class="text-xs text-slate-600 font-semibold">Email</label>
           <input id="tt-ev-email" type="email" placeholder="client@example.com" class="w-full border rounded-lg px-3 py-2 mt-1" />
-        </div>
-      </div>
-
-      <div id="tt-nap-sync-box" class="bg-amber-50/70 border border-amber-200 rounded-xl p-3 space-y-2.5">
-        <label class="flex items-center gap-2 text-xs font-bold text-amber-950 cursor-pointer">
-          <input id="tt-ev-sync-nap" type="checkbox" checked onchange="toggleNapInputs()" />
-          <span>同步建立／更新 NAP Kartik 場租 Block</span>
-        </label>
-        <div id="tt-nap-fields" class="grid grid-cols-3 gap-2 items-center text-xs">
-          <div>
-            <span class="text-slate-600 block">折後實收 ($)</span>
-            <input id="tt-ev-nap-price" type="number" min="0" value="900" class="w-full border rounded-lg px-2 py-1.5 mt-0.5 bg-white font-mono" />
-          </div>
-          <label class="flex items-center gap-1.5 pt-4 cursor-pointer font-semibold">
-            <input id="tt-ev-sw" type="checkbox" />
-            <span>衝擊波 (S)</span>
-          </label>
-          <label class="flex items-center gap-1.5 pt-4 cursor-pointer font-semibold">
-            <input id="tt-ev-ex" type="checkbox" />
-            <span>加運動 (E)</span>
-          </label>
         </div>
       </div>
 
@@ -629,8 +622,14 @@
       <button onclick="closeTxModal()" class="text-slate-400 hover:text-slate-700 text-2xl leading-none">&times;</button>
     </div>
 
+    <div id="tx-appt-sync-badge" class="hidden mb-3 bg-sky-50 border border-sky-200 rounded-xl px-3.5 py-2 text-xs text-[#163a70] font-semibold"></div>
+
     <form id="form-tx" onsubmit="submitTransaction(event)" class="space-y-4 text-sm">
       <input type="hidden" id="tx-edit-id" value="" />
+      <input type="hidden" id="tx-linked-main-event-id" value="" />
+      <input type="hidden" id="tx-linked-nap-event-id" value="" />
+      <input type="hidden" id="tx-linked-appt-start" value="" />
+      <input type="hidden" id="tx-linked-appt-end" value="" />
 
       <div class="relative" id="tx-patient-box">
         <div class="flex items-center justify-between">
@@ -1129,8 +1128,8 @@
   let txSearchTimer = null;
   let toastTimer = null;
 
-  // Timetable state
-  let TT_VIEW_MODE = 'today';
+  // Timetable state (Default 7 Days on first page)
+  let TT_VIEW_MODE = 'week';
   let TT_ANCHOR_DATE = '';
   let TT_MINI_MONTH_DATE = null;
   const TT_FIXED_COLORS = {
@@ -1144,6 +1143,7 @@
   let TT_SUPPRESS_CLICK_ONCE = false;
 
   const WEEKDAYS_CN = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
+  const WEEKDAYS_SHORT_EN = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
   document.getElementById('login-logo').src = CLINIC_LOGO_URL;
   document.getElementById('admin-logo').src = CLINIC_LOGO_URL;
@@ -1177,7 +1177,7 @@
     { text: '愛是恆久忍耐，又有恩慈。', ref: '哥林多前書 13:4' },
     { text: '每早晨，這都是新的；你的誠實極其廣大！', ref: '耶利米哀歌 3:23' },
     { text: '人心籌算自己的道路；惟耶和華指引他的腳步。', ref: '箴言 16:9' },
-    { text: '耶華必時常引導你，在乾旱之地使你心滿意足，骨頭強壯。', ref: '以賽亞書 58:11' },
+    { text: '耶和華必時常引導你，在乾旱之地使你心滿意足，骨頭強壯。', ref: '以賽亞書 58:11' },
     { text: '神賜給我們，不是膽怯的心，乃是剛強、仁愛、謹守的心。', ref: '提摩太後書 1:7' }
   ];
 
@@ -1602,19 +1602,19 @@
   }
 
   function switchMainSection(sec) {
-    document.getElementById('section-patients').classList.toggle('hidden', sec !== 'patients');
     document.getElementById('section-timetable').classList.toggle('hidden', sec !== 'timetable');
+    document.getElementById('section-patients').classList.toggle('hidden', sec !== 'patients');
     document.getElementById('section-accounting').classList.toggle('hidden', sec !== 'accounting');
 
     const activeCls = 'px-3 py-1.5 rounded-lg bg-white text-[#163a70] font-bold shadow-sm transition';
     const idleCls = 'px-3 py-1.5 rounded-lg text-white/90 hover:bg-white/10 font-semibold transition';
 
-    document.getElementById('nav-btn-patients').className = sec === 'patients' ? activeCls : idleCls;
     document.getElementById('nav-btn-timetable').className = sec === 'timetable' ? activeCls : idleCls;
+    document.getElementById('nav-btn-patients').className = sec === 'patients' ? activeCls : idleCls;
     document.getElementById('nav-btn-accounting').className = sec === 'accounting' ? activeCls : idleCls;
 
     if (sec === 'timetable') {
-      if (!TT_ANCHOR_DATE) initTimetableState(todayISO(), 'today');
+      if (!TT_ANCHOR_DATE) initTimetableState(todayISO(), 'week');
       else loadTimetable();
     } else if (sec === 'accounting') {
       if (!document.getElementById('acc-start').value) setAccRange('month');
@@ -1624,11 +1624,11 @@
     }
   }
 
-  // ================= TIMETABLE (CLINIKO STYLE + NO OVERLAP + GOOGLE COLORS) =================
+  // ================= TIMETABLE (7 DAYS IN ONE PAGE + DRAG/RESIZE + ARRIVE -> PAYMENT) =================
 
   function initTimetableState(anchorYmd, mode) {
     TT_ANCHOR_DATE = anchorYmd || todayISO();
-    TT_VIEW_MODE = mode || 'today';
+    TT_VIEW_MODE = mode || 'week';
     const p = TT_ANCHOR_DATE.split('-').map(Number);
     TT_MINI_MONTH_DATE = new Date(p[0], p[1] - 1, 1);
     syncTimetableRangeInputs();
@@ -1637,7 +1637,7 @@
   }
 
   function setTimetableViewMode(mode) {
-    TT_VIEW_MODE = mode === 'week' ? 'week' : 'today';
+    TT_VIEW_MODE = mode === 'today' ? 'today' : 'week';
     if (!TT_ANCHOR_DATE) TT_ANCHOR_DATE = todayISO();
     syncTimetableRangeInputs();
     renderMiniCalendar();
@@ -1693,7 +1693,7 @@
     const base = TT_MINI_MONTH_DATE || new Date();
     const y = base.getFullYear();
     const m = base.getMonth();
-    const monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+    const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
     document.getElementById('tt-mini-month-label').textContent = `${monthNames[m]} ${y}`;
 
     const firstDay = new Date(y, m, 1);
@@ -1705,7 +1705,7 @@
 
     const cells = [];
     for (let i = 0; i < startOffset; i++) {
-      cells.push(`<div class="h-7"></div>`);
+      cells.push(`<div class="h-6"></div>`);
     }
     for (let day = 1; day <= daysInMonth; day++) {
       const ymd = `${y}-${String(m + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
@@ -1713,8 +1713,8 @@
       const isAnchor = ymd === TT_ANCHOR_DATE;
       const isToday = ymd === todayStr;
 
-      let cls = 'h-7 rounded-lg text-xs font-medium transition cursor-pointer flex items-center justify-center ';
-      if (isAnchor) cls += 'bg-[#163a70] text-white font-bold shadow-xs ';
+      let cls = 'h-6 rounded text-[11px] font-medium transition cursor-pointer flex items-center justify-center ';
+      if (isAnchor) cls += 'bg-[#163a70] text-white font-bold ';
       else if (inRange) cls += 'bg-sky-100 text-[#163a70] font-bold ';
       else cls += 'hover:bg-slate-100 text-slate-700 ';
       if (isToday && !isAnchor) cls += 'ring-1 ring-[#009fe3] ';
@@ -1829,13 +1829,13 @@
       const byPhone = ALL_PATIENTS_CACHE.find(p => strip852To8(p.Phone_WhatsApp) === pPhone8);
       if (byPhone) return byPhone.Patient_ID;
     }
-    const tLow = String(it.title || '').trim().toLowerCase();
-    if (tLow.length >= 2) {
+    const cleanTitle = String(it.title || '').replace(/^✓\s*/, '').trim().toLowerCase();
+    if (cleanTitle.length >= 2) {
       const byName = ALL_PATIENTS_CACHE.find(p => {
         const cands = [p.Preferred_Name, p.English_Name, p.Chinese_Name]
           .map(s => String(s || '').trim().toLowerCase())
           .filter(Boolean);
-        return cands.some(c => tLow.includes(c) || c.includes(tLow));
+        return cands.some(c => cleanTitle.includes(c) || c.includes(cleanTitle));
       });
       if (byName) return byName.Patient_ID;
     }
@@ -1881,7 +1881,7 @@
 
     const startHour = 8;
     const endHour = 23;
-    const hourHeight = 56;
+    const hourHeight = 48;
     const pxPerMin = hourHeight / 60;
     const totalHeight = (endHour - startHour) * hourHeight;
 
@@ -1891,11 +1891,11 @@
     }
 
     const timeAxisHtml = `
-      <div class="w-14 shrink-0 border-r border-slate-200 bg-slate-50/70 select-none">
-        <div class="h-11 border-b border-slate-200"></div>
+      <div class="w-11 shrink-0 border-r border-slate-200 bg-slate-50/70 select-none">
+        <div class="h-10 border-b border-slate-200"></div>
         <div class="relative" style="height:${totalHeight}px;">
           ${hoursArr.map((lbl, idx) => `
-            <div class="absolute left-0 right-0 text-[11px] font-mono text-slate-400 pr-1.5 text-right -translate-y-2" style="top:${idx * hourHeight}px;">
+            <div class="absolute left-0 right-0 text-[10px] font-mono text-slate-400 pr-1 text-right -translate-y-2" style="top:${idx * hourHeight}px;">
               ${lbl}
             </div>
           `).join('')}
@@ -1903,12 +1903,16 @@
       </div>
     `;
 
-    const minColCls = TT_VIEW_MODE === 'today' ? 'min-w-[260px]' : 'min-w-[175px]';
+    // 7 日全版一頁並排（grid-cols-7 / grid-cols-1），唔用橫向滾動條
+    const gridColsCls = dates.length === 1 ? 'grid-cols-1' : 'grid-cols-7';
+    const todayStr = todayISO();
 
     const dayColsHtml = dates.map(ymd => {
       const p = ymd.split('-').map(Number);
       const dt = new Date(p[0], p[1] - 1, p[2]);
-      const wd = WEEKDAYS_CN[dt.getDay()];
+      const wdShort = WEEKDAYS_SHORT_EN[dt.getDay()];
+      const dayLabel = `${wdShort} ${p[2]}/${p[1]}`;
+      const isTodayCol = ymd === todayStr;
       const dayItems = items.filter(it => it.date === ymd);
       const laidOut = layoutNonOverlappingDayEvents_(dayItems, startHour, endHour);
 
@@ -1919,52 +1923,52 @@
       const blocksHtml = laidOut.map(box => {
         const it = box.item;
         const topPx = (box.sMin - startHour * 60) * pxPerMin;
-        const heightPx = Math.max(24, (box.eMin - box.sMin) * pxPerMin);
+        const heightPx = Math.max(22, (box.eMin - box.sMin) * pxPerMin);
         const widthPct = 100 / box.cols;
         const leftPct = box.col * widthPct;
         const calCol = it.calendarColor || TT_FIXED_COLORS[it.source] || '#0284c7';
 
         const titleHtml = it._linkedPatientId
           ? `<button type="button" onclick="event.stopPropagation(); jumpToPatientFromAccounting('${escHtml(it._linkedPatientId)}')"
-               class="text-[11px] font-bold text-slate-900 leading-tight truncate underline decoration-slate-500/60 hover:text-[#163a70] text-left block max-w-full"
-               title="開啟 ${escHtml(it._linkedPatientId)} 檔案">${escHtml(it.title)} ↗</button>`
-          : `<div class="text-[11px] font-bold text-slate-900 leading-tight truncate">${escHtml(it.title)}</div>`;
+               class="text-[10px] font-bold text-slate-900 leading-tight truncate underline decoration-slate-500/60 hover:text-[#163a70] text-left block max-w-full"
+               title="開啟 ${escHtml(it._linkedPatientId)} 檔案">${escHtml(it.title)}</button>`
+          : `<div class="text-[10px] font-bold text-slate-900 leading-tight truncate">${escHtml(it.title)}</div>`;
 
         return `
           <div data-tt-uid="${escHtml(it._uid)}"
             onmousedown="onTtEventMouseDown(event, '${escHtml(it._uid)}', 'move')"
             onclick="onTtEventClick(event, '${escHtml(it._uid)}')"
-            class="tt-event-block absolute rounded-md px-2 py-1 pr-2.5 shadow-xs overflow-hidden cursor-grab active:cursor-grabbing hover:brightness-95 transition border border-black/10 select-none"
-            style="top:${topPx}px; height:${heightPx}px; left:calc(${leftPct}% + 2px); width:calc(${widthPct}% - 4px); background-color:${escHtml(calCol)}24; border-left:4px solid ${escHtml(calCol)};">
+            class="tt-event-block absolute rounded px-1 py-0.5 shadow-xs overflow-hidden cursor-grab active:cursor-grabbing hover:brightness-95 transition border border-black/10 select-none"
+            style="top:${topPx}px; height:${heightPx}px; left:calc(${leftPct}% + 1px); width:calc(${widthPct}% - 2px); background-color:${escHtml(calCol)}24; border-left:3px solid ${escHtml(calCol)};">
             ${titleHtml}
-            <div class="tt-ev-time text-[10px] font-mono text-slate-700 leading-tight truncate">${escHtml(it.startTime)}–${escHtml(it.endTime)} · ${escHtml(it.sourceLabel)}</div>
+            <div class="tt-ev-time text-[9px] font-mono text-slate-700 leading-tight truncate">${escHtml(it.startTime)}–${escHtml(it.endTime)}</div>
             <div onmousedown="event.stopPropagation(); onTtEventMouseDown(event, '${escHtml(it._uid)}', 'resize')"
               title="拖拉底部調整時長"
-              class="tt-resize-handle absolute left-0 right-0 bottom-0 h-2 cursor-ns-resize hover:bg-black/15"></div>
+              class="tt-resize-handle absolute left-0 right-0 bottom-0 h-1.5 cursor-ns-resize hover:bg-black/15"></div>
           </div>
         `;
       }).join('');
 
       return `
-        <div data-tt-date="${escHtml(ymd)}" class="tt-day-col ${minColCls} flex-1 border-r last:border-r-0 border-slate-200">
-          <div class="h-11 px-2 border-b border-slate-200 bg-sky-50/50 flex items-center justify-center text-xs font-bold text-[#163a70] whitespace-nowrap">
-            ${escHtml(ymd)} (${escHtml(wd)})
+        <div data-tt-date="${escHtml(ymd)}" class="tt-day-col min-w-0 border-r last:border-r-0 border-slate-200">
+          <div class="h-10 px-1 border-b border-slate-200 ${isTodayCol ? 'bg-sky-100/80 text-[#0f2952]' : 'bg-sky-50/40 text-[#163a70]'} flex items-center justify-center text-[11px] font-bold truncate">
+            ${escHtml(dayLabel)}
           </div>
           <div onmousedown="onTtSlotMouseDown(event, '${escHtml(ymd)}')"
             class="tt-day-canvas relative bg-white select-none cursor-crosshair"
             style="height:${totalHeight}px;">
             ${gridLinesHtml}
             ${blocksHtml}
-            <div class="tt-drag-ghost hidden absolute left-1 right-1 rounded-md border-2 border-dashed border-[#0284c7] bg-sky-100/70 pointer-events-none z-20 px-2 py-1 text-[11px] font-mono font-bold text-[#163a70]"></div>
+            <div class="tt-drag-ghost hidden absolute left-0.5 right-0.5 rounded border-2 border-dashed border-[#0284c7] bg-sky-100/70 pointer-events-none z-20 px-1 py-0.5 text-[10px] font-mono font-bold text-[#163a70]"></div>
           </div>
         </div>
       `;
     }).join('');
 
     listEl.innerHTML = `
-      <div id="tt-grid-wrapper" class="flex border border-slate-200 rounded-xl overflow-hidden bg-white">
+      <div id="tt-grid-wrapper" class="flex border border-slate-200 rounded-xl overflow-hidden bg-white w-full">
         ${timeAxisHtml}
-        <div class="flex flex-1 overflow-x-auto">
+        <div class="grid ${gridColsCls} flex-1 min-w-0">
           ${dayColsHtml}
         </div>
       </div>
@@ -1983,7 +1987,7 @@
     if (e.target.closest('.tt-event-block')) return;
     const canvasEl = e.currentTarget;
     const startHour = 8;
-    const pxPerMin = 56 / 60;
+    const pxPerMin = 48 / 60;
     const anchorMins = getMinsFromCanvasY_(canvasEl, e.clientY, startHour, pxPerMin);
     const ghostEl = canvasEl.querySelector('.tt-drag-ghost');
 
@@ -2002,7 +2006,7 @@
 
     if (ghostEl) {
       const topPx = (anchorMins - startHour * 60) * pxPerMin;
-      const hPx = Math.max(14, 60 * pxPerMin);
+      const hPx = Math.max(12, 60 * pxPerMin);
       ghostEl.style.top = `${topPx}px`;
       ghostEl.style.height = `${hPx}px`;
       ghostEl.textContent = `${minsToHhmm_(anchorMins)}–${minsToHhmm_(anchorMins + 60)}`;
@@ -2024,7 +2028,7 @@
     if (!canvasEl) return;
 
     const startHour = 8;
-    const pxPerMin = 56 / 60;
+    const pxPerMin = 48 / 60;
     const origStartMins = parseTimeToMins_(it.startTime);
     const origEndMins = Math.max(origStartMins + 15, parseTimeToMins_(it.endTime));
 
@@ -2064,7 +2068,7 @@
       st.curEndMins = eMin;
       if (st.ghostEl) {
         st.ghostEl.style.top = `${(sMin - st.startHour * 60) * st.pxPerMin}px`;
-        st.ghostEl.style.height = `${Math.max(14, (eMin - sMin) * st.pxPerMin)}px`;
+        st.ghostEl.style.height = `${Math.max(12, (eMin - sMin) * st.pxPerMin)}px`;
         st.ghostEl.textContent = `${minsToHhmm_(sMin)}–${minsToHhmm_(eMin)}`;
       }
       return;
@@ -2082,9 +2086,9 @@
       const nextEnd = Math.max(st.origStartMins + 15, Math.min(23 * 60, st.origEndMins + deltaMins));
       st.newStartMins = st.origStartMins;
       st.newEndMins = nextEnd;
-      st.blockEl.style.height = `${Math.max(24, (nextEnd - st.origStartMins) * st.pxPerMin)}px`;
+      st.blockEl.style.height = `${Math.max(22, (nextEnd - st.origStartMins) * st.pxPerMin)}px`;
       const timeLbl = st.blockEl.querySelector('.tt-ev-time');
-      if (timeLbl) timeLbl.textContent = `${minsToHhmm_(st.newStartMins)}–${minsToHhmm_(st.newEndMins)} · ${st.item.sourceLabel}`;
+      if (timeLbl) timeLbl.textContent = `${minsToHhmm_(st.newStartMins)}–${minsToHhmm_(st.newEndMins)}`;
     } else if (st.mode === 'move') {
       const nextStart = Math.max(8 * 60, Math.min(23 * 60 - st.durationMins, st.origStartMins + deltaMins));
       const nextEnd = nextStart + st.durationMins;
@@ -2101,7 +2105,7 @@
         st.targetDate = matchedCol.dataset.ttDate;
       }
       const timeLbl = st.blockEl.querySelector('.tt-ev-time');
-      if (timeLbl) timeLbl.textContent = `${minsToHhmm_(st.newStartMins)}–${minsToHhmm_(st.newEndMins)} · ${st.item.sourceLabel}`;
+      if (timeLbl) timeLbl.textContent = `${minsToHhmm_(st.newStartMins)}–${minsToHhmm_(st.newEndMins)}`;
     }
   }
 
@@ -2178,6 +2182,7 @@
   function openCreateTimetableModal(defaultDate = '', defaultStart = '10:00', defaultEnd = '11:00') {
     document.getElementById('form-tt-event').reset();
     document.getElementById('tt-modal-title').textContent = '➕ 新增預約 / 排期';
+    document.getElementById('tt-ev-uid').value = '';
     document.getElementById('tt-ev-id').value = '';
     document.getElementById('tt-ev-nap-id').value = '';
     document.getElementById('tt-ev-source').value = 'main';
@@ -2185,13 +2190,9 @@
     document.getElementById('tt-ev-date').value = defaultDate || TT_ANCHOR_DATE || todayISO();
     document.getElementById('tt-ev-start').value = defaultStart;
     document.getElementById('tt-ev-end').value = defaultEnd;
-    document.getElementById('tt-ev-sync-nap').checked = true;
-    document.getElementById('tt-ev-nap-price').value = '900';
-    document.getElementById('tt-ev-sw').checked = false;
-    document.getElementById('tt-ev-ex').checked = false;
     document.getElementById('tt-ev-notify').checked = false;
+    document.getElementById('tt-arrive-bar').classList.add('hidden');
     document.getElementById('btn-tt-delete').classList.add('hidden');
-    onTtSourceChange();
     document.getElementById('modal-tt-event').classList.remove('hidden');
   }
 
@@ -2201,6 +2202,7 @@
 
     document.getElementById('form-tt-event').reset();
     document.getElementById('tt-modal-title').textContent = `📅 ${it.sourceLabel} Detail`;
+    document.getElementById('tt-ev-uid').value = uid;
     document.getElementById('tt-ev-id').value = it.eventId || '';
     document.getElementById('tt-ev-nap-id').value = it.napEventId || '';
     document.getElementById('tt-ev-source').value = it.source || 'main';
@@ -2214,16 +2216,11 @@
 
     const cleanNotes = String(it.description || '').replace(/\n?\[CMS_META\][\s\S]*$/g, '').trim();
     document.getElementById('tt-ev-notes').value = cleanNotes;
-
-    const hasNapSync = Boolean(it.napEventId || it.napPrice);
-    document.getElementById('tt-ev-sync-nap').checked = hasNapSync;
-    document.getElementById('tt-ev-nap-price').value = it.napPrice || '900';
-    document.getElementById('tt-ev-sw').checked = Boolean(it.hasShockwave);
-    document.getElementById('tt-ev-ex').checked = Boolean(it.hasExercise);
     document.getElementById('tt-ev-notify').checked = false;
 
+    // 只有 Main Booking 先顯示 Arrive & 開單收費按鈕
+    document.getElementById('tt-arrive-bar').classList.toggle('hidden', it.source !== 'main');
     document.getElementById('btn-tt-delete').classList.toggle('hidden', !it.eventId);
-    onTtSourceChange();
     document.getElementById('modal-tt-event').classList.remove('hidden');
   }
 
@@ -2231,23 +2228,44 @@
     document.getElementById('modal-tt-event').classList.add('hidden');
   }
 
-  function onTtSourceChange() {
-    const src = document.getElementById('tt-ev-source').value;
-    document.getElementById('tt-nap-sync-box').classList.toggle('hidden', src !== 'main');
-    toggleNapInputs();
-  }
+  async function arriveAndOpenPayment() {
+    const uid = document.getElementById('tt-ev-uid').value;
+    const it = TT_ITEMS_MAP[uid];
+    if (!it) return;
 
-  function toggleNapInputs() {
-    const enabled = document.getElementById('tt-ev-sync-nap').checked;
-    document.getElementById('tt-nap-fields').classList.toggle('opacity-50', !enabled);
-    document.getElementById('tt-ev-nap-price').disabled = !enabled;
-    document.getElementById('tt-ev-sw').disabled = !enabled;
-    document.getElementById('tt-ev-ex').disabled = !enabled;
+    if (it.eventId && !String(it.title || '').startsWith('✓ ')) {
+      const res = await apiPost({
+        action: 'mark_timetable_arrived',
+        token: AUTH_TOKEN,
+        eventId: it.eventId
+      }, '標記客人已到達...');
+      if (res && res.ok) {
+        it.title = res.title || ('✓ ' + it.title);
+      }
+    }
+
+    closeTimetableModal();
+    loadTimetable();
+
+    const linkedPid = it._linkedPatientId || matchPatientIdForTimetableItem_(it);
+    const cleanName = String(it.title || '').replace(/^✓\s*/, '').trim();
+    openTxModalFromTimetable({
+      patientId: linkedPid,
+      fallbackName: cleanName,
+      apptDate: it.date,
+      startTime: it.startTime,
+      endTime: it.endTime,
+      mainEventId: it.eventId || '',
+      napEventId: it.napEventId || ''
+    });
   }
 
   async function saveTimetableEvent(e) {
     e.preventDefault();
+    const uid = document.getElementById('tt-ev-uid').value;
+    const existing = TT_ITEMS_MAP[uid] || {};
     const evId = document.getElementById('tt-ev-id').value.trim();
+
     const data = {
       eventId: evId,
       napEventId: document.getElementById('tt-ev-nap-id').value.trim(),
@@ -2259,10 +2277,10 @@
       phone: document.getElementById('tt-ev-phone').value.trim(),
       email: document.getElementById('tt-ev-email').value.trim(),
       notes: document.getElementById('tt-ev-notes').value.trim(),
-      syncNap: document.getElementById('tt-ev-sync-nap').checked,
-      napPrice: document.getElementById('tt-ev-nap-price').value.trim(),
-      hasShockwave: document.getElementById('tt-ev-sw').checked,
-      hasExercise: document.getElementById('tt-ev-ex').checked,
+      syncNap: Boolean(existing.napEventId),
+      napPrice: existing.napPrice || '900',
+      hasShockwave: Boolean(existing.hasShockwave),
+      hasExercise: Boolean(existing.hasExercise),
       notifyClient: document.getElementById('tt-ev-notify').checked
     };
 
@@ -2363,6 +2381,9 @@
     } else {
       await Promise.all([loadPatients(false), loadPricingConfig(false)]);
     }
+
+    // 入 CMS 第一版直接打開 7 Days Timetable
+    switchMainSection('timetable');
   }
 
   async function loadPricingConfig(useOverlay = false) {
@@ -2959,7 +2980,7 @@
 
   function jumpToTimetableDate(ymd) {
     switchMainSection('timetable');
-    initTimetableState(ymd, 'today');
+    initTimetableState(ymd, 'week');
   }
 
   function copyTeleDocRecord(idx) {
@@ -3208,6 +3229,11 @@
   function openTxModal(preselectPatientId = '') {
     document.getElementById('form-tx').reset();
     document.getElementById('tx-edit-id').value = '';
+    document.getElementById('tx-linked-main-event-id').value = '';
+    document.getElementById('tx-linked-nap-event-id').value = '';
+    document.getElementById('tx-linked-appt-start').value = '';
+    document.getElementById('tx-linked-appt-end').value = '';
+    document.getElementById('tx-appt-sync-badge').classList.add('hidden');
     document.getElementById('tx-modal-title').textContent = '💰 Record Payment & Auto-Split';
     document.getElementById('btn-tx-save-only').textContent = 'Save Only';
     document.getElementById('btn-tx-save-pdf').textContent = 'Save & Generate PDF Receipt';
@@ -3250,12 +3276,37 @@
     document.getElementById('modal-tx').classList.remove('hidden');
   }
 
+  function openTxModalFromTimetable(info) {
+    openTxModal(info.patientId || '');
+    const apptDate = info.apptDate || todayISO();
+    document.getElementById('tx-date').value = apptDate;
+    document.getElementById('tx-appt-date').value = apptDate;
+    document.getElementById('tx-linked-main-event-id').value = info.mainEventId || '';
+    document.getElementById('tx-linked-nap-event-id').value = info.napEventId || '';
+    document.getElementById('tx-linked-appt-start').value = info.startTime || '';
+    document.getElementById('tx-linked-appt-end').value = info.endTime || '';
+
+    const syncBadge = document.getElementById('tx-appt-sync-badge');
+    syncBadge.textContent = `📅 已連接預約時段 (${apptDate} ${info.startTime}–${info.endTime}) — Save 後會自動同步 NAP Kartik 場租 Block`;
+    syncBadge.classList.remove('hidden');
+
+    if (!info.patientId && info.fallbackName) {
+      document.getElementById('tx-patient-search').value = info.fallbackName;
+      handleTxPatientSearchInput();
+    }
+  }
+
   function openEditTxModal(txId) {
     const tx = TX_CACHE_MAP[txId];
     if (!tx) return alert('找不到該筆單據資料，請重新整理後再試。');
 
     document.getElementById('form-tx').reset();
     document.getElementById('tx-edit-id').value = tx.Tx_ID;
+    document.getElementById('tx-linked-main-event-id').value = '';
+    document.getElementById('tx-linked-nap-event-id').value = '';
+    document.getElementById('tx-linked-appt-start').value = '';
+    document.getElementById('tx-linked-appt-end').value = '';
+    document.getElementById('tx-appt-sync-badge').classList.add('hidden');
     document.getElementById('tx-modal-title').textContent = `✏️ 編輯單據 (${tx.Tx_ID})`;
     document.getElementById('btn-tx-save-only').textContent = '儲存修改';
     document.getElementById('btn-tx-save-pdf').textContent = '儲存並重出 PDF';
@@ -3374,6 +3425,9 @@
     const rawNotes = document.getElementById('tx-notes').value.trim();
     const combinedNotes = [discLabel, rawNotes].filter(Boolean).join(' | ');
 
+    const linkedStart = document.getElementById('tx-linked-appt-start').value.trim();
+    const linkedEnd = document.getElementById('tx-linked-appt-end').value.trim();
+
     const data = {
       Date: document.getElementById('tx-date').value,
       Appointment_Date: document.getElementById('tx-appt-date').value || document.getElementById('tx-date').value,
@@ -3389,7 +3443,12 @@
       Use_NAP: document.getElementById('val-tx-nap').value === 'Yes',
       Shockwave: document.getElementById('val-tx-sw').value === 'Yes',
       Use_Coach: document.getElementById('val-tx-coach').value === 'Yes',
-      Notes: combinedNotes
+      Notes: combinedNotes,
+      Appt_Date: linkedStart ? (document.getElementById('tx-appt-date').value || document.getElementById('tx-date').value) : '',
+      Appt_Start_Time: linkedStart,
+      Appt_End_Time: linkedEnd,
+      Main_Event_Id: document.getElementById('tx-linked-main-event-id').value.trim(),
+      NAP_Event_Id: document.getElementById('tx-linked-nap-event-id').value.trim()
     };
     if (editTxId) data.Tx_ID = editTxId;
 
@@ -3431,6 +3490,9 @@
       showToast(editTxId ? `✅ 已更新單據 (${res.txId})` : `✅ 已入數 (${res.txId})`);
     }
 
+    if (!document.getElementById('section-timetable').classList.contains('hidden') && linkedStart) {
+      loadTimetable();
+    }
     if (!document.getElementById('section-accounting').classList.contains('hidden')) {
       loadAccounting(false);
     }
