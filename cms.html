@@ -246,7 +246,7 @@
     </div>
 
     <!-- CLINIKO-STYLE TIMETABLE SECTION -->
-    <div id="section-timetable" class="hidden space-y-4">
+<div id="section-timetable" class="hidden space-y-4">
       <div class="bg-white rounded-xl border border-sky-100 p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
         <div class="flex flex-wrap items-center gap-2">
           <button type="button" onclick="setTimetableViewMode('today')" id="tt-mode-today"
@@ -273,8 +273,11 @@
         </div>
       </div>
 
+      <div class="text-[11px] text-slate-500 px-1">
+        💡 提示：喺空白時間格向下拖拉可開新預約；拖拉時段可改期／改時間；拉底部邊緣可調校長度；撳病人名可直入 Patient Detail。
+      </div>
+
       <div class="grid lg:grid-cols-12 gap-4 items-start">
-        <!-- Left Mini Calendar -->
         <aside class="lg:col-span-3 bg-white rounded-xl border border-sky-100 p-4 shadow-sm space-y-3">
           <div class="flex items-center justify-between">
             <button type="button" onclick="shiftMiniMonth(-1)" class="px-2 py-1 rounded hover:bg-slate-100 text-xs font-bold">‹</button>
@@ -291,7 +294,6 @@
           </div>
         </aside>
 
-        <!-- Right Time Grid -->
         <section class="lg:col-span-9 bg-white rounded-xl border border-sky-100 shadow-sm overflow-hidden">
           <div id="tt-list" class="p-3 overflow-x-auto text-sm">
             <div class="text-slate-400 text-center py-8">載入時間表中...</div>
@@ -1130,494 +1132,18 @@
   let toastTimer = null;
 
   // Timetable state
-  let TT_VIEW_MODE = 'today'; // 'today' | 'week'
+let TT_VIEW_MODE = 'today';
   let TT_ANCHOR_DATE = '';
   let TT_MINI_MONTH_DATE = null;
-  let TT_CAL_COLORS = { main: '#039be5', nap: '#f6bf26', eddie: '#0b8043' };
+  const TT_FIXED_COLORS = {
+    main: '#0284c7',   // 天藍色：Main Booking
+    nap: '#f59e0b',    // 琥珀黃：NAP Kartik
+    eddie: '#10b981'   // 翠綠色：Eddie Exercise
+  };
+  let TT_CAL_COLORS = Object.assign({}, TT_FIXED_COLORS);
   let TT_ITEMS_MAP = {};
-
-  const WEEKDAYS_CN = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
-
-  document.getElementById('login-logo').src = CLINIC_LOGO_URL;
-  document.getElementById('admin-logo').src = CLINIC_LOGO_URL;
-  document.getElementById('public-logo').src = CLINIC_LOGO_URL;
-
-  function escHtml(str) {
-    return String(str || '')
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;')
-      .replace(/'/g, '&#39;');
-  }
-
-  const DAILY_BIBLE_VERSES = [
-    { text: '靠著那加給我力量的，凡事都能做。', ref: '腓立比書 4:13' },
-    { text: '喜樂的心乃是良藥；憂傷的靈使骨枯乾。', ref: '箴言 17:22' },
-    { text: '你要專心仰賴耶和華，不可倚靠自己的聰明，在你一切所行的事上都要認定他，他必指引你的路。', ref: '箴言 3:5-6' },
-    { text: '但那等候耶和華的必從新得力。他們必如鷹展翅上騰；他們奔跑卻不困倦，行走卻不疲乏。', ref: '以賽亞書 40:31' },
-    { text: '應當一無掛慮，只要凡事藉著禱告、祈求，和感謝，將你們所要的告訴神。', ref: '腓立比書 4:6' },
-    { text: '無論做甚麼，都要從心裡做，像是給主做的，不是給人做的。', ref: '歌羅西書 3:23' },
-    { text: '耶和華是我的牧者，我必不致缺乏。', ref: '詩篇 23:1' },
-    { text: '我將平安留給你們，我將我的平安賜給你們。', ref: '約翰福音 14:27' },
-    { text: '你不要害怕，因為我與你同在；不要驚惶，因為我是你的神。我必堅固你，我必幫助你。', ref: '以賽亞書 41:10' },
-    { text: '你們要將一切的憂慮卸給神，因為他顧念你們。', ref: '彼得前書 5:7' },
-    { text: '我們曉得萬事都互相效力，叫愛神的人得益處。', ref: '羅馬書 8:28' },
-    { text: '你的日子如何，你的力量也必如何。', ref: '申命記 33:25' },
-    { text: '你要剛強壯膽！不要懼怕，也不要驚惶；因為你無論往哪裡去，耶和華你的神必與你同在。', ref: '約書亞記 1:9' },
-    { text: '凡勞苦擔重擔的人可以到我這裡來，我就使你們得安息。', ref: '馬太福音 11:28' },
-    { text: '你手若有行善的力量，不可推辭，就當向那應得的人施行。', ref: '箴言 3:27' },
-    { text: '愛是恆久忍耐，又有恩慈。', ref: '哥林多前書 13:4' },
-    { text: '每早晨，這都是新的；你的誠實極其廣大！', ref: '耶利米哀歌 3:23' },
-    { text: '人心籌算自己的道路；惟耶和華指引他的腳步。', ref: '箴言 16:9' },
-    { text: '耶華必時常引導你，在乾旱之地使你心滿意足，骨頭強壯。', ref: '以賽亞書 58:11' },
-    { text: '神賜給我們，不是膽怯的心，乃是剛強、仁愛、謹守的心。', ref: '提摩太後書 1:7' }
-  ];
-
-  const PUBLIC_FORM_ENCOURAGEMENT_QUOTES = [
-    '多謝你願意花時間，好好照顧自己嘅身體。',
-    '痛症係身體嘅訊號，我哋一步一步陪你處理。',
-    '休息同修復，同努力一樣咁重要。',
-    '搵返身體應有嘅節奏，慢慢嚟，唔使急。',
-    '每一次處理痛症，都係為將來行得更遠做準備。',
-    '身體比你想像中更有復原力，我哋一齊幫佢一把。',
-    '唔好習慣忍痛，你值得輕鬆啲嘅日常。',
-    '照顧好自己，先有力量去照顧你在乎嘅人。',
-    '今日踏出一步，已經比昨日更靠近無痛生活。',
-    '每個關節同肌肉都想順暢咁郁，畀啲耐性佢。',
-    '物理治療唔係硬頂，而係搵啱方法令身體鬆返。',
-    '你嘅身體一直好努力撐住你，而家輪到我哋幫佢。',
-    '細細步嘅進步，累積起嚟就係好大嘅改變。',
-    '唔使怕問問題，了解自己嘅痛先可以真正改善。',
-    '放鬆緊張嘅地方，生活好多時都會輕省啲。',
-    '康復係一段旅程，唔需要一日就去到終點。',
-    '搵啱發力同保護方法，郁得安心先最緊要。',
-    '你肯嚟處理，本身就已經係好叻嘅決定。',
-    '俾身體一個機會重新適應，好快會見到轉變。',
-    '唔好睇輕日常姿勢同伸展，佢哋決定咗長遠舒服度。',
-    '痛楚唔代表你唔夠堅強，只係身體需要支援。',
-    '我哋一齊搵出根源，而唔係淨係止一時之痛。',
-    '每次練習同調整，都係幫自己儲緊健康本錢。',
-    '無論工作定運動，身體順暢先可以走得更耐。',
-    '接受專業評估同指導，係對自己最負責任嘅做法。',
-    '今日比琴日鬆咗少少，已經好值得肯定。',
-    '唔使同人比較進度，你嘅身體有自己嘅時間表。',
-    '由細微動作開始修正，動作自然會越嚟越順。',
-    '好好呼吸，畀肌肉放低防備，治療會更有效。',
-    '你嘅目標唔止係唔痛，仲係可以放心做返鍾意嘅事。',
-    '有專業方向陪住你，處理痛症會少好多迷惘。',
-    '每一次復診，都係幫身體校準返啱嘅軌道。',
-    '錫住自己雙腳、腰背同膊頭，佢哋陪你行好多路。',
-    '改變未必轟烈，但堅持落去一定會有回報。',
-    '而家就由呢一次預約開始，幫身體重新叉電。'
-  ];
-
-  let DAILY_VERSE_CURSOR = 0;
-
-  function isPublicFormActive() {
-    const pubView = document.getElementById('view-public-form');
-    return Boolean(pubView && !pubView.classList.contains('hidden'));
-  }
-
-  function getNextLoadingBibleVerse() {
-    const v = DAILY_BIBLE_VERSES[DAILY_VERSE_CURSOR % DAILY_BIBLE_VERSES.length];
-    DAILY_VERSE_CURSOR += 1;
-    return v;
-  }
-
-  function getNextPublicFormQuote() {
-    const now = new Date();
-    const monthIndex = now.getFullYear() * 12 + now.getMonth();
-    const total = PUBLIC_FORM_ENCOURAGEMENT_QUOTES.length;
-    const baseOffset = (monthIndex * 7) % total;
-
-    const stepKey = 'TLFC_FORM_QUOTE_STEP_' + monthIndex;
-    let step = 0;
-    try {
-      step = (parseInt(sessionStorage.getItem(stepKey) || '0', 10) + 1) % total;
-      sessionStorage.setItem(stepKey, String(step));
-    } catch (e) {
-      step = Math.floor(Math.random() * total);
-    }
-    return PUBLIC_FORM_ENCOURAGEMENT_QUOTES[(baseOffset + step) % total];
-  }
-
-  function renderLoadingQuote(text, ref = '') {
-    const vEl = document.getElementById('loading-verse');
-    if (!vEl || !text) return;
-    vEl.innerHTML = `<div class="text-slate-700">「${escHtml(text)}」</div>` +
-      (ref ? `<div class="text-[11px] text-sky-700 font-semibold mt-1">— ${escHtml(ref)}</div>` : '');
-    vEl.classList.remove('hidden');
-  }
-
-  function showLoading(msg) {
-    document.getElementById('loading-text').textContent = msg || '載入中，請稍候...';
-    if (isPublicFormActive()) {
-      renderLoadingQuote(getNextPublicFormQuote(), '');
-    } else {
-      const v = getNextLoadingBibleVerse();
-      renderLoadingQuote(v.text, v.ref);
-    }
-    document.getElementById('loading-overlay').classList.remove('hidden');
-  }
-  function hideLoading() { document.getElementById('loading-overlay').classList.add('hidden'); }
-  function showToast(msg) {
-    const box = document.getElementById('toast-box');
-    document.getElementById('toast-text').textContent = msg;
-    box.classList.remove('hidden');
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => box.classList.add('hidden'), 2500);
-  }
-  async function copyToClipboard(text, successMsg) {
-    try { await navigator.clipboard.writeText(text); }
-    catch (e) {
-      const ta = document.createElement('textarea');
-      ta.value = text; document.body.appendChild(ta); ta.select();
-      document.execCommand('copy'); document.body.removeChild(ta);
-    }
-    showToast(successMsg);
-  }
-  function todayISO() {
-    const d = new Date();
-    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-  }
-  function addDaysISO_(ymd, deltaDays) {
-    const p = String(ymd || todayISO()).split('-').map(Number);
-    const dt = new Date(p[0], p[1] - 1, p[2] + Number(deltaDays || 0));
-    return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
-  }
-  function calcAgeFromYMD(y, m, d) {
-    const yy = Number(y), mm = Number(m), dd = Number(d);
-    if (!yy || !mm || !dd) return null;
-    const today = new Date();
-    let age = today.getFullYear() - yy;
-    const mDiff = (today.getMonth() + 1) - mm;
-    if (mDiff < 0 || (mDiff === 0 && today.getDate() < dd)) age--;
-    return (age >= 0 && age <= 130) ? age : null;
-  }
-  function calcAgeFromDob(dobStr) {
-    const s = String(dobStr || '').trim();
-    if (!s) return null;
-    let m = s.match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})$/);
-    if (m) return calcAgeFromYMD(m[1], m[2], m[3]);
-    m = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
-    if (m) return calcAgeFromYMD(m[3], m[2], m[1]);
-    return null;
-  }
-  function updateDobAgeBadge(yId, mId, dId, badgeId) {
-    const el = document.getElementById(badgeId);
-    if (!el) return;
-    const y = document.getElementById(yId).value;
-    const m = document.getElementById(mId).value;
-    const d = document.getElementById(dId).value;
-    const age = calcAgeFromYMD(y, m, d);
-    el.textContent = age !== null ? `🎂 ${age} 歲` : '';
-  }
-  function formatDobYMD(dobStr) {
-    const s = String(dobStr || '').trim();
-    if (!s) return '-';
-    let m = s.match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})$/);
-    if (m) return `${m[1]}/${m[2].padStart(2, '0')}/${m[3].padStart(2, '0')}`;
-    m = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
-    if (m) return `${m[3]}/${m[2].padStart(2, '0')}/${m[1].padStart(2, '0')}`;
-    return s;
-  }
-  function formatDobMDYWeekday(dobStr) {
-    const raw = String(dobStr || '').trim();
-    if (!raw) return '-';
-    const clean = raw.replace(/\s*\(.*?\)\s*$/, '').replace(/\s+\d{1,2}:\d{2}(:\d{2})?.*$/, '').trim();
-    const wkEn = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-
-    let y = null, m = null, d = null;
-    let match = clean.match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})$/);
-    if (match) {
-      y = Number(match[1]); m = Number(match[2]); d = Number(match[3]);
-    } else {
-      match = clean.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
-      if (match) {
-        const a = Number(match[1]), b = Number(match[2]);
-        y = Number(match[3]);
-        if (a > 12 && b <= 12) { d = a; m = b; }
-        else { m = a; d = b; }
-      }
-    }
-
-    if (!y || !m || !d) return clean;
-    const dt = new Date(y, m - 1, d);
-    const wd = isNaN(dt.getTime()) ? '' : ` (${wkEn[dt.getDay()]})`;
-    return `${String(m).padStart(2, '0')}/${String(d).padStart(2, '0')}/${y}${wd}`;
-  }
-  function formatWhatsAppDigits(phone) {
-    let d = String(phone || '').replace(/\D/g, '');
-    if (d.length === 8) d = '852' + d;
-    return d;
-  }
-  function strip852To8(phone) {
-    let d = String(phone || '').replace(/\D/g, '');
-    if (d.startsWith('852') && d.length === 11) d = d.slice(3);
-    return d.slice(0, 8);
-  }
-  function formatTimePeriodCN(hourStr, minStr) {
-    if (!hourStr) return '';
-    const h = Number(hourStr);
-    const m = minStr || '';
-    const mPart = m ? `:${m}` : '時';
-    if (h < 12) return `早上 ${h}${mPart}`;
-    if (h === 12) return `中午 12${mPart}`;
-    if (h < 18) return `下午 ${h - 12}${mPart}`;
-    return `晚上 ${h - 12}${mPart}`;
-  }
-
-  function base64ToPdfBlob(b64) {
-    const binary = atob(b64);
-    const len = binary.length;
-    const bytes = new Uint8Array(len);
-    for (let i = 0; i < len; i++) bytes[i] = binary.charCodeAt(i);
-    return new Blob([bytes], { type: 'application/pdf' });
-  }
-  function openPdfFromBase64(b64, popup) {
-    const blob = base64ToPdfBlob(b64);
-    const blobUrl = URL.createObjectURL(blob);
-    if (popup && !popup.closed) {
-      popup.location.href = blobUrl;
-    } else {
-      window.open(blobUrl, '_blank');
-    }
-  }
-  function downloadPdfFromBase64(b64, fileName) {
-    const blob = base64ToPdfBlob(b64);
-    const blobUrl = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = blobUrl;
-    a.download = fileName || 'receipt.pdf';
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    setTimeout(() => URL.revokeObjectURL(blobUrl), 5000);
-  }
-
-  function liveValidatePhone(inputId, hintId) {
-    const el = document.getElementById(inputId);
-    const hint = document.getElementById(hintId);
-    const raw = el.value;
-    const hadNonDigit = /\D/.test(raw);
-    const cleaned = raw.replace(/\D/g, '').slice(0, 8);
-    if (raw !== cleaned) el.value = cleaned;
-
-    if (!cleaned) {
-      el.classList.remove('input-error', 'input-ok');
-      hint.textContent = hadNonDigit ? '⚠️ 只可輸入數字（8位香港電話）' : '';
-      hint.className = 'text-xs mt-1 text-red-600';
-      return false;
-    }
-    if (cleaned.length < 8) {
-      el.classList.add('input-error');
-      el.classList.remove('input-ok');
-      hint.className = 'text-xs mt-1 text-red-600 font-medium';
-      hint.textContent = `⚠️ 請輸入 8 位數字電話（目前已輸入 ${cleaned.length} 位）`;
-      return false;
-    }
-    el.classList.remove('input-error');
-    el.classList.add('input-ok');
-    hint.className = 'text-xs mt-1 text-emerald-600 font-medium';
-    hint.textContent = '✅ 8 位數字格式正確';
-    return true;
-  }
-
-  function liveValidateEnName() {
-    const el = document.getElementById('input-en-name');
-    const hint = document.getElementById('hint-en-name');
-    const v = el.value.trim();
-    if (!v) { el.classList.remove('input-error', 'input-ok'); hint.textContent = ''; return false; }
-    if (/[\u4e00-\u9fff]/.test(v) || !/[A-Za-z]/.test(v)) {
-      el.classList.add('input-error'); el.classList.remove('input-ok');
-      hint.className = 'text-xs mt-1 text-red-600 font-medium';
-      hint.textContent = '⚠️ 請輸入英文姓名（不可包含中文字）';
-      return false;
-    }
-    el.classList.remove('input-error'); el.classList.add('input-ok'); hint.textContent = '';
-    return true;
-  }
-
-  function liveValidateZhName() {
-    const el = document.getElementById('input-zh-name');
-    const hint = document.getElementById('hint-zh-name');
-    const v = el.value.trim();
-    if (!v) { el.classList.remove('input-error', 'input-ok'); hint.textContent = ''; return !el.required; }
-    if (/[A-Za-z]/.test(v) || !/[\u4e00-\u9fff]/.test(v)) {
-      el.classList.add('input-error'); el.classList.remove('input-ok');
-      hint.className = 'text-xs mt-1 text-red-600 font-medium';
-      hint.textContent = '⚠️ 請輸入中文姓名（不可包含英文字母）';
-      return false;
-    }
-    el.classList.remove('input-error'); el.classList.add('input-ok'); hint.textContent = '';
-    return true;
-  }
-
-  function selectToggle(fieldName, val) {
-    const input = document.getElementById('val-' + fieldName);
-    if (input) input.value = val;
-    const group = document.querySelector(`[data-toggle-group="${fieldName}"]`);
-    if (group) {
-      group.querySelectorAll('button').forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.val === val);
-      });
-    }
-    if (fieldName === 'Claim_Insurance' || fieldName === 'Need_Claim_Form') updateInsuranceUI();
-    if (!fieldName.startsWith('adm-') && !fieldName.startsWith('tx-')) scheduleDraftSave();
-  }
-
-  function bindHkidTriple(pId, nId, cId) {
-    const pEl = document.getElementById(pId);
-    const nEl = document.getElementById(nId);
-    const cEl = document.getElementById(cId);
-    if (!pEl || pEl.dataset.bound) return;
-    pEl.dataset.bound = '1';
-
-    pEl.addEventListener('input', () => {
-      pEl.value = pEl.value.replace(/[^a-zA-Z]/g, '').toUpperCase();
-      if (pEl.value.length >= 1) nEl.focus();
-    });
-    nEl.addEventListener('input', () => {
-      nEl.value = nEl.value.replace(/\D/g, '');
-      if (nEl.value.length >= 6) cEl.focus();
-    });
-    nEl.addEventListener('keydown', (e) => {
-      if (e.key === 'Backspace' && nEl.value === '') pEl.focus();
-    });
-    cEl.addEventListener('input', () => {
-      cEl.value = cEl.value.replace(/[^0-9aA]/g, '').toUpperCase();
-    });
-    cEl.addEventListener('keydown', (e) => {
-      if (e.key === 'Backspace' && cEl.value === '') nEl.focus();
-    });
-  }
-
-  function setHkidTriple(hkidStr, pId, nId, cId) {
-    const s = String(hkidStr || '').trim().toUpperCase().replace(/\s+/g, '');
-    const m = s.match(/^([A-Z]{1,2})(\d{6})\(?([0-9A])\)?$/);
-    document.getElementById(pId).value = m ? m[1] : '';
-    document.getElementById(nId).value = m ? m[2] : '';
-    document.getElementById(cId).value = m ? m[3] : '';
-  }
-
-  function populateYMD(yId, mId, dId, minYear, maxYear) {
-    if (yId) {
-      const yEl = document.getElementById(yId);
-      if (yEl && yEl.options.length <= 1) {
-        for (let y = maxYear; y >= minYear; y--) yEl.innerHTML += `<option value="${y}">${y} 年</option>`;
-      }
-    }
-    if (mId) {
-      const mEl = document.getElementById(mId);
-      if (mEl && mEl.options.length <= 1) {
-        for (let m = 1; m <= 12; m++) mEl.innerHTML += `<option value="${m}">${m} 月</option>`;
-      }
-    }
-    if (dId) {
-      const dEl = document.getElementById(dId);
-      if (dEl && dEl.options.length <= 1) {
-        for (let d = 1; d <= 31; d++) dEl.innerHTML += `<option value="${d}">${d} 日</option>`;
-      }
-    }
-  }
-
-  function setDobTriple(dobStr, yId, mId, dId, badgeId = '') {
-    const s = String(dobStr || '').trim();
-    let y = '', m = '', d = '';
-    let match = s.match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})$/);
-    if (match) { y = match[1]; m = String(Number(match[2])); d = String(Number(match[3])); }
-    else {
-      match = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
-      if (match) { d = String(Number(match[1])); m = String(Number(match[2])); y = match[3]; }
-    }
-    document.getElementById(yId).value = y;
-    document.getElementById(mId).value = m;
-    document.getElementById(dId).value = d;
-    if (badgeId) updateDobAgeBadge(yId, mId, dId, badgeId);
-  }
-
-  async function apiPost(payload, loadingMsg) {
-    if (loadingMsg) showLoading(loadingMsg);
-    try {
-      const res = await fetch(API_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify(payload)
-      });
-      return await res.json();
-    } finally {
-      if (loadingMsg) hideLoading();
-    }
-  }
-  async function apiGet(query, loadingMsg) {
-    if (loadingMsg) showLoading(loadingMsg);
-    try {
-      const res = await fetch(`${API_URL}?${query}`);
-      return await res.json();
-    } finally {
-      if (loadingMsg) hideLoading();
-    }
-  }
-
-  window.addEventListener('DOMContentLoaded', async () => {
-    const params = new URLSearchParams(window.location.search);
-    const formType = params.get('form');
-    const prefillToken = params.get('token');
-
-    document.addEventListener('click', (e) => {
-      const container = document.getElementById('search-container');
-      if (container && !container.contains(e.target)) {
-        document.getElementById('search-dropdown').classList.add('hidden');
-      }
-      const txBox = document.getElementById('tx-patient-box');
-      if (txBox && !txBox.contains(e.target)) {
-        document.getElementById('tx-patient-dropdown').classList.add('hidden');
-      }
-    });
-
-    if (formType === 'intake' || formType === 'teledoc') {
-      document.title = formType === 'intake' ? '新朋友登記及健康問卷' : '視像醫生預約表格';
-      await initPublicForm(formType, prefillToken);
-      return;
-    }
-    if (AUTH_TOKEN) {
-      await loadAdminDashboard();
-    } else {
-      showView('view-login');
-    }
-  });
-
-  function showView(id) {
-    ['view-login', 'view-admin', 'view-public-form'].forEach(v => {
-      document.getElementById(v).classList.toggle('hidden', v !== id);
-    });
-  }
-
-  function switchMainSection(sec) {
-    document.getElementById('section-patients').classList.toggle('hidden', sec !== 'patients');
-    document.getElementById('section-timetable').classList.toggle('hidden', sec !== 'timetable');
-    document.getElementById('section-accounting').classList.toggle('hidden', sec !== 'accounting');
-
-    const activeCls = 'px-3 py-1.5 rounded-lg bg-white text-[#163a70] font-bold shadow-sm transition';
-    const idleCls = 'px-3 py-1.5 rounded-lg text-white/90 hover:bg-white/10 font-semibold transition';
-
-    document.getElementById('nav-btn-patients').className = sec === 'patients' ? activeCls : idleCls;
-    document.getElementById('nav-btn-timetable').className = sec === 'timetable' ? activeCls : idleCls;
-    document.getElementById('nav-btn-accounting').className = sec === 'accounting' ? activeCls : idleCls;
-
-    if (sec === 'timetable') {
-      if (!TT_ANCHOR_DATE) initTimetableState(todayISO(), 'today');
-      else loadTimetable();
-    } else if (sec === 'accounting') {
-      if (!document.getElementById('acc-start').value) setAccRange('month');
-      else loadAccounting();
-    } else {
-      showPatientList();
-    }
-  }
-
-  // ================= TIMETABLE (CLINIKO STYLE + NO OVERLAP + GOOGLE COLORS) =================
+  let TT_DRAG_STATE = null;
+  let TT_SUPPRESS_CLICK_ONCE = false;
 
   function initTimetableState(anchorYmd, mode) {
     TT_ANCHOR_DATE = anchorYmd || todayISO();
@@ -1690,7 +1216,7 @@
     document.getElementById('tt-mini-month-label').textContent = `${monthNames[m]} ${y}`;
 
     const firstDay = new Date(y, m, 1);
-    const startOffset = (firstDay.getDay() + 6) % 7; // Mon = 0
+    const startOffset = (firstDay.getDay() + 6) % 7;
     const daysInMonth = new Date(y, m + 1, 0).getDate();
     const todayStr = todayISO();
     const rangeStart = document.getElementById('tt-start').value || TT_ANCHOR_DATE;
@@ -1729,6 +1255,13 @@
     return (parts[0] || 0) * 60 + (parts[1] || 0);
   }
 
+  function minsToHhmm_(totalMins) {
+    const clamped = Math.max(0, Math.min(23 * 60 + 45, Math.round(totalMins)));
+    const h = Math.floor(clamped / 60);
+    const m = clamped % 60;
+    return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+  }
+
   function buildDateRangeList_(startStr, endStr) {
     const sParts = startStr.split('-').map(Number);
     const eParts = endStr.split('-').map(Number);
@@ -1747,17 +1280,15 @@
     return list;
   }
 
-  // 為同一日有重疊時間嘅事件分配並排欄數 (colIdx / totalCols)，避免互相遮住
   function layoutNonOverlappingDayEvents_(dayItems, startHour, endHour) {
     const minBound = startHour * 60;
     const maxBound = endHour * 60;
     const prepared = dayItems.map((it, idx) => {
       const sMin = Math.max(minBound, parseTimeToMins_(it.startTime));
-      const eMin = Math.min(maxBound, Math.max(sMin + 20, parseTimeToMins_(it.endTime)));
+      const eMin = Math.min(maxBound, Math.max(sMin + 15, parseTimeToMins_(it.endTime)));
       return { item: it, idx: idx, sMin: sMin, eMin: eMin, col: 0, cols: 1 };
     }).sort((a, b) => a.sMin - b.sMin || a.eMin - b.eMin);
 
-    // 找出互相重疊嘅群組
     const clusters = [];
     let curCluster = [];
     let clusterEnd = -1;
@@ -1800,14 +1331,34 @@
   function renderTimetableLegend_() {
     const legendEl = document.getElementById('tt-legend');
     const defs = [
-      { key: 'main', name: 'Main Booking', fallback: '#039be5' },
-      { key: 'nap', name: 'NAP Kartik', fallback: '#f6bf26' },
-      { key: 'eddie', name: 'Eddie Exercise', fallback: '#0b8043' }
+      { key: 'main', name: 'Main Booking' },
+      { key: 'nap', name: 'NAP Kartik' },
+      { key: 'eddie', name: 'Eddie Exercise' }
     ];
     legendEl.innerHTML = defs.map(d => {
-      const col = TT_CAL_COLORS[d.key] || d.fallback;
+      const col = TT_CAL_COLORS[d.key] || TT_FIXED_COLORS[d.key];
       return `<span class="inline-flex items-center gap-1.5 font-medium text-slate-700"><span class="w-2.5 h-2.5 rounded-full inline-block" style="background:${escHtml(col)}"></span>${escHtml(d.name)}</span>`;
     }).join('');
+  }
+
+  function matchPatientIdForTimetableItem_(it) {
+    if (it.patientId) return it.patientId;
+    const pPhone8 = strip852To8(it.phone || '');
+    if (pPhone8 && pPhone8.length === 8) {
+      const byPhone = ALL_PATIENTS_CACHE.find(p => strip852To8(p.Phone_WhatsApp) === pPhone8);
+      if (byPhone) return byPhone.Patient_ID;
+    }
+    const tLow = String(it.title || '').trim().toLowerCase();
+    if (tLow.length >= 2) {
+      const byName = ALL_PATIENTS_CACHE.find(p => {
+        const cands = [p.Preferred_Name, p.English_Name, p.Chinese_Name]
+          .map(s => String(s || '').trim().toLowerCase())
+          .filter(Boolean);
+        return cands.some(c => tLow.includes(c) || c.includes(tLow));
+      });
+      if (byName) return byName.Patient_ID;
+    }
+    return '';
   }
 
   async function loadTimetable() {
@@ -1825,9 +1376,7 @@
       return;
     }
 
-    if (res.calendarColors) {
-      TT_CAL_COLORS = Object.assign({}, TT_CAL_COLORS, res.calendarColors);
-    }
+    TT_CAL_COLORS = Object.assign({}, TT_FIXED_COLORS);
     renderTimetableLegend_();
 
     warnEl.textContent = Array.isArray(res.warnings) && res.warnings.length ? res.warnings.join(' · ') : '';
@@ -1836,8 +1385,10 @@
 
     TT_ITEMS_MAP = {};
     items.forEach((it, i) => {
-      const key = it.eventId || `${it.source}_${i}`;
+      const key = it.eventId ? `${it.source}_${it.eventId}` : `${it.source}_${i}`;
       it._uid = key;
+      it.calendarColor = TT_FIXED_COLORS[it.source] || '#0284c7';
+      it._linkedPatientId = it.source === 'main' ? matchPatientIdForTimetableItem_(it) : '';
       TT_ITEMS_MAP[key] = it;
     });
 
@@ -1881,7 +1432,7 @@
       const laidOut = layoutNonOverlappingDayEvents_(dayItems, startHour, endHour);
 
       const gridLinesHtml = hoursArr.map((_, idx) => `
-        <div class="absolute left-0 right-0 border-t border-slate-100" style="top:${idx * hourHeight}px;"></div>
+        <div class="absolute left-0 right-0 border-t border-slate-100 pointer-events-none" style="top:${idx * hourHeight}px;"></div>
       `).join('');
 
       const blocksHtml = laidOut.map(box => {
@@ -1890,33 +1441,47 @@
         const heightPx = Math.max(24, (box.eMin - box.sMin) * pxPerMin);
         const widthPct = 100 / box.cols;
         const leftPct = box.col * widthPct;
-        const calCol = it.calendarColor || TT_CAL_COLORS[it.source] || '#039be5';
+        const calCol = it.calendarColor || TT_FIXED_COLORS[it.source] || '#0284c7';
+
+        const titleHtml = it._linkedPatientId
+          ? `<button type="button" onclick="event.stopPropagation(); jumpToPatientFromAccounting('${escHtml(it._linkedPatientId)}')"
+               class="text-[11px] font-bold text-slate-900 leading-tight truncate underline decoration-slate-500/60 hover:text-[#163a70] text-left block max-w-full"
+               title="開啟 ${escHtml(it._linkedPatientId)} 檔案">${escHtml(it.title)} ↗</button>`
+          : `<div class="text-[11px] font-bold text-slate-900 leading-tight truncate">${escHtml(it.title)}</div>`;
 
         return `
-          <div onclick="openTimetableDetailModal('${escHtml(it._uid)}')"
-            class="absolute rounded-md px-2 py-1 shadow-xs overflow-hidden cursor-pointer hover:brightness-95 transition border border-black/10"
-            style="top:${topPx}px; height:${heightPx}px; left:calc(${leftPct}% + 2px); width:calc(${widthPct}% - 4px); background-color:${escHtml(calCol)}22; border-left:4px solid ${escHtml(calCol)};">
-            <div class="text-[11px] font-bold text-slate-900 leading-tight truncate">${escHtml(it.title)}</div>
-            <div class="text-[10px] font-mono text-slate-700 leading-tight truncate">${escHtml(it.startTime)}–${escHtml(it.endTime)} · ${escHtml(it.sourceLabel)}</div>
+          <div data-tt-uid="${escHtml(it._uid)}"
+            onmousedown="onTtEventMouseDown(event, '${escHtml(it._uid)}', 'move')"
+            onclick="onTtEventClick(event, '${escHtml(it._uid)}')"
+            class="tt-event-block absolute rounded-md px-2 py-1 pr-2.5 shadow-xs overflow-hidden cursor-grab active:cursor-grabbing hover:brightness-95 transition border border-black/10 select-none"
+            style="top:${topPx}px; height:${heightPx}px; left:calc(${leftPct}% + 2px); width:calc(${widthPct}% - 4px); background-color:${escHtml(calCol)}24; border-left:4px solid ${escHtml(calCol)};">
+            ${titleHtml}
+            <div class="tt-ev-time text-[10px] font-mono text-slate-700 leading-tight truncate">${escHtml(it.startTime)}–${escHtml(it.endTime)} · ${escHtml(it.sourceLabel)}</div>
+            <div onmousedown="event.stopPropagation(); onTtEventMouseDown(event, '${escHtml(it._uid)}', 'resize')"
+              title="拖拉底部調整時長"
+              class="tt-resize-handle absolute left-0 right-0 bottom-0 h-2 cursor-ns-resize hover:bg-black/15"></div>
           </div>
         `;
       }).join('');
 
       return `
-        <div class="${minColCls} flex-1 border-r last:border-r-0 border-slate-200">
+        <div data-tt-date="${escHtml(ymd)}" class="tt-day-col ${minColCls} flex-1 border-r last:border-r-0 border-slate-200">
           <div class="h-11 px-2 border-b border-slate-200 bg-sky-50/50 flex items-center justify-center text-xs font-bold text-[#163a70] whitespace-nowrap">
             ${escHtml(ymd)} (${escHtml(wd)})
           </div>
-          <div class="relative bg-white" style="height:${totalHeight}px;">
+          <div onmousedown="onTtSlotMouseDown(event, '${escHtml(ymd)}')"
+            class="tt-day-canvas relative bg-white select-none cursor-crosshair"
+            style="height:${totalHeight}px;">
             ${gridLinesHtml}
             ${blocksHtml}
+            <div class="tt-drag-ghost hidden absolute left-1 right-1 rounded-md border-2 border-dashed border-[#0284c7] bg-sky-100/70 pointer-events-none z-20 px-2 py-1 text-[11px] font-mono font-bold text-[#163a70]"></div>
           </div>
         </div>
       `;
     }).join('');
 
     listEl.innerHTML = `
-      <div class="flex border border-slate-200 rounded-xl overflow-hidden bg-white">
+      <div id="tt-grid-wrapper" class="flex border border-slate-200 rounded-xl overflow-hidden bg-white">
         ${timeAxisHtml}
         <div class="flex flex-1 overflow-x-auto">
           ${dayColsHtml}
@@ -1925,7 +1490,211 @@
     `;
   }
 
-  function openCreateTimetableModal(defaultDate = '') {
+  function getMinsFromCanvasY_(canvasEl, clientY, startHour, pxPerMin) {
+    const rect = canvasEl.getBoundingClientRect();
+    const relY = Math.max(0, Math.min(rect.height, clientY - rect.top));
+    const rawMins = startHour * 60 + relY / pxPerMin;
+    return Math.round(rawMins / 15) * 15;
+  }
+
+  function onTtSlotMouseDown(e, ymd) {
+    if (e.button !== 0) return;
+    if (e.target.closest('.tt-event-block')) return;
+    const canvasEl = e.currentTarget;
+    const startHour = 8;
+    const pxPerMin = 56 / 60;
+    const anchorMins = getMinsFromCanvasY_(canvasEl, e.clientY, startHour, pxPerMin);
+    const ghostEl = canvasEl.querySelector('.tt-drag-ghost');
+
+    TT_DRAG_STATE = {
+      mode: 'create',
+      date: ymd,
+      canvasEl: canvasEl,
+      ghostEl: ghostEl,
+      startHour: startHour,
+      pxPerMin: pxPerMin,
+      anchorMins: anchorMins,
+      curStartMins: anchorMins,
+      curEndMins: anchorMins + 60,
+      moved: false
+    };
+
+    if (ghostEl) {
+      const topPx = (anchorMins - startHour * 60) * pxPerMin;
+      const hPx = Math.max(14, 60 * pxPerMin);
+      ghostEl.style.top = `${topPx}px`;
+      ghostEl.style.height = `${hPx}px`;
+      ghostEl.textContent = `${minsToHhmm_(anchorMins)}–${minsToHhmm_(anchorMins + 60)}`;
+      ghostEl.classList.remove('hidden');
+    }
+
+    document.addEventListener('mousemove', onTtDocumentMouseMove);
+    document.addEventListener('mouseup', onTtDocumentMouseUp);
+  }
+
+  function onTtEventMouseDown(e, uid, mode) {
+    if (e.button !== 0) return;
+    if (e.target.closest('button')) return;
+    const it = TT_ITEMS_MAP[uid];
+    if (!it || !it.eventId) return;
+
+    const blockEl = e.currentTarget;
+    const canvasEl = blockEl.closest('.tt-day-canvas');
+    if (!canvasEl) return;
+
+    const startHour = 8;
+    const pxPerMin = 56 / 60;
+    const origStartMins = parseTimeToMins_(it.startTime);
+    const origEndMins = Math.max(origStartMins + 15, parseTimeToMins_(it.endTime));
+
+    TT_DRAG_STATE = {
+      mode: mode, // 'move' | 'resize'
+      uid: uid,
+      item: it,
+      blockEl: blockEl,
+      canvasEl: canvasEl,
+      startHour: startHour,
+      pxPerMin: pxPerMin,
+      startX: e.clientX,
+      startY: e.clientY,
+      origStartMins: origStartMins,
+      origEndMins: origEndMins,
+      durationMins: origEndMins - origStartMins,
+      targetDate: it.date,
+      newStartMins: origStartMins,
+      newEndMins: origEndMins,
+      moved: false
+    };
+
+    document.addEventListener('mousemove', onTtDocumentMouseMove);
+    document.addEventListener('mouseup', onTtDocumentMouseUp);
+  }
+
+  function onTtDocumentMouseMove(e) {
+    const st = TT_DRAG_STATE;
+    if (!st) return;
+
+    if (st.mode === 'create') {
+      const curMins = getMinsFromCanvasY_(st.canvasEl, e.clientY, st.startHour, st.pxPerMin);
+      if (Math.abs(curMins - st.anchorMins) >= 15) st.moved = true;
+      const sMin = Math.min(st.anchorMins, curMins);
+      const eMin = Math.max(st.anchorMins + 30, curMins);
+      st.curStartMins = sMin;
+      st.curEndMins = eMin;
+      if (st.ghostEl) {
+        st.ghostEl.style.top = `${(sMin - st.startHour * 60) * st.pxPerMin}px`;
+        st.ghostEl.style.height = `${Math.max(14, (eMin - sMin) * st.pxPerMin)}px`;
+        st.ghostEl.textContent = `${minsToHhmm_(sMin)}–${minsToHhmm_(eMin)}`;
+      }
+      return;
+    }
+
+    const deltaY = e.clientY - st.startY;
+    const deltaX = e.clientX - st.startX;
+    if (Math.abs(deltaY) > 5 || Math.abs(deltaX) > 10) {
+      st.moved = true;
+    }
+    if (!st.moved) return;
+
+    const deltaMins = Math.round((deltaY / st.pxPerMin) / 15) * 15;
+    if (st.mode === 'resize') {
+      const nextEnd = Math.max(st.origStartMins + 15, Math.min(23 * 60, st.origEndMins + deltaMins));
+      st.newStartMins = st.origStartMins;
+      st.newEndMins = nextEnd;
+      st.blockEl.style.height = `${Math.max(24, (nextEnd - st.origStartMins) * st.pxPerMin)}px`;
+      const timeLbl = st.blockEl.querySelector('.tt-ev-time');
+      if (timeLbl) timeLbl.textContent = `${minsToHhmm_(st.newStartMins)}–${minsToHhmm_(st.newEndMins)} · ${st.item.sourceLabel}`;
+    } else if (st.mode === 'move') {
+      const nextStart = Math.max(8 * 60, Math.min(23 * 60 - st.durationMins, st.origStartMins + deltaMins));
+      const nextEnd = nextStart + st.durationMins;
+      st.newStartMins = nextStart;
+      st.newEndMins = nextEnd;
+      st.blockEl.style.top = `${(nextStart - st.startHour * 60) * st.pxPerMin}px`;
+
+      const cols = Array.from(document.querySelectorAll('.tt-day-col'));
+      const matchedCol = cols.find(col => {
+        const r = col.getBoundingClientRect();
+        return e.clientX >= r.left && e.clientX <= r.right;
+      });
+      if (matchedCol && matchedCol.dataset.ttDate) {
+        st.targetDate = matchedCol.dataset.ttDate;
+      }
+      const timeLbl = st.blockEl.querySelector('.tt-ev-time');
+      if (timeLbl) timeLbl.textContent = `${minsToHhmm_(st.newStartMins)}–${minsToHhmm_(st.newEndMins)} · ${st.item.sourceLabel}`;
+    }
+  }
+
+  async function onTtDocumentMouseUp() {
+    document.removeEventListener('mousemove', onTtDocumentMouseMove);
+    document.removeEventListener('mouseup', onTtDocumentMouseUp);
+
+    const st = TT_DRAG_STATE;
+    TT_DRAG_STATE = null;
+    if (!st) return;
+
+    if (st.mode === 'create') {
+      if (st.ghostEl) st.ghostEl.classList.add('hidden');
+      const startStr = minsToHhmm_(st.curStartMins);
+      const endStr = minsToHhmm_(st.moved ? st.curEndMins : Math.min(23 * 60, st.curStartMins + 60));
+      openCreateTimetableModal(st.date, startStr, endStr);
+      return;
+    }
+
+    if (!st.moved) return;
+    TT_SUPPRESS_CLICK_ONCE = true;
+    setTimeout(() => { TT_SUPPRESS_CLICK_ONCE = false; }, 120);
+
+    const nextDate = st.targetDate;
+    const nextStart = minsToHhmm_(st.newStartMins);
+    const nextEnd = minsToHhmm_(st.newEndMins);
+
+    if (nextDate === st.item.date && nextStart === st.item.startTime && nextEnd === st.item.endTime) {
+      await loadTimetable();
+      return;
+    }
+
+    const notifyClient = confirm(
+      `已調整【${st.item.title}】至 ${nextDate} ${nextStart}–${nextEnd}。\n\n要唔要同時通知客人？\n（按「確定」＝通知客人；按「取消」＝唔通知客人，只更新日曆）`
+    );
+
+    const cleanNotes = String(st.item.description || '').replace(/\n?\[CMS_META\][\s\S]*$/g, '').trim();
+    const res = await apiPost({
+      action: 'update_timetable_event',
+      token: AUTH_TOKEN,
+      data: {
+        eventId: st.item.eventId,
+        napEventId: st.item.napEventId || '',
+        source: st.item.source || 'main',
+        title: st.item.title,
+        date: nextDate,
+        startTime: nextStart,
+        endTime: nextEnd,
+        phone: st.item.phone || '',
+        email: st.item.email || '',
+        notes: cleanNotes,
+        syncNap: Boolean(st.item.napEventId || st.item.napPrice),
+        napPrice: st.item.napPrice || '900',
+        hasShockwave: Boolean(st.item.hasShockwave),
+        hasExercise: Boolean(st.item.hasExercise),
+        notifyClient: notifyClient
+      }
+    }, '更新預約時間中...');
+
+    if (!res || !res.ok) {
+      alert((res && res.message) || '更新時間失敗');
+    } else {
+      showToast('✅ ' + (res.message || '已更新預約時間'));
+    }
+    await loadTimetable();
+  }
+
+  function onTtEventClick(e, uid) {
+    if (TT_SUPPRESS_CLICK_ONCE) return;
+    if (e.target.closest('button')) return;
+    openTimetableDetailModal(uid);
+  }
+
+  function openCreateTimetableModal(defaultDate = '', defaultStart = '10:00', defaultEnd = '11:00') {
     document.getElementById('form-tt-event').reset();
     document.getElementById('tt-modal-title').textContent = '➕ 新增預約 / 排期';
     document.getElementById('tt-ev-id').value = '';
@@ -1933,8 +1702,8 @@
     document.getElementById('tt-ev-source').value = 'main';
     document.getElementById('tt-ev-source').disabled = false;
     document.getElementById('tt-ev-date').value = defaultDate || TT_ANCHOR_DATE || todayISO();
-    document.getElementById('tt-ev-start').value = '10:00';
-    document.getElementById('tt-ev-end').value = '11:00';
+    document.getElementById('tt-ev-start').value = defaultStart;
+    document.getElementById('tt-ev-end').value = defaultEnd;
     document.getElementById('tt-ev-sync-nap').checked = true;
     document.getElementById('tt-ev-nap-price').value = '900';
     document.getElementById('tt-ev-sw').checked = false;
