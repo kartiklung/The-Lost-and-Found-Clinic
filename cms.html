@@ -981,7 +981,7 @@
       .replace(/'/g, '&#39;');
   }
 
-  const DAILY_BIBLE_VERSES = [
+const DAILY_BIBLE_VERSES = [
     { text: '靠著那加給我力量的，凡事都能做。', ref: '腓立比書 4:13' },
     { text: '喜樂的心乃是良藥；憂傷的靈使骨枯乾。', ref: '箴言 17:22' },
     { text: '你要專心仰賴耶和華，不可倚靠自己的聰明，在你一切所行的事上都要認定他，他必指引你的路。', ref: '箴言 3:5-6' },
@@ -1004,7 +1004,50 @@
     { text: '神賜給我們，不是膽怯的心，乃是剛強、仁愛、謹守的心。', ref: '提摩太後書 1:7' }
   ];
 
+  const PUBLIC_FORM_ENCOURAGEMENT_QUOTES = [
+    '多謝你願意花時間，好好照顧自己嘅身體。',
+    '痛症係身體嘅訊號，我哋一步一步陪你處理。',
+    '休息同修復，同努力一樣咁重要。',
+    '搵返身體應有嘅節奏，慢慢嚟，唔使急。',
+    '每一次處理痛症，都係為將來行得更遠做準備。',
+    '身體比你想像中更有復原力，我哋一齊幫佢一把。',
+    '唔好習慣忍痛，你值得輕鬆啲嘅日常。',
+    '照顧好自己，先有力量去照顧你在乎嘅人。',
+    '今日踏出一步，已經比昨日更靠近無痛生活。',
+    '每個關節同肌肉都想順暢咁郁，畀啲耐性佢。',
+    '物理治療唔係硬頂，而係搵啱方法令身體鬆返。',
+    '你嘅身體一直好努力撐住你，而家輪到我哋幫佢。',
+    '細細步嘅進步，累積起嚟就係好大嘅改變。',
+    '唔使怕問問題，了解自己嘅痛先可以真正改善。',
+    '放鬆緊張嘅地方，生活好多時都會輕省啲。',
+    '康復係一段旅程，唔需要一日就去到終點。',
+    '搵啱發力同保護方法，郁得安心先最緊要。',
+    '你肯嚟處理，本身就已經係好叻嘅決定。',
+    '俾身體一個機會重新適應，好快會見到轉變。',
+    '唔好睇輕日常姿勢同伸展，佢哋決定咗長遠舒服度。',
+    '痛楚唔代表你唔夠堅強，只係身體需要支援。',
+    '我哋一齊搵出根源，而唔係淨係止一時之痛。',
+    '每次練習同調整，都係幫自己儲緊健康本錢。',
+    '無論工作定運動，身體順暢先可以走得更耐。',
+    '接受專業評估同指導，係對自己最負責任嘅做法。',
+    '今日比琴日鬆咗少少，已經好值得肯定。',
+    '唔使同人比較進度，你嘅身體有自己嘅時間表。',
+    '由細微動作開始修正，動作自然會越嚟越順。',
+    '好好呼吸，畀肌肉放低防備，治療會更有效。',
+    '你嘅目標唔止係唔痛，仲係可以放心做返鍾意嘅事。',
+    '有專業方向陪住你，處理痛症會少好多迷惘。',
+    '每一次復診，都係幫身體校準返啱嘅軌道。',
+    '錫住自己雙腳、腰背同膊頭，佢哋陪你行好多路。',
+    '改變未必轟烈，但堅持落去一定會有回報。',
+    '而家就由呢一次預約開始，幫身體重新叉電。'
+  ];
+
   let DAILY_VERSE_CURSOR = 0;
+
+  function isPublicFormActive() {
+    const pubView = document.getElementById('view-public-form');
+    return Boolean(pubView && !pubView.classList.contains('hidden'));
+  }
 
   function getNextLoadingBibleVerse() {
     const v = DAILY_BIBLE_VERSES[DAILY_VERSE_CURSOR % DAILY_BIBLE_VERSES.length];
@@ -1012,16 +1055,39 @@
     return v;
   }
 
-  function renderLoadingVerse(v) {
+  function getNextPublicFormQuote() {
+    const now = new Date();
+    const monthIndex = now.getFullYear() * 12 + now.getMonth();
+    const total = PUBLIC_FORM_ENCOURAGEMENT_QUOTES.length;
+    const baseOffset = (monthIndex * 7) % total;
+
+    const stepKey = 'TLFC_FORM_QUOTE_STEP_' + monthIndex;
+    let step = 0;
+    try {
+      step = (parseInt(sessionStorage.getItem(stepKey) || '0', 10) + 1) % total;
+      sessionStorage.setItem(stepKey, String(step));
+    } catch (e) {
+      step = Math.floor(Math.random() * total);
+    }
+    return PUBLIC_FORM_ENCOURAGEMENT_QUOTES[(baseOffset + step) % total];
+  }
+
+  function renderLoadingQuote(text, ref = '') {
     const vEl = document.getElementById('loading-verse');
-    if (!vEl || !v) return;
-    vEl.innerHTML = `<div class="text-slate-700">「${escHtml(v.text)}」</div><div class="text-[11px] text-sky-700 font-semibold mt-1">— ${escHtml(v.ref || '')}</div>`;
+    if (!vEl || !text) return;
+    vEl.innerHTML = `<div class="text-slate-700">「${escHtml(text)}」</div>` +
+      (ref ? `<div class="text-[11px] text-sky-700 font-semibold mt-1">— ${escHtml(ref)}</div>` : '');
     vEl.classList.remove('hidden');
   }
 
   function showLoading(msg) {
     document.getElementById('loading-text').textContent = msg || '載入中，請稍候...';
-    renderLoadingVerse(getNextLoadingBibleVerse());
+    if (isPublicFormActive()) {
+      renderLoadingQuote(getNextPublicFormQuote(), '');
+    } else {
+      const v = getNextLoadingBibleVerse();
+      renderLoadingQuote(v.text, v.ref);
+    }
     document.getElementById('loading-overlay').classList.remove('hidden');
   }
   function hideLoading() { document.getElementById('loading-overlay').classList.add('hidden'); }
