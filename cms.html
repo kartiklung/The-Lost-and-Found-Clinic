@@ -149,7 +149,6 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
-          <div id="tt-legend" class="flex flex-wrap items-center gap-3 text-xs mr-2"></div>
           <button type="button" onclick="openCreateExerciseModal()"
             class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-lg text-xs font-bold shadow-sm transition">
             + 加 Exercise (30m)
@@ -163,7 +162,7 @@
       </div>
 
       <div class="grid lg:grid-cols-12 gap-3 items-start">
-        <aside class="lg:col-span-2 bg-white rounded-xl border border-sky-100 p-3 shadow-sm space-y-2.5">
+        <aside class="lg:col-span-2 bg-white rounded-xl border border-sky-100 p-3 shadow-sm space-y-3">
           <div class="flex items-center justify-between">
             <button type="button" onclick="shiftMiniMonth(-1)" class="px-1.5 py-1 rounded hover:bg-slate-100 text-xs font-bold">‹</button>
             <div id="tt-mini-month-label" class="text-xs font-bold brand-text"></div>
@@ -173,12 +172,19 @@
             <div>M</div><div>T</div><div>W</div><div>T</div><div>F</div><div>S</div><div>S</div>
           </div>
           <div id="tt-mini-grid" class="grid grid-cols-7 gap-0.5 text-center text-[11px]"></div>
+
+          <!-- Calendar 選項放左邊日曆下面 -->
+          <div class="pt-2.5 border-t border-slate-100 space-y-1.5">
+            <div class="text-[10px] font-bold uppercase text-slate-400">Calendars</div>
+            <div id="tt-legend" class="flex flex-col gap-1.5 text-xs"></div>
+          </div>
+
           <div class="pt-2 border-t border-slate-100 text-[10px] text-slate-500 space-y-1">
             <div>Range: <strong id="tt-range-label" class="text-slate-700 block"></strong></div>
             <div id="tt-count" class="font-semibold">0 items</div>
           </div>
           <div class="pt-2 border-t border-slate-100 text-[10px] text-slate-400 leading-relaxed">
-            💡 7 日視圖預設由星期一開始；✅ 代表已到達／已付費；過去日子或已過時段會變淺色；空白格拖拉可開新預約。
+            💡 7 日視圖預設由星期一開始；過去日子或已過時段會變淺色；空白格拖拉可開新預約；撳預約可按 <strong>Arrive</strong> 直出收據。
           </div>
         </aside>
 
@@ -438,15 +444,15 @@
         </div>
         <div>
           <label class="text-xs text-slate-600 font-semibold">*End</label>
-          <input id="tt-ev-end" type="time" required class="w-full border rounded-lg px-2.5 py-2 mt-1 font-mono" />
+          <input id="tt-ev-end" type="time" required onchange="onTtEndTimeChange()" class="w-full border rounded-lg px-2.5 py-2 mt-1 font-mono" />
         </div>
       </div>
 
-      <!-- 同時加 Exercise 落 Eddie Exercise（格式：E 幾點到達的case case） -->
+      <!-- 附加 Exercise Session -->
       <div id="tt-add-eddie-box" class="bg-emerald-50/80 border border-emerald-200 rounded-xl p-3 space-y-2.5">
         <label class="flex items-center gap-2 text-xs font-bold text-emerald-950 cursor-pointer">
           <input id="tt-ev-add-eddie" type="checkbox" onchange="toggleAddEddieInputs()" />
-          <span>同時加 Exercise 落 Eddie Exercise（格式：<code>E {到達時間} {case}</code>）</span>
+          <span>附加 Exercise Session（同步 Eddie Exercise：<code>E {到達時間} {case}</code>）</span>
         </label>
         <div id="tt-eddie-fields" class="hidden grid grid-cols-3 gap-2 text-xs">
           <div>
@@ -458,7 +464,7 @@
             <input id="tt-ev-eddie-start" type="time" onchange="onEddieStartChange()" class="w-full border rounded-lg px-2 py-1.5 mt-0.5 bg-white font-mono" />
           </div>
           <div>
-            <span class="text-slate-600 block">Exercise 結束</span>
+            <span class="text-slate-600 block">Exercise 結束 (+30m)</span>
             <input id="tt-ev-eddie-end" type="time" class="w-full border rounded-lg px-2 py-1.5 mt-0.5 bg-white font-mono" />
           </div>
         </div>
@@ -1130,6 +1136,7 @@
   let LAST_SEARCH_PATIENTS = [];
   let FILTER_DUPLICATES_ONLY = false;
   let TX_CACHE_MAP = {};
+  let TX_IS_SUBMITTING = false;
   let PRICING_CONFIG = {
     services: [
       { name: 'Physiotherapy consultation and treatment', price: 900 }
@@ -1866,8 +1873,8 @@
       return `
         <label class="inline-flex items-center gap-1.5 font-semibold text-slate-700 cursor-pointer select-none">
           <input type="checkbox" ${checked} onchange="toggleTimetableSource('${d.key}', this.checked)" class="rounded" />
-          <span class="w-2.5 h-2.5 rounded-full inline-block" style="background:${escHtml(col)}"></span>
-          <span>${escHtml(d.name)}</span>
+          <span class="w-2.5 h-2.5 rounded-full inline-block shrink-0" style="background:${escHtml(col)}"></span>
+          <span class="truncate">${escHtml(d.name)}</span>
         </label>
       `;
     }).join('');
@@ -2000,9 +2007,6 @@
 
         const isPastEvent = isPastDay || (isTodayCol && box.eMin <= nowMins);
         const pastCls = isPastEvent ? 'opacity-45 saturate-50' : 'opacity-100';
-        const doneBadge = it.isCompleted
-          ? `<span title="已完成（已到達／已付費）" class="shrink-0 inline-flex items-center justify-center w-3.5 h-3.5 rounded-full bg-emerald-600 text-white text-[8px] font-bold">✓</span>`
-          : '';
 
         const titleText = escHtml(it.title);
         const titleHtml = it._linkedPatientId
@@ -2017,10 +2021,7 @@
             onclick="onTtEventClick(event, '${escHtml(it._uid)}')"
             class="tt-event-block ${pastCls} absolute rounded px-1 py-0.5 shadow-xs overflow-hidden cursor-grab active:cursor-grabbing hover:opacity-100 hover:brightness-95 transition border border-black/10 select-none"
             style="top:${topPx}px; height:${heightPx}px; left:calc(${leftPct}% + 1px); width:calc(${widthPct}% - 2px); background-color:${escHtml(calCol)}24; border-left:3px solid ${escHtml(calCol)};">
-            <div class="flex items-center gap-1 min-w-0">
-              ${doneBadge}
-              <div class="min-w-0 flex-1">${titleHtml}</div>
-            </div>
+            ${titleHtml}
             <div class="tt-ev-time text-[9px] font-mono text-slate-700 leading-tight truncate">${escHtml(it.startTime)}–${escHtml(it.endTime)}</div>
             <div onmousedown="event.stopPropagation(); onTtEventMouseDown(event, '${escHtml(it._uid)}', 'resize')"
               title="拖拉底部調整時長"
@@ -2264,26 +2265,29 @@
     openTimetableDetailModal(uid);
   }
 
+  function syncEddieDefaultsFromBooking_(startVal, endVal) {
+    const s = startVal || '14:00';
+    const e = endVal || addMinsToHhmm_(s, 60);
+    document.getElementById('tt-ev-arrival-time').value = s;
+    document.getElementById('tt-ev-eddie-start').value = e;
+    document.getElementById('tt-ev-eddie-end').value = addMinsToHhmm_(e, 30);
+  }
+
   function toggleAddEddieInputs() {
     const enabled = document.getElementById('tt-ev-add-eddie').checked;
     document.getElementById('tt-eddie-fields').classList.toggle('hidden', !enabled);
     if (enabled) {
-      const apptStart = document.getElementById('tt-ev-start').value || '14:00';
-      if (!document.getElementById('tt-ev-arrival-time').value) {
-        document.getElementById('tt-ev-arrival-time').value = apptStart;
-      }
-      if (!document.getElementById('tt-ev-eddie-start').value) {
-        const eStart = addMinsToHhmm_(apptStart, -30);
-        document.getElementById('tt-ev-eddie-start').value = eStart;
-        document.getElementById('tt-ev-eddie-end').value = addMinsToHhmm_(eStart, 60);
-      }
+      syncEddieDefaultsFromBooking_(
+        document.getElementById('tt-ev-start').value,
+        document.getElementById('tt-ev-end').value
+      );
     }
   }
 
   function onEddieStartChange() {
     const eStart = document.getElementById('tt-ev-eddie-start').value;
-    if (eStart && !document.getElementById('tt-ev-eddie-end').value) {
-      document.getElementById('tt-ev-eddie-end').value = addMinsToHhmm_(eStart, 60);
+    if (eStart) {
+      document.getElementById('tt-ev-eddie-end').value = addMinsToHhmm_(eStart, 30);
     }
   }
 
@@ -2300,10 +2304,7 @@
     document.getElementById('tt-ev-end').value = defaultSource === 'eddie' ? addMinsToHhmm_(defaultStart, 30) : defaultEnd;
     document.getElementById('tt-ev-add-eddie').checked = false;
     document.getElementById('tt-eddie-fields').classList.add('hidden');
-    document.getElementById('tt-ev-arrival-time').value = defaultStart;
-    const eStart = addMinsToHhmm_(defaultStart, -30);
-    document.getElementById('tt-ev-eddie-start').value = eStart;
-    document.getElementById('tt-ev-eddie-end').value = addMinsToHhmm_(eStart, 60);
+    syncEddieDefaultsFromBooking_(defaultStart, defaultEnd);
     document.getElementById('tt-ev-notify').checked = false;
     document.getElementById('tt-arrive-bar').classList.add('hidden');
     document.getElementById('btn-tt-delete').classList.add('hidden');
@@ -2329,11 +2330,25 @@
   function onTtStartTimeChange() {
     const src = document.getElementById('tt-ev-source').value;
     const sVal = document.getElementById('tt-ev-start').value;
+    const eVal = document.getElementById('tt-ev-end').value;
     if (src === 'eddie' && sVal) {
       document.getElementById('tt-ev-end').value = addMinsToHhmm_(sVal, 30);
     }
-    if (sVal && !document.getElementById('tt-ev-arrival-time').value) {
+    if (sVal) {
       document.getElementById('tt-ev-arrival-time').value = sVal;
+      if (!document.getElementById('tt-ev-eddie-start').value) {
+        const baseE = eVal || addMinsToHhmm_(sVal, 60);
+        document.getElementById('tt-ev-eddie-start').value = baseE;
+        document.getElementById('tt-ev-eddie-end').value = addMinsToHhmm_(baseE, 30);
+      }
+    }
+  }
+
+  function onTtEndTimeChange() {
+    const eVal = document.getElementById('tt-ev-end').value;
+    if (eVal) {
+      document.getElementById('tt-ev-eddie-start').value = eVal;
+      document.getElementById('tt-ev-eddie-end').value = addMinsToHhmm_(eVal, 30);
     }
   }
 
@@ -2365,10 +2380,7 @@
     document.getElementById('tt-ev-notes').value = cleanNotes;
     document.getElementById('tt-ev-add-eddie').checked = false;
     document.getElementById('tt-eddie-fields').classList.add('hidden');
-    document.getElementById('tt-ev-arrival-time').value = it.startTime || '';
-    const eStart = addMinsToHhmm_(it.startTime || '14:00', -30);
-    document.getElementById('tt-ev-eddie-start').value = eStart;
-    document.getElementById('tt-ev-eddie-end').value = addMinsToHhmm_(eStart, 60);
+    syncEddieDefaultsFromBooking_(it.startTime, it.endTime);
     document.getElementById('tt-ev-notify').checked = false;
 
     document.getElementById('tt-add-eddie-box').classList.toggle('hidden', it.source !== 'main');
@@ -2397,7 +2409,6 @@
         it.title = res.title || ('✓ ' + it.title);
       }
     }
-    it.isCompleted = true;
 
     closeTimetableModal();
     renderTimetableGrid_();
@@ -3554,107 +3565,114 @@
 
   async function submitTransaction(e) {
     e.preventDefault();
-    const editTxId = document.getElementById('tx-edit-id').value.trim();
-    const pid = document.getElementById('tx-patient-id').value;
-    if (!pid) return alert('請先從搜尋下拉選單點選一位病人');
-    const pm = document.getElementById('val-tx-method').value;
-    if (!pm) return alert('請選擇付款方式');
+    if (TX_IS_SUBMITTING) return;
+    TX_IS_SUBMITTING = true;
 
-    let preOpenedPopup = null;
-    if (TX_AUTO_PDF) {
-      preOpenedPopup = window.open('about:blank', '_blank');
-    }
+    try {
+      const editTxId = document.getElementById('tx-edit-id').value.trim();
+      const pid = document.getElementById('tx-patient-id').value;
+      if (!pid) return alert('請先從搜尋下拉選單點選一位病人');
+      const pm = document.getElementById('val-tx-method').value;
+      if (!pm) return alert('請選擇付款方式');
 
-    const orig = Math.max(0, Number(document.getElementById('tx-orig').value || 900));
-    const hasEx = document.getElementById('val-tx-ex').value === 'Yes';
-    const exFee = hasEx ? 150 : 0;
-    const patientPrice = Math.max(0, Number(document.getElementById('tx-patient-price').value || 0));
-    const discount = Math.max(0, (orig + exFee) - patientPrice);
-
-    const dSel = document.getElementById('tx-discount-select');
-    const dOpt = dSel.options[dSel.selectedIndex];
-    const discLabel = (dSel.value !== '' && dOpt) ? dOpt.textContent : '';
-    const dxVal = document.getElementById('tx-dx').value.trim();
-    const rawNotes = document.getElementById('tx-notes').value.trim();
-    const combinedNotes = [discLabel, rawNotes].filter(Boolean).join(' | ');
-
-    const linkedStart = document.getElementById('tx-linked-appt-start').value.trim();
-    const linkedEnd = document.getElementById('tx-linked-appt-end').value.trim();
-
-    const data = {
-      Date: document.getElementById('tx-date').value,
-      Appointment_Date: document.getElementById('tx-appt-date').value || document.getElementById('tx-date').value,
-      Patient_ID: pid,
-      Patient_Name: document.getElementById('tx-patient-name').value,
-      Service_Type: document.getElementById('tx-service').value,
-      Original_Fee: orig,
-      Discount: discount,
-      Patient_Price: patientPrice,
-      Dx: dxVal,
-      Has_Exercise: hasEx,
-      Payment_Method: pm,
-      Use_NAP: document.getElementById('val-tx-nap').value === 'Yes',
-      Shockwave: document.getElementById('val-tx-sw').value === 'Yes',
-      Use_Coach: document.getElementById('val-tx-coach').value === 'Yes',
-      Notes: combinedNotes,
-      Appt_Date: linkedStart ? (document.getElementById('tx-appt-date').value || document.getElementById('tx-date').value) : '',
-      Appt_Start_Time: linkedStart,
-      Appt_End_Time: linkedEnd,
-      Main_Event_Id: document.getElementById('tx-linked-main-event-id').value.trim(),
-      NAP_Event_Id: document.getElementById('tx-linked-nap-event-id').value.trim()
-    };
-    if (editTxId) data.Tx_ID = editTxId;
-
-    const actionName = editTxId ? 'update_transaction' : 'save_transaction';
-    const loadLabel = TX_AUTO_PDF
-      ? (editTxId ? '正在更新單據並生成 PDF 收據...' : '正在入數並生成 PDF 收據...')
-      : (editTxId ? '正在更新單據及重新計算拆帳...' : '正在入數及計算拆帳...');
-
-    const res = await apiPost({ action: actionName, token: AUTH_TOKEN, data, generatePdf: TX_AUTO_PDF }, loadLabel);
-    if (!res.ok) {
-      if (preOpenedPopup) preOpenedPopup.close();
-      return alert(res.message || '儲存失敗');
-    }
-
-    if (dxVal) {
-      const pIdx = ALL_PATIENTS_CACHE.findIndex(p => p.Patient_ID === pid);
-      if (pIdx !== -1) ALL_PATIENTS_CACHE[pIdx].Medical_Notes = dxVal;
-      if (CURRENT_PATIENT && CURRENT_PATIENT.Patient_ID === pid) {
-        CURRENT_PATIENT.Medical_Notes = dxVal;
-        document.getElementById('det-notes').textContent = [dxVal, CURRENT_PATIENT.Injury_Location].filter(Boolean).join(' · ') || '-';
+      let preOpenedPopup = null;
+      if (TX_AUTO_PDF) {
+        preOpenedPopup = window.open('about:blank', '_blank');
       }
-    }
 
-    closeTxModal();
+      const orig = Math.max(0, Number(document.getElementById('tx-orig').value || 900));
+      const hasEx = document.getElementById('val-tx-ex').value === 'Yes';
+      const exFee = hasEx ? 150 : 0;
+      const patientPrice = Math.max(0, Number(document.getElementById('tx-patient-price').value || 0));
+      const discount = Math.max(0, (orig + exFee) - patientPrice);
 
-    if (TX_AUTO_PDF) {
-      if (res.pdfBase64) {
-        openPdfFromBase64(res.pdfBase64, preOpenedPopup);
-        showToast(editTxId ? `✅ 已更新並開啟 PDF (${res.txId})` : `✅ 已入數並開啟 PDF (${res.txId})`);
-      } else if (res.receiptUrl) {
-        if (preOpenedPopup && !preOpenedPopup.closed) preOpenedPopup.location.href = res.receiptUrl;
-        else window.open(res.receiptUrl, '_blank');
-        showToast(`✅ 已完成並開啟 PDF (${res.txId})`);
-      } else {
+      const dSel = document.getElementById('tx-discount-select');
+      const dOpt = dSel.options[dSel.selectedIndex];
+      const discLabel = (dSel.value !== '' && dOpt) ? dOpt.textContent : '';
+      const dxVal = document.getElementById('tx-dx').value.trim();
+      const rawNotes = document.getElementById('tx-notes').value.trim();
+      const combinedNotes = [discLabel, rawNotes].filter(Boolean).join(' | ');
+
+      const linkedStart = document.getElementById('tx-linked-appt-start').value.trim();
+      const linkedEnd = document.getElementById('tx-linked-appt-end').value.trim();
+
+      const data = {
+        Date: document.getElementById('tx-date').value,
+        Appointment_Date: document.getElementById('tx-appt-date').value || document.getElementById('tx-date').value,
+        Patient_ID: pid,
+        Patient_Name: document.getElementById('tx-patient-name').value,
+        Service_Type: document.getElementById('tx-service').value,
+        Original_Fee: orig,
+        Discount: discount,
+        Patient_Price: patientPrice,
+        Dx: dxVal,
+        Has_Exercise: hasEx,
+        Payment_Method: pm,
+        Use_NAP: document.getElementById('val-tx-nap').value === 'Yes',
+        Shockwave: document.getElementById('val-tx-sw').value === 'Yes',
+        Use_Coach: document.getElementById('val-tx-coach').value === 'Yes',
+        Notes: combinedNotes,
+        Appt_Date: linkedStart ? (document.getElementById('tx-appt-date').value || document.getElementById('tx-date').value) : '',
+        Appt_Start_Time: linkedStart,
+        Appt_End_Time: linkedEnd,
+        Main_Event_Id: document.getElementById('tx-linked-main-event-id').value.trim(),
+        NAP_Event_Id: document.getElementById('tx-linked-nap-event-id').value.trim()
+      };
+      if (editTxId) data.Tx_ID = editTxId;
+
+      const actionName = editTxId ? 'update_transaction' : 'save_transaction';
+      const loadLabel = TX_AUTO_PDF
+        ? (editTxId ? '正在更新單據並生成 PDF 收據...' : '正在入數並生成 PDF 收據...')
+        : (editTxId ? '正在更新單據及重新計算拆帳...' : '正在入數及計算拆帳...');
+
+      const res = await apiPost({ action: actionName, token: AUTH_TOKEN, data, generatePdf: TX_AUTO_PDF }, loadLabel);
+      if (!res.ok) {
         if (preOpenedPopup) preOpenedPopup.close();
-        alert(res.pdfError || '單據已儲存，但 PDF 生成失敗，可按「生成 PDF」重試。');
+        return alert(res.message || '儲存失敗');
       }
-    } else {
-      showToast(editTxId ? `✅ 已更新單據 (${res.txId})` : `✅ 已入數 (${res.txId})`);
-    }
 
-    if (!document.getElementById('section-timetable').classList.contains('hidden')) {
-      loadTimetable();
-    }
-    if (!document.getElementById('section-accounting').classList.contains('hidden')) {
-      loadAccounting(false);
-    }
-    if (CURRENT_PATIENT && CURRENT_PATIENT.Patient_ID === pid) {
-      if (!document.getElementById('admin-patient-detail').classList.contains('hidden')) {
-        switchDetailTab('tx', true);
-      } else if (CURRENT_PATIENT_DATA) {
-        CURRENT_PATIENT_DATA.transactions = null;
+      if (dxVal) {
+        const pIdx = ALL_PATIENTS_CACHE.findIndex(p => p.Patient_ID === pid);
+        if (pIdx !== -1) ALL_PATIENTS_CACHE[pIdx].Medical_Notes = dxVal;
+        if (CURRENT_PATIENT && CURRENT_PATIENT.Patient_ID === pid) {
+          CURRENT_PATIENT.Medical_Notes = dxVal;
+          document.getElementById('det-notes').textContent = [dxVal, CURRENT_PATIENT.Injury_Location].filter(Boolean).join(' · ') || '-';
+        }
       }
+
+      closeTxModal();
+
+      if (TX_AUTO_PDF) {
+        if (res.pdfBase64) {
+          openPdfFromBase64(res.pdfBase64, preOpenedPopup);
+          showToast(editTxId ? `✅ 已更新並開啟 PDF (${res.txId})` : `✅ 已入數並開啟 PDF (${res.txId})`);
+        } else if (res.receiptUrl) {
+          if (preOpenedPopup && !preOpenedPopup.closed) preOpenedPopup.location.href = res.receiptUrl;
+          else window.open(res.receiptUrl, '_blank');
+          showToast(`✅ 已完成並開啟 PDF (${res.txId})`);
+        } else {
+          if (preOpenedPopup) preOpenedPopup.close();
+          alert(res.pdfError || '單據已儲存，但 PDF 生成失敗，可按「生成 PDF」重試。');
+        }
+      } else {
+        showToast(editTxId ? `✅ 已更新單據 (${res.txId})` : `✅ 已入數 (${res.txId})`);
+      }
+
+      if (!document.getElementById('section-timetable').classList.contains('hidden')) {
+        loadTimetable();
+      }
+      if (!document.getElementById('section-accounting').classList.contains('hidden')) {
+        loadAccounting(false);
+      }
+      if (CURRENT_PATIENT && CURRENT_PATIENT.Patient_ID === pid) {
+        if (!document.getElementById('admin-patient-detail').classList.contains('hidden')) {
+          switchDetailTab('tx', true);
+        } else if (CURRENT_PATIENT_DATA) {
+          CURRENT_PATIENT_DATA.transactions = null;
+        }
+      }
+    } finally {
+      TX_IS_SUBMITTING = false;
     }
   }
 
