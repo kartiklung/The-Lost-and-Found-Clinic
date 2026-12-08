@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <html lang="zh-HK">
 <head>
-  
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>CMS – The Lost and Found Clinic</title>
@@ -95,7 +94,7 @@
         <img id="admin-logo" src="" alt="Logo" class="h-10 rounded-lg bg-white p-0.5" />
         <div>
           <div class="font-bold leading-tight">The Lost and Found Clinic</div>
-          <div class="text-xs text-sky-200">悠也治療中心 · CMS Phase 2</div>
+          <div class="text-xs text-sky-200">悠也治療中心 · CMS</div>
         </div>
       </div>
 
@@ -105,6 +104,9 @@
         </button>
         <button id="nav-btn-accounting" onclick="switchMainSection('accounting')" class="px-3 py-1.5 rounded-lg text-white/90 hover:bg-white/10 font-semibold transition">
           💰 Accounting
+        </button>
+        <button id="nav-btn-timetable" onclick="switchMainSection('timetable')" class="px-3 py-1.5 rounded-lg text-white/90 hover:bg-white/10 font-semibold transition">
+          📅 Timetable
         </button>
       </div>
 
@@ -239,6 +241,39 @@
             <button onclick="switchDetailTab('notes')" id="tab-btn-notes" class="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-600">Clinical Notes</button>
           </div>
           <div id="detail-tab-content" class="text-sm text-slate-600"></div>
+        </div>
+      </section>
+    </div>
+
+    <div id="section-timetable" class="hidden space-y-6">
+      <div class="bg-white rounded-xl border border-sky-100 p-4 shadow-sm flex flex-wrap items-end justify-between gap-3">
+        <div class="flex flex-wrap items-end gap-3">
+          <div>
+            <label class="text-xs text-slate-500 font-semibold block">Start Date</label>
+            <input id="tt-start" type="date" class="border rounded-lg px-3 py-1.5 text-sm mt-1" />
+          </div>
+          <div>
+            <label class="text-xs text-slate-500 font-semibold block">End Date</label>
+            <input id="tt-end" type="date" class="border rounded-lg px-3 py-1.5 text-sm mt-1" />
+          </div>
+          <button onclick="loadTimetable()" class="brand-bg text-white px-4 py-2 rounded-lg text-sm font-semibold">
+            Load Timetable
+          </button>
+          <div class="flex gap-1.5 text-xs">
+            <button onclick="setTimetableRange('today')" class="px-2.5 py-2 bg-slate-100 hover:bg-slate-200 rounded-lg font-medium">Today</button>
+            <button onclick="setTimetableRange('week')" class="px-2.5 py-2 bg-sky-50 text-[#163a70] hover:bg-sky-100 rounded-lg font-semibold">Next 7 Days</button>
+          </div>
+        </div>
+        <div id="tt-warnings" class="text-xs text-amber-700 font-medium"></div>
+      </div>
+
+      <section class="bg-white rounded-xl border border-sky-100 shadow-sm overflow-hidden">
+        <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+          <h2 class="font-bold brand-text">Clinic Timetable (Main Booking · NAP Kartik · Eddie Exercise)</h2>
+          <span id="tt-count" class="text-xs text-slate-500 font-semibold">0 items</span>
+        </div>
+        <div id="tt-list" class="p-4 space-y-2.5 text-sm">
+          <div class="text-slate-400 text-center py-6">請揀日期範圍載入 Timetable。</div>
         </div>
       </section>
     </div>
@@ -981,7 +1016,7 @@
       .replace(/'/g, '&#39;');
   }
 
-const DAILY_BIBLE_VERSES = [
+  const DAILY_BIBLE_VERSES = [
     { text: '靠著那加給我力量的，凡事都能做。', ref: '腓立比書 4:13' },
     { text: '喜樂的心乃是良藥；憂傷的靈使骨枯乾。', ref: '箴言 17:22' },
     { text: '你要專心仰賴耶和華，不可倚靠自己的聰明，在你一切所行的事上都要認定他，他必指引你的路。', ref: '箴言 3:5-6' },
@@ -1421,20 +1456,89 @@ const DAILY_BIBLE_VERSES = [
 
   function switchMainSection(sec) {
     document.getElementById('section-patients').classList.toggle('hidden', sec !== 'patients');
+    document.getElementById('section-timetable').classList.toggle('hidden', sec !== 'timetable');
     document.getElementById('section-accounting').classList.toggle('hidden', sec !== 'accounting');
-    document.getElementById('nav-btn-patients').className = sec === 'patients'
-      ? 'px-3 py-1.5 rounded-lg bg-white text-[#163a70] font-bold shadow-sm transition'
-      : 'px-3 py-1.5 rounded-lg text-white/90 hover:bg-white/10 font-semibold transition';
-    document.getElementById('nav-btn-accounting').className = sec === 'accounting'
-      ? 'px-3 py-1.5 rounded-lg bg-white text-[#163a70] font-bold shadow-sm transition'
-      : 'px-3 py-1.5 rounded-lg text-white/90 hover:bg-white/10 font-semibold transition';
 
-    if (sec === 'accounting') {
+    const activeCls = 'px-3 py-1.5 rounded-lg bg-white text-[#163a70] font-bold shadow-sm transition';
+    const idleCls = 'px-3 py-1.5 rounded-lg text-white/90 hover:bg-white/10 font-semibold transition';
+
+    document.getElementById('nav-btn-patients').className = sec === 'patients' ? activeCls : idleCls;
+    document.getElementById('nav-btn-timetable').className = sec === 'timetable' ? activeCls : idleCls;
+    document.getElementById('nav-btn-accounting').className = sec === 'accounting' ? activeCls : idleCls;
+
+    if (sec === 'timetable') {
+      if (!document.getElementById('tt-start').value) setTimetableRange('today');
+      else loadTimetable();
+    } else if (sec === 'accounting') {
       if (!document.getElementById('acc-start').value) setAccRange('month');
       else loadAccounting();
     } else {
       showPatientList();
     }
+  }
+
+  function setTimetableRange(mode) {
+    const now = new Date();
+    const sEl = document.getElementById('tt-start');
+    const eEl = document.getElementById('tt-end');
+    const t = todayISO();
+    if (mode === 'today') {
+      sEl.value = t;
+      eEl.value = t;
+    } else {
+      const later = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 6);
+      const endStr = `${later.getFullYear()}-${String(later.getMonth() + 1).padStart(2, '0')}-${String(later.getDate()).padStart(2, '0')}`;
+      sEl.value = t;
+      eEl.value = endStr;
+    }
+    loadTimetable();
+  }
+
+  async function loadTimetable() {
+    const startDate = document.getElementById('tt-start').value;
+    const endDate = document.getElementById('tt-end').value;
+    if (!startDate || !endDate) return;
+
+    const res = await apiPost({ action: 'get_timetable', token: AUTH_TOKEN, startDate, endDate }, '讀取 Timetable 日曆中...');
+    const listEl = document.getElementById('tt-list');
+    const warnEl = document.getElementById('tt-warnings');
+    const countEl = document.getElementById('tt-count');
+
+    if (!res || !res.ok) {
+      listEl.innerHTML = `<div class="text-red-600 text-center py-6">${escHtml((res && res.message) || '讀取失敗')}</div>`;
+      return;
+    }
+
+    warnEl.textContent = Array.isArray(res.warnings) && res.warnings.length ? res.warnings.join(' · ') : '';
+    const items = res.items || [];
+    countEl.textContent = `${items.length} items`;
+
+    if (!items.length) {
+      listEl.innerHTML = `<div class="text-slate-400 text-center py-6">呢段日期暫時未有預約或排期紀錄。</div>`;
+      return;
+    }
+
+    const badgeMap = {
+      main: 'bg-sky-100 text-[#163a70] border-sky-200',
+      nap: 'bg-amber-100 text-amber-800 border-amber-200',
+      eddie: 'bg-emerald-100 text-emerald-800 border-emerald-200'
+    };
+
+    listEl.innerHTML = items.map(it => {
+      const bCls = badgeMap[it.source] || 'bg-slate-100 text-slate-700 border-slate-200';
+      return `
+        <div class="border border-slate-200/80 rounded-xl p-3.5 bg-white flex flex-wrap items-start justify-between gap-3">
+          <div class="space-y-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="font-mono text-xs font-bold text-slate-700">${escHtml(it.date)} ${escHtml(it.startTime)}–${escHtml(it.endTime)}</span>
+              <span class="px-2 py-0.5 text-[11px] font-bold rounded border ${bCls}">${escHtml(it.sourceLabel)}</span>
+              <span class="font-bold text-slate-900">${escHtml(it.title)}</span>
+            </div>
+            ${it.description ? `<div class="text-xs text-slate-500 whitespace-pre-line">${escHtml(it.description)}</div>` : ''}
+          </div>
+        </div>
+      `;
+    }).join('');
   }
 
   async function doLogin() {
