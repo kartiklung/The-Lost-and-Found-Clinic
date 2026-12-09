@@ -153,10 +153,6 @@
             class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-lg text-xs font-bold shadow-sm transition">
             + 加 Exercise (30m)
           </button>
-          <button type="button" onclick="openCreateTimetableModal()"
-            class="brand-sky-bg text-white px-3.5 py-1.5 rounded-lg text-xs font-bold shadow-sm transition">
-            + Add Booking
-          </button>
           <span id="tt-warnings" class="text-xs text-amber-700 font-medium"></span>
         </div>
       </div>
@@ -182,6 +178,14 @@
             <div>Range: <strong id="tt-range-label" class="text-slate-700 block"></strong></div>
             <div id="tt-count" class="font-semibold">0 items</div>
           </div>
+
+          <div class="pt-2 border-t border-slate-100">
+            <button type="button" onclick="openCreateTimetableModal()"
+              class="w-full brand-sky-bg text-white py-2.5 px-3 rounded-xl text-xs font-bold shadow-sm transition flex items-center justify-center gap-1.5">
+              <span>+ Add Booking</span>
+            </button>
+          </div>
+
           <div class="pt-2 border-t border-slate-100 text-[10px] text-slate-400 leading-relaxed">
             💡 7 日視圖預設由星期一開始；過去日子或已過時段會變淺色；空白格拖拉可開新預約；撳預約可按 <strong>Arrive</strong> 直出收據。
           </div>
@@ -404,7 +408,7 @@
     <div id="tt-arrive-bar" class="hidden bg-emerald-50 border border-emerald-200 rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-2">
       <div>
         <div class="text-xs font-bold text-emerald-900">客人已到達診所？</div>
-        <div class="text-[11px] text-emerald-700">標記到達並直接開 Payment 揀折扣／S／E 出單同步 NAP</div>
+        <div class="text-[11px] text-emerald-700">標記綠色 ✅ 到達並直接開 Payment 揀折扣／S／E 出單同步 NAP</div>
       </div>
       <button type="button" onclick="arriveAndOpenPayment()"
         class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shadow-sm transition">
@@ -416,6 +420,24 @@
       <input type="hidden" id="tt-ev-uid" value="" />
       <input type="hidden" id="tt-ev-id" value="" />
       <input type="hidden" id="tt-ev-nap-id" value="" />
+      <input type="hidden" id="tt-patient-id" value="" />
+
+      <!-- 搜尋並選取病人（打姓名／常用稱呼／電話／HKID／ID 即出下拉） -->
+      <div class="relative" id="tt-patient-search-box">
+        <div class="flex items-center justify-between gap-2">
+          <label class="text-xs text-slate-700 font-semibold">🔍 搜尋病人（打名、電話、HKID 或 ID 自動出類近）</label>
+          <span id="tt-selected-patient-badge" class="text-xs font-semibold text-emerald-700"></span>
+        </div>
+        <input id="tt-patient-search" type="text" autocomplete="off"
+          placeholder="一路打姓名、常用稱呼、電話或 HKID，下面會出類近病人..."
+          oninput="handleTtPatientSearchInput()"
+          onfocus="renderTtPatientDropdown()"
+          class="w-full border border-sky-200 rounded-lg px-3 py-2 mt-1 bg-sky-50/30 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-400" />
+        <div id="tt-patient-dropdown" class="hidden absolute left-0 right-0 top-full mt-1 bg-white rounded-xl shadow-2xl border border-sky-200 overflow-hidden z-50 max-h-56 overflow-y-auto"></div>
+      </div>
+
+      <!-- 選中病人後即時顯示其基本及臨床資料 -->
+      <div id="tt-patient-info-card" class="hidden bg-sky-50/80 border border-sky-200 rounded-xl p-3 text-xs space-y-1.5"></div>
 
       <div class="grid grid-cols-2 gap-3">
         <div>
@@ -486,7 +508,7 @@
 
       <div>
         <label class="text-xs text-slate-600 font-semibold">Notes / Description</label>
-        <textarea id="tt-ev-notes" rows="3" placeholder="預約備註或資料..." class="w-full border rounded-lg px-3 py-2 mt-1"></textarea>
+        <textarea id="tt-ev-notes" rows="2" placeholder="預約備註或資料..." class="w-full border rounded-lg px-3 py-2 mt-1"></textarea>
       </div>
 
       <div class="bg-sky-50 border border-sky-200 rounded-xl p-3 flex items-center justify-between gap-2">
@@ -513,7 +535,7 @@
   </div>
 </div>
 
-<!-- 3. ADD / EDIT PATIENT MODAL -->
+  <!-- 3. ADD / EDIT PATIENT MODAL -->
 <div id="modal-patient" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
   <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[92vh] overflow-y-auto p-6 shadow-2xl border border-sky-100">
     <div class="flex justify-between items-center mb-4 pb-3 border-b border-slate-100">
@@ -1127,6 +1149,7 @@
 <div id="toast-box" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-[#163a70] text-white px-5 py-3 rounded-xl shadow-xl text-sm font-semibold">
   <span id="toast-text">✅ 你已經 Copy 咗啦！</span>
 </div>
+
 <script>
   let AUTH_TOKEN = localStorage.getItem('TLFC_CMS_TOKEN') || '';
   let ALL_PATIENTS_CACHE = [];
@@ -1160,6 +1183,7 @@
   let draftTimer = null;
   let searchTimer = null;
   let txSearchTimer = null;
+  let ttPatientSearchTimer = null;
   let toastTimer = null;
 
   // Timetable state (Default 7 Days starting Monday on first page)
@@ -1616,6 +1640,10 @@
       if (txBox && !txBox.contains(e.target)) {
         document.getElementById('tx-patient-dropdown').classList.add('hidden');
       }
+      const ttBox = document.getElementById('tt-patient-search-box');
+      if (ttBox && !ttBox.contains(e.target)) {
+        document.getElementById('tt-patient-dropdown').classList.add('hidden');
+      }
     });
 
     if (formType === 'intake' || formType === 'teledoc') {
@@ -1660,6 +1688,19 @@
   }
 
   // ================= TIMETABLE =================
+
+  function stripCheckMarks_(str) {
+    return String(str || '').replace(/^(?:✅|✓)\s*/g, '').trim();
+  }
+
+  function formatDisplayTitleWithGreenTick_(titleStr) {
+    const raw = String(titleStr || '').trim();
+    if (!raw) return '';
+    if (/^(?:✅|✓)\s*/.test(raw)) {
+      return '✅ ' + stripCheckMarks_(raw);
+    }
+    return raw;
+  }
 
   function initTimetableState(anchorYmd, mode) {
     TT_ANCHOR_DATE = anchorYmd || todayISO();
@@ -1880,7 +1921,7 @@
       const byPhone = ALL_PATIENTS_CACHE.find(p => strip852To8(p.Phone_WhatsApp) === pPhone8);
       if (byPhone) return byPhone.Patient_ID;
     }
-    const cleanTitle = String(it.title || '').replace(/^✓\s*/, '').trim().toLowerCase();
+    const cleanTitle = stripCheckMarks_(it.title || '').toLowerCase();
     if (cleanTitle.length >= 2) {
       const byName = ALL_PATIENTS_CACHE.find(p => {
         const cands = [p.Preferred_Name, p.English_Name, p.Chinese_Name]
@@ -1927,6 +1968,7 @@
     visibleItems.forEach((it, i) => {
       const key = it.eventId ? `${it.source}_${it.eventId}` : `${it.source}_${i}`;
       it._uid = key;
+      it.title = formatDisplayTitleWithGreenTick_(it.title);
       it.calendarColor = TT_FIXED_COLORS[it.source] || '#0284c7';
       it._linkedPatientId = it.source === 'main' ? matchPatientIdForTimetableItem_(it) : '';
       TT_ITEMS_MAP[key] = it;
@@ -2253,6 +2295,110 @@
     openTimetableDetailModal(uid);
   }
 
+  // ---- Timetable Add/Edit Modal 病人即時搜尋與資料顯示 ----
+  function renderTtPatientInfoCard_(p) {
+    const card = document.getElementById('tt-patient-info-card');
+    if (!p) {
+      card.innerHTML = '';
+      card.classList.add('hidden');
+      return;
+    }
+    const age = calcAgeFromDob(p.DOB);
+    const nameLine = [
+      p.Preferred_Name ? `<strong>${escHtml(p.Preferred_Name)}</strong>` : '',
+      escHtml(p.English_Name || ''),
+      escHtml(p.Chinese_Name || '')
+    ].filter(Boolean).join(' · ');
+
+    const metaBits = [
+      p.Phone_WhatsApp ? `📞 ${escHtml(p.Phone_WhatsApp)}` : '',
+      age !== null ? `🎂 ${age} 歲` : '',
+      p.Gender ? escHtml(p.Gender) : '',
+      p.HKID_Masked ? `🪪 ${escHtml(p.HKID_Masked)}` : ''
+    ].filter(Boolean).join('  |  ');
+
+    const badges = [];
+    if (p.Has_Pacemaker === 'Yes') badges.push('<span class="px-1.5 py-0.5 bg-red-100 text-red-700 font-bold rounded">⚠️ Pacemaker</span>');
+    if (p.Has_Metal_Implants === 'Yes') badges.push('<span class="px-1.5 py-0.5 bg-amber-100 text-amber-800 font-bold rounded">⚠️ Metal</span>');
+    const dxInfo = [p.Medical_Notes, p.Injury_Location].filter(Boolean).join(' · ');
+
+    card.innerHTML = `
+      <div class="flex flex-wrap items-center justify-between gap-1">
+        <div class="text-slate-900">${nameLine || escHtml(p.Patient_ID)} <span class="px-1.5 py-0.5 bg-sky-100 text-[#163a70] font-mono font-bold rounded text-[11px]">${escHtml(p.Patient_ID)}</span></div>
+        <div class="flex flex-wrap gap-1">${badges.join('')}</div>
+      </div>
+      <div class="text-slate-600 font-mono text-[11px]">${metaBits || '-'}</div>
+      ${dxInfo ? `<div class="text-sky-900 font-medium">🩺 紀錄 / 傷患：${escHtml(dxInfo)}</div>` : ''}
+      ${p.Referred_By ? `<div class="text-slate-500 text-[11px]">介紹人：${escHtml(p.Referred_By)}</div>` : ''}
+    `;
+    card.classList.remove('hidden');
+  }
+
+  function handleTtPatientSearchInput() {
+    document.getElementById('tt-patient-id').value = '';
+    document.getElementById('tt-selected-patient-badge').textContent = '';
+    renderTtPatientInfoCard_(null);
+
+    const q = document.getElementById('tt-patient-search').value.trim();
+    const localMatches = filterPatientsLocally(q);
+    renderTtPatientDropdown(localMatches);
+
+    clearTimeout(ttPatientSearchTimer);
+    if (q.length >= 3 && localMatches.length === 0) {
+      ttPatientSearchTimer = setTimeout(async () => {
+        const res = await apiPost({ action: 'search_patients', token: AUTH_TOKEN, query: q });
+        if (res.ok && Array.isArray(res.patients)) {
+          renderTtPatientDropdown(res.patients, true);
+        }
+      }, 300);
+    }
+  }
+
+  function renderTtPatientDropdown(matchesInput = null, isServerChecked = false) {
+    const dd = document.getElementById('tt-patient-dropdown');
+    const q = (document.getElementById('tt-patient-search').value || '').trim();
+    const list = (Array.isArray(matchesInput) ? matchesInput : filterPatientsLocally(q)).slice(0, 8);
+
+    if (!list.length) {
+      dd.innerHTML = `<div class="px-4 py-3 text-xs text-slate-400">${isServerChecked ? '找不到相符病人。' : '本地未見相符，正在比對完整 HKID...'}</div>`;
+      dd.classList.remove('hidden');
+      return;
+    }
+
+    dd.innerHTML = list.map(p => {
+      const displayLabel = p.Preferred_Name || p.English_Name || p.Chinese_Name || p.Patient_ID;
+      const subName = [p.English_Name, p.Chinese_Name].filter(Boolean).join(' ');
+      return `
+        <div onclick="selectTtPatient('${escHtml(p.Patient_ID)}')"
+          class="px-3.5 py-2 hover:bg-sky-50 cursor-pointer border-b border-slate-100 last:border-0 flex items-center justify-between gap-2">
+          <div>
+            <div class="font-semibold text-sm text-slate-900">${escHtml(displayLabel)} <span class="text-xs text-slate-500 font-normal">${escHtml(subName)}</span></div>
+            <div class="text-xs text-slate-500 font-mono">${escHtml(p.Phone_WhatsApp || '-')} · ${escHtml(p.HKID_Masked || '-')}</div>
+          </div>
+          <span class="px-2 py-0.5 bg-sky-100 text-[#163a70] text-xs font-bold rounded">${escHtml(p.Patient_ID)}</span>
+        </div>`;
+    }).join('');
+    dd.classList.remove('hidden');
+  }
+
+  function selectTtPatient(patientId) {
+    const p = ALL_PATIENTS_CACHE.find(x => x.Patient_ID === patientId)
+      || LAST_SEARCH_PATIENTS.find(x => x.Patient_ID === patientId);
+    if (!p) return;
+
+    const chosenName = p.Preferred_Name || p.English_Name || p.Chinese_Name || p.Patient_ID;
+    document.getElementById('tt-patient-id').value = p.Patient_ID;
+    document.getElementById('tt-patient-search').value = `${p.Patient_ID} · ${chosenName}`;
+    document.getElementById('tt-selected-patient-badge').textContent = `✅ 已帶入 ${p.Patient_ID}`;
+    document.getElementById('tt-patient-dropdown').classList.add('hidden');
+
+    document.getElementById('tt-ev-title').value = chosenName;
+    if (p.Phone_WhatsApp) document.getElementById('tt-ev-phone').value = p.Phone_WhatsApp;
+    if (p.Email) document.getElementById('tt-ev-email').value = p.Email;
+
+    renderTtPatientInfoCard_(p);
+  }
+
   function syncEddieDefaultsFromBooking_(startVal, endVal) {
     const s = startVal || '14:00';
     const e = endVal || addMinsToHhmm_(s, 60);
@@ -2279,8 +2425,17 @@
     }
   }
 
+  function resetTtPatientPicker_() {
+    document.getElementById('tt-patient-id').value = '';
+    document.getElementById('tt-patient-search').value = '';
+    document.getElementById('tt-selected-patient-badge').textContent = '';
+    document.getElementById('tt-patient-dropdown').classList.add('hidden');
+    renderTtPatientInfoCard_(null);
+  }
+
   function openCreateTimetableModal(defaultDate = '', defaultStart = '10:00', defaultEnd = '11:00', defaultSource = 'main') {
     document.getElementById('form-tt-event').reset();
+    resetTtPatientPicker_();
     document.getElementById('tt-modal-title').textContent = defaultSource === 'eddie' ? '🏋️ 新增 Exercise 排期（30 分鐘一組）' : '➕ 新增預約 / 排期';
     document.getElementById('tt-ev-uid').value = '';
     document.getElementById('tt-ev-id').value = '';
@@ -2351,18 +2506,31 @@
     if (!it) return;
 
     document.getElementById('form-tt-event').reset();
+    resetTtPatientPicker_();
     document.getElementById('tt-modal-title').textContent = `📅 ${it.sourceLabel} Detail`;
     document.getElementById('tt-ev-uid').value = uid;
     document.getElementById('tt-ev-id').value = it.eventId || '';
     document.getElementById('tt-ev-nap-id').value = it.napEventId || '';
     document.getElementById('tt-ev-source').value = it.source || 'main';
     document.getElementById('tt-ev-source').disabled = true;
-    document.getElementById('tt-ev-title').value = it.title || '';
+    document.getElementById('tt-ev-title').value = formatDisplayTitleWithGreenTick_(it.title || '');
     document.getElementById('tt-ev-date').value = it.date || '';
     document.getElementById('tt-ev-start').value = it.startTime || '';
     document.getElementById('tt-ev-end').value = it.endTime || '';
     document.getElementById('tt-ev-phone').value = it.phone || '';
     document.getElementById('tt-ev-email').value = it.email || '';
+
+    const linkedPid = it._linkedPatientId || matchPatientIdForTimetableItem_(it);
+    if (linkedPid) {
+      const pObj = ALL_PATIENTS_CACHE.find(x => x.Patient_ID === linkedPid);
+      if (pObj) {
+        const chosenName = pObj.Preferred_Name || pObj.English_Name || pObj.Chinese_Name || pObj.Patient_ID;
+        document.getElementById('tt-patient-id').value = pObj.Patient_ID;
+        document.getElementById('tt-patient-search').value = `${pObj.Patient_ID} · ${chosenName}`;
+        document.getElementById('tt-selected-patient-badge').textContent = `✅ 已連結 ${pObj.Patient_ID}`;
+        renderTtPatientInfoCard_(pObj);
+      }
+    }
 
     const cleanNotes = String(it.description || '').replace(/\n?\[CMS_META\][\s\S]*$/g, '').trim();
     document.getElementById('tt-ev-notes').value = cleanNotes;
@@ -2387,22 +2555,28 @@
     const it = TT_ITEMS_MAP[uid];
     if (!it) return;
 
-    if (it.eventId && !String(it.title || '').startsWith('✓ ')) {
+    const cleanName = stripCheckMarks_(it.title || '');
+    const greenTitle = cleanName ? ('✅ ' + cleanName) : '';
+
+    if (it.eventId && !/^✅\s*/.test(String(it.title || ''))) {
       const res = await apiPost({
         action: 'mark_timetable_arrived',
         token: AUTH_TOKEN,
         eventId: it.eventId
-      }, '標記客人已到達...');
+      }, '標記綠色 ✅ 到達中...');
       if (res && res.ok) {
-        it.title = res.title || ('✓ ' + it.title);
+        it.title = formatDisplayTitleWithGreenTick_(res.title || greenTitle);
+      } else {
+        it.title = greenTitle;
       }
+    } else if (greenTitle) {
+      it.title = greenTitle;
     }
 
     closeTimetableModal();
     renderTimetableGrid_();
 
     const linkedPid = it._linkedPatientId || matchPatientIdForTimetableItem_(it);
-    const cleanName = String(it.title || '').replace(/^✓\s*/, '').trim();
     openTxModalFromTimetable({
       patientId: linkedPid,
       fallbackName: cleanName,
@@ -2422,6 +2596,7 @@
     const data = {
       eventId: evId,
       napEventId: document.getElementById('tt-ev-nap-id').value.trim(),
+      patientId: document.getElementById('tt-patient-id').value.trim(),
       source: document.getElementById('tt-ev-source').value,
       title: document.getElementById('tt-ev-title').value.trim(),
       date: document.getElementById('tt-ev-date').value,
@@ -2469,6 +2644,7 @@
     showToast('✅ ' + (res.message || '已刪除'));
     await loadTimetable();
   }
+
   // ================= LOGIN & DASHBOARD =================
 
   async function doLogin() {
