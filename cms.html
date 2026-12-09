@@ -173,7 +173,6 @@
           </div>
           <div id="tt-mini-grid" class="grid grid-cols-7 gap-0.5 text-center text-[11px]"></div>
 
-          <!-- Calendar 選項放左邊日曆下面 -->
           <div class="pt-2.5 border-t border-slate-100 space-y-1.5">
             <div class="text-[10px] font-bold uppercase text-slate-400">Calendars</div>
             <div id="tt-legend" class="flex flex-col gap-1.5 text-xs"></div>
@@ -448,7 +447,6 @@
         </div>
       </div>
 
-      <!-- 附加 Exercise Session -->
       <div id="tt-add-eddie-box" class="bg-emerald-50/80 border border-emerald-200 rounded-xl p-3 space-y-2.5">
         <label class="flex items-center gap-2 text-xs font-bold text-emerald-950 cursor-pointer">
           <input id="tt-ev-add-eddie" type="checkbox" onchange="toggleAddEddieInputs()" />
@@ -1165,14 +1163,13 @@
   let txSearchTimer = null;
   let toastTimer = null;
 
-  // Timetable state (Default 7 Days starting Monday on first page)
   let TT_VIEW_MODE = 'week';
   let TT_ANCHOR_DATE = '';
   let TT_MINI_MONTH_DATE = null;
   const TT_FIXED_COLORS = {
-    main: '#0284c7',   // 天藍色：Main Booking
-    nap: '#f59e0b',    // 琥珀黃：NAP Kartik
-    eddie: '#10b981'   // 翠綠色：Eddie Exercise
+    main: '#0284c7',
+    nap: '#f59e0b',
+    eddie: '#10b981'
   };
   let TT_VISIBLE_SOURCES = { main: true, nap: true, eddie: true };
   let TT_CAL_COLORS = Object.assign({}, TT_FIXED_COLORS);
@@ -1366,15 +1363,6 @@
     const d = document.getElementById(dId).value;
     const age = calcAgeFromYMD(y, m, d);
     el.textContent = age !== null ? `🎂 ${age} 歲` : '';
-  }
-  function formatDobYMD(dobStr) {
-    const s = String(dobStr || '').trim();
-    if (!s) return '-';
-    let m = s.match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})$/);
-    if (m) return `${m[1]}/${m[2].padStart(2, '0')}/${m[3].padStart(2, '0')}`;
-    m = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
-    if (m) return `${m[3]}/${m[2].padStart(2, '0')}/${m[1].padStart(2, '0')}`;
-    return s;
   }
   function formatDobMDYWeekday(dobStr) {
     const raw = String(dobStr || '').trim();
@@ -1670,8 +1658,6 @@
       showPatientList();
     }
   }
-
-  // ================= TIMETABLE =================
 
   function initTimetableState(anchorYmd, mode) {
     TT_ANCHOR_DATE = anchorYmd || todayISO();
@@ -2482,8 +2468,6 @@
     await loadTimetable();
   }
 
-  // ================= LOGIN & DASHBOARD =================
-
   async function doLogin() {
     const pw = document.getElementById('login-password').value;
     const errEl = document.getElementById('login-error');
@@ -2674,12 +2658,10 @@
 
     const hkidCnt = flagged.filter(p => p.Duplicate_Flags.some(f => f.type === 'HKID')).length;
     const phoneCnt = flagged.filter(p => p.Duplicate_Flags.some(f => f.type === 'Phone')).length;
-    const emgCnt = flagged.filter(p => p.Duplicate_Flags.some(f => f.type === 'Emergency')).length;
 
     const parts = [];
     if (hkidCnt) parts.push(`<span class="font-bold text-red-700">相同 HKID：${hkidCnt} 個案</span>`);
     if (phoneCnt) parts.push(`<span class="font-bold text-amber-800">相同聯絡電話：${phoneCnt} 個案</span>`);
-    if (emgCnt) parts.push(`<span class="font-bold text-[#163a70]">相同緊急聯絡人電話：${emgCnt} 個案</span>`);
 
     banner.innerHTML = `
       <div class="flex flex-wrap items-center justify-between gap-3">
@@ -2742,8 +2724,6 @@
           alerts.push(`<span title="${escHtml(tip)}" class="px-2 py-0.5 bg-rose-100 text-rose-800 border border-rose-300 text-xs font-bold rounded">⚠️ 重複 HKID</span>`);
         } else if (f.type === 'Phone') {
           alerts.push(`<span title="${escHtml(tip)}" class="px-2 py-0.5 bg-orange-100 text-orange-800 border border-orange-300 text-xs font-bold rounded">⚠️ 同電話</span>`);
-        } else if (f.type === 'Emergency') {
-          alerts.push(`<span title="${escHtml(tip)}" class="px-2 py-0.5 bg-sky-100 text-[#163a70] border border-sky-300 text-xs font-semibold rounded">ℹ️ 同緊急電話</span>`);
         }
       });
 
@@ -2765,7 +2745,7 @@
       const approveBtns = (p.Duplicate_Flags || []).map(f => `
         <button type="button" onclick="approveDuplicate(event, '${p.Patient_ID}', '${f.type}')"
           class="px-1.5 py-0.5 bg-emerald-600 text-white text-[11px] font-semibold rounded hover:bg-emerald-700 transition">
-          ✓ 批准保留 (${f.type === 'HKID' ? 'HKID' : (f.type === 'Phone' ? '電話' : '緊急電話')})
+          ✓ 批准保留 (${f.type === 'HKID' ? 'HKID' : '電話'})
         </button>
       `).join('');
 
@@ -2958,7 +2938,7 @@
       dupBox.innerHTML = flags.map(f => {
         const cls = f.level === 'high'
           ? 'bg-rose-50 border-rose-300 text-rose-900'
-          : (f.level === 'medium' ? 'bg-amber-50 border-amber-300 text-amber-900' : 'bg-sky-50 border-sky-300 text-[#163a70]');
+          : 'bg-amber-50 border-amber-300 text-amber-900';
         const btns = (f.others || []).map(o => `
           <button type="button" onclick="openPatientDetail('${o.id}')"
             class="px-2.5 py-1 bg-white border border-slate-300 rounded-lg text-xs font-semibold text-slate-800 hover:bg-[#163a70] hover:text-white transition">
@@ -3450,763 +3430,4 @@
     document.getElementById('tx-linked-appt-start').value = info.startTime || '';
     document.getElementById('tx-linked-appt-end').value = info.endTime || '';
 
-    const syncBadge = document.getElementById('tx-appt-sync-badge');
-    syncBadge.textContent = `📅 已連接預約時段 (${apptDate} ${info.startTime}–${info.endTime}) — Save 後會自動同步 NAP Kartik 場租 Block`;
-    syncBadge.classList.remove('hidden');
-
-    if (!info.patientId && info.fallbackName) {
-      document.getElementById('tx-patient-search').value = info.fallbackName;
-      handleTxPatientSearchInput();
-    }
-  }
-
-  function openEditTxModal(txId) {
-    const tx = TX_CACHE_MAP[txId];
-    if (!tx) return alert('找不到該筆單據資料，請重新整理後再試。');
-
-    document.getElementById('form-tx').reset();
-    document.getElementById('tx-edit-id').value = tx.Tx_ID;
-    document.getElementById('tx-linked-main-event-id').value = '';
-    document.getElementById('tx-linked-nap-event-id').value = '';
-    document.getElementById('tx-linked-appt-start').value = '';
-    document.getElementById('tx-linked-appt-end').value = '';
-    document.getElementById('tx-appt-sync-badge').classList.add('hidden');
-    document.getElementById('tx-modal-title').textContent = `✏️ 編輯單據 (${tx.Tx_ID})`;
-    document.getElementById('btn-tx-save-only').textContent = '儲存修改';
-    document.getElementById('btn-tx-save-pdf').textContent = '儲存並重出 PDF';
-
-    document.getElementById('tx-patient-dropdown').classList.add('hidden');
-    selectTxPatient(tx.Patient_ID, tx.Patient_Name, '', true);
-
-    renderTxDynamicControls(tx.Payment_Method || '');
-
-    const rawParts = String(tx.Notes || '').split('|').map(s => s.trim()).filter(Boolean);
-    let apptDate = tx.Date || todayISO();
-    let dxVal = '';
-    let hasEx = false;
-    const extraNotes = [];
-    const dSel = document.getElementById('tx-discount-select');
-    const discOpts = Array.from(dSel.options);
-
-    rawParts.forEach(part => {
-      if (/^Appt:\s*/i.test(part)) {
-        apptDate = part.replace(/^Appt:\s*/i, '').trim();
-      } else if (/^Dx:\s*/i.test(part)) {
-        dxVal = part.replace(/^Dx:\s*/i, '').trim();
-      } else if (/^Exercise\s*\(\+\$150\)$/i.test(part)) {
-        hasEx = true;
-      } else if (/^Shockwave Cost\s*\(-\$50\)$/i.test(part)) {
-        // 由 Shockwave 欄位處理
-      } else {
-        const matchedOpt = discOpts.find(o => o.value !== '' && o.textContent.trim() === part);
-        if (matchedOpt) {
-          dSel.value = matchedOpt.value;
-        } else {
-          extraNotes.push(part);
-        }
-      }
-    });
-
-    document.getElementById('tx-date').value = tx.Date || todayISO();
-    document.getElementById('tx-appt-date').value = apptDate;
-    document.getElementById('tx-service').value = tx.Service_Type || 'Physiotherapy consultation and treatment';
-    document.getElementById('tx-dx').value = dxVal;
-    document.getElementById('tx-dx-hint').textContent = '';
-    document.getElementById('tx-orig').value = Number(tx.Original_Fee || 900);
-    document.getElementById('tx-patient-price').value = Number(tx.Net_Fee || 0);
-    document.getElementById('tx-notes').value = extraNotes.join(' | ');
-
-    selectToggle('tx-ex', hasEx ? 'Yes' : 'No');
-    selectToggle('tx-nap', tx.Use_NAP === 'Yes' ? 'Yes' : 'No');
-    selectToggle('tx-sw', tx.Shockwave === 'S' ? 'Yes' : 'No');
-    selectToggle('tx-coach', tx.Use_Coach === 'Yes' ? 'Yes' : 'No');
-    recalcTxPreview();
-
-    document.getElementById('modal-tx').classList.remove('hidden');
-  }
-
-  function openTxModalForCurrentPatient() {
-    openTxModal(CURRENT_PATIENT ? CURRENT_PATIENT.Patient_ID : '');
-  }
-
-  function closeTxModal() { document.getElementById('modal-tx').classList.add('hidden'); }
-
-  function selectTxToggle(groupName, val) {
-    selectToggle(groupName, val);
-    if (groupName === 'tx-ex') {
-      recalcFromDiscountOrOrig();
-    } else {
-      recalcTxPreview();
-    }
-  }
-
-  function recalcTxPreview() {
-    const hasEx = document.getElementById('val-tx-ex').value === 'Yes';
-    const exFee = hasEx ? 150 : 0;
-
-    let patientPrice = Number(document.getElementById('tx-patient-price').value);
-    if (isNaN(patientPrice) || patientPrice < 0) patientPrice = 0;
-
-    const physioNetForRent = Math.max(0, patientPrice - exFee);
-    const useNap = document.getElementById('val-tx-nap').value === 'Yes';
-    const hasSw = document.getElementById('val-tx-sw').value === 'Yes';
-    const useCoach = document.getElementById('val-tx-coach').value === 'Yes';
-
-    const napRent = useNap ? Math.max(150, Math.round(physioNetForRent * 0.2)) : 0;
-    const coachFee = useCoach ? 120 : 0;
-    const shockwaveCost = hasSw ? 50 : 0;
-    const netIncome = patientPrice - napRent - coachFee - shockwaveCost;
-
-    document.getElementById('prev-net-fee').textContent = `$${patientPrice.toLocaleString()}`;
-    document.getElementById('prev-nap').textContent = `$${napRent.toLocaleString()}${hasSw ? ' + SW -$50' : ''}`;
-    document.getElementById('prev-coach').textContent = `$${coachFee.toLocaleString()}`;
-    document.getElementById('prev-income').textContent = `$${netIncome.toLocaleString()}`;
-  }
-
-  async function submitTransaction(e) {
-    e.preventDefault();
-    if (TX_IS_SUBMITTING) return;
-    TX_IS_SUBMITTING = true;
-
-    try {
-      const editTxId = document.getElementById('tx-edit-id').value.trim();
-      const pid = document.getElementById('tx-patient-id').value;
-      if (!pid) return alert('請先從搜尋下拉選單點選一位病人');
-      const pm = document.getElementById('val-tx-method').value;
-      if (!pm) return alert('請選擇付款方式');
-
-      let preOpenedPopup = null;
-      if (TX_AUTO_PDF) {
-        preOpenedPopup = window.open('about:blank', '_blank');
-      }
-
-      const orig = Math.max(0, Number(document.getElementById('tx-orig').value || 900));
-      const hasEx = document.getElementById('val-tx-ex').value === 'Yes';
-      const exFee = hasEx ? 150 : 0;
-      const patientPrice = Math.max(0, Number(document.getElementById('tx-patient-price').value || 0));
-      const discount = Math.max(0, (orig + exFee) - patientPrice);
-
-      const dSel = document.getElementById('tx-discount-select');
-      const dOpt = dSel.options[dSel.selectedIndex];
-      const discLabel = (dSel.value !== '' && dOpt) ? dOpt.textContent : '';
-      const dxVal = document.getElementById('tx-dx').value.trim();
-      const rawNotes = document.getElementById('tx-notes').value.trim();
-      const combinedNotes = [discLabel, rawNotes].filter(Boolean).join(' | ');
-
-      const linkedStart = document.getElementById('tx-linked-appt-start').value.trim();
-      const linkedEnd = document.getElementById('tx-linked-appt-end').value.trim();
-
-      const data = {
-        Date: document.getElementById('tx-date').value,
-        Appointment_Date: document.getElementById('tx-appt-date').value || document.getElementById('tx-date').value,
-        Patient_ID: pid,
-        Patient_Name: document.getElementById('tx-patient-name').value,
-        Service_Type: document.getElementById('tx-service').value,
-        Original_Fee: orig,
-        Discount: discount,
-        Patient_Price: patientPrice,
-        Dx: dxVal,
-        Has_Exercise: hasEx,
-        Payment_Method: pm,
-        Use_NAP: document.getElementById('val-tx-nap').value === 'Yes',
-        Shockwave: document.getElementById('val-tx-sw').value === 'Yes',
-        Use_Coach: document.getElementById('val-tx-coach').value === 'Yes',
-        Notes: combinedNotes,
-        Appt_Date: linkedStart ? (document.getElementById('tx-appt-date').value || document.getElementById('tx-date').value) : '',
-        Appt_Start_Time: linkedStart,
-        Appt_End_Time: linkedEnd,
-        Main_Event_Id: document.getElementById('tx-linked-main-event-id').value.trim(),
-        NAP_Event_Id: document.getElementById('tx-linked-nap-event-id').value.trim()
-      };
-      if (editTxId) data.Tx_ID = editTxId;
-
-      const actionName = editTxId ? 'update_transaction' : 'save_transaction';
-      const loadLabel = TX_AUTO_PDF
-        ? (editTxId ? '正在更新單據並生成 PDF 收據...' : '正在入數並生成 PDF 收據...')
-        : (editTxId ? '正在更新單據及重新計算拆帳...' : '正在入數及計算拆帳...');
-
-      const res = await apiPost({ action: actionName, token: AUTH_TOKEN, data, generatePdf: TX_AUTO_PDF }, loadLabel);
-      if (!res.ok) {
-        if (preOpenedPopup) preOpenedPopup.close();
-        return alert(res.message || '儲存失敗');
-      }
-
-      if (dxVal) {
-        const pIdx = ALL_PATIENTS_CACHE.findIndex(p => p.Patient_ID === pid);
-        if (pIdx !== -1) ALL_PATIENTS_CACHE[pIdx].Medical_Notes = dxVal;
-        if (CURRENT_PATIENT && CURRENT_PATIENT.Patient_ID === pid) {
-          CURRENT_PATIENT.Medical_Notes = dxVal;
-          document.getElementById('det-notes').textContent = [dxVal, CURRENT_PATIENT.Injury_Location].filter(Boolean).join(' · ') || '-';
-        }
-      }
-
-      closeTxModal();
-
-      if (TX_AUTO_PDF) {
-        if (res.pdfBase64) {
-          openPdfFromBase64(res.pdfBase64, preOpenedPopup);
-          showToast(editTxId ? `✅ 已更新並開啟 PDF (${res.txId})` : `✅ 已入數並開啟 PDF (${res.txId})`);
-        } else if (res.receiptUrl) {
-          if (preOpenedPopup && !preOpenedPopup.closed) preOpenedPopup.location.href = res.receiptUrl;
-          else window.open(res.receiptUrl, '_blank');
-          showToast(`✅ 已完成並開啟 PDF (${res.txId})`);
-        } else {
-          if (preOpenedPopup) preOpenedPopup.close();
-          alert(res.pdfError || '單據已儲存，但 PDF 生成失敗，可按「生成 PDF」重試。');
-        }
-      } else {
-        showToast(editTxId ? `✅ 已更新單據 (${res.txId})` : `✅ 已入數 (${res.txId})`);
-      }
-
-      if (!document.getElementById('section-timetable').classList.contains('hidden')) {
-        loadTimetable();
-      }
-      if (!document.getElementById('section-accounting').classList.contains('hidden')) {
-        loadAccounting(false);
-      }
-      if (CURRENT_PATIENT && CURRENT_PATIENT.Patient_ID === pid) {
-        if (!document.getElementById('admin-patient-detail').classList.contains('hidden')) {
-          switchDetailTab('tx', true);
-        } else if (CURRENT_PATIENT_DATA) {
-          CURRENT_PATIENT_DATA.transactions = null;
-        }
-      }
-    } finally {
-      TX_IS_SUBMITTING = false;
-    }
-  }
-
-  async function generateReceiptPdf(txId, fromPatientDetail, dxOverride = undefined, existingPopup = null) {
-    const popup = existingPopup || window.open('about:blank', '_blank');
-    const payload = { action: 'generate_receipt_pdf', token: AUTH_TOKEN, txId };
-    if (dxOverride !== undefined) payload.dx = dxOverride;
-    const res = await apiPost(payload, '正在生成官方 PDF 收據...');
-    if (!res.ok) {
-      if (popup) popup.close();
-      return alert(res.message || 'PDF 生成失敗');
-    }
-    showToast('✅ PDF 收據已生成並開啟');
-    if (res.pdfBase64) {
-      openPdfFromBase64(res.pdfBase64, popup);
-    } else if (res.receiptUrl) {
-      if (popup && !popup.closed) popup.location.href = res.receiptUrl;
-      else window.open(res.receiptUrl, '_blank');
-    }
-    if (fromPatientDetail) switchDetailTab('tx', true);
-    if (!document.getElementById('section-accounting').classList.contains('hidden')) loadAccounting(false);
-  }
-
-  async function deleteTx(txId, fromPatientDetail) {
-    if (!confirm(`確定要刪除收費紀錄 ${txId} 嗎？`)) return;
-    const res = await apiPost({ action: 'delete_transaction', token: AUTH_TOKEN, txId }, '正在刪除紀錄...');
-    if (res.ok) {
-      showToast('✅ 已刪除紀錄');
-      if (fromPatientDetail) await switchDetailTab('tx', true);
-      if (!document.getElementById('section-accounting').classList.contains('hidden')) await loadAccounting(false);
-    } else alert(res.message || '刪除失敗');
-  }
-
-  function openNewPatientModal() {
-    document.getElementById('modal-title').textContent = 'New Patient';
-    const f = document.getElementById('form-admin-patient');
-    f.reset();
-    f.elements['Patient_ID'].value = '';
-    setDobTriple('', 'adm-dob-year', 'adm-dob-month', 'adm-dob-day', 'adm-dob-age-badge');
-    setHkidTriple('', 'adm-hkid-prefix', 'adm-hkid-num', 'adm-hkid-check');
-    selectToggle('adm-Title', '');
-    selectToggle('adm-Gender', '');
-    selectToggle('adm-Has_Pacemaker', 'No');
-    selectToggle('adm-Has_Metal_Implants', 'No');
-    document.getElementById('modal-patient').classList.remove('hidden');
-  }
-
-  async function openEditPatientModal() {
-    if (!CURRENT_PATIENT) return;
-
-    let fullHkid = CURRENT_PATIENT.HKID || '';
-    if (!fullHkid && CURRENT_PATIENT.HKID_Masked) {
-      const res = await apiPost({ action: 'reveal_hkid', token: AUTH_TOKEN, patientId: CURRENT_PATIENT.Patient_ID }, '讀取完整病人資料中...');
-      if (res.ok) {
-        fullHkid = res.hkid || '';
-        CURRENT_PATIENT.HKID = fullHkid;
-      }
-    }
-
-    document.getElementById('modal-title').textContent = `Edit Patient (${CURRENT_PATIENT.Patient_ID})`;
-    const f = document.getElementById('form-admin-patient');
-    f.reset();
-    ['Patient_ID', 'English_Name', 'Chinese_Name', 'Preferred_Name', 'Referred_By', 'Phone_WhatsApp', 'Email', 'Address', 'Emergency_Contact_Phone', 'Emergency_Contact_Relation'].forEach(k => {
-      if (f.elements[k]) f.elements[k].value = CURRENT_PATIENT[k] || '';
-    });
-    setDobTriple(CURRENT_PATIENT.DOB, 'adm-dob-year', 'adm-dob-month', 'adm-dob-day', 'adm-dob-age-badge');
-    setHkidTriple(fullHkid, 'adm-hkid-prefix', 'adm-hkid-num', 'adm-hkid-check');
-    selectToggle('adm-Title', CURRENT_PATIENT.Title || '');
-    selectToggle('adm-Gender', CURRENT_PATIENT.Gender || '');
-    selectToggle('adm-Has_Pacemaker', CURRENT_PATIENT.Has_Pacemaker || 'No');
-    selectToggle('adm-Has_Metal_Implants', CURRENT_PATIENT.Has_Metal_Implants || 'No');
-    document.getElementById('modal-patient').classList.remove('hidden');
-  }
-
-  function closePatientModal() { document.getElementById('modal-patient').classList.add('hidden'); }
-
-  async function saveAdminPatient(e) {
-    e.preventDefault();
-    const data = Object.fromEntries(new FormData(e.target).entries());
-    const y = document.getElementById('adm-dob-year').value;
-    const m = document.getElementById('adm-dob-month').value;
-    const d = document.getElementById('adm-dob-day').value;
-    data.DOB = (y && m && d) ? `${y}/${String(m).padStart(2, '0')}/${String(d).padStart(2, '0')}` : '';
-
-    const hp = document.getElementById('adm-hkid-prefix').value.trim().toUpperCase();
-    const hn = document.getElementById('adm-hkid-num').value.trim();
-    const hc = document.getElementById('adm-hkid-check').value.trim().toUpperCase();
-    data.HKID = (hp && hn && hc) ? `${hp}${hn}(${hc})` : '';
-
-    const res = await apiPost({ action: 'save_patient', token: AUTH_TOKEN, data }, '儲存病人資料中...');
-    if (res.ok) {
-      closePatientModal();
-      document.getElementById('global-search').value = '';
-      await Promise.all([loadPatients(false), openPatientDetail(res.patientId)]);
-      showToast('✅ 病人資料已儲存');
-    } else alert(res.message);
-  }
-
-  function getBaseUrl() { return window.location.origin + window.location.pathname; }
-  function copyFormLink(type) {
-    const url = `${getBaseUrl()}?form=${type}`;
-    const label = type === 'intake' ? '新朋友問卷連結' : '全新症＋視像醫生表單連結';
-    copyToClipboard(url, `✅ 你已經 Copy 咗啦！（${label}）`);
-  }
-  async function generatePrefillLink() {
-    if (!CURRENT_PATIENT) return;
-    const res = await apiPost({ action: 'create_prefill_link', token: AUTH_TOKEN, patientId: CURRENT_PATIENT.Patient_ID }, '生成舊客預填連結...');
-    if (res.ok) {
-      const url = `${getBaseUrl()}?form=teledoc&token=${res.token}`;
-      copyToClipboard(url, '✅ 你已經 Copy 咗啦！（舊客預填視像醫生連結）');
-    } else alert(res.message);
-  }
-
-  function resolveDoctorYear(m, d) {
-    const now = new Date();
-    const todayMid = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-    const candidate = new Date(now.getFullYear(), Number(m) - 1, Number(d));
-    return candidate < todayMid ? now.getFullYear() + 1 : now.getFullYear();
-  }
-
-  function updateTdWeekday() {
-    const m = document.getElementById('td-month').value;
-    const d = document.getElementById('td-day').value;
-    const h = document.getElementById('td-hour').value;
-    const min = document.getElementById('td-min').value;
-    const badge = document.getElementById('td-weekday-badge');
-    if (!m || !d) { badge.textContent = ''; return; }
-    const y = resolveDoctorYear(m, d);
-    const dt = new Date(y, Number(m) - 1, Number(d));
-    const wd = WEEKDAYS_CN[dt.getDay()];
-    const timeLabel = formatTimePeriodCN(h, min);
-
-    if (dt.getDay() === 0) {
-      badge.className = 'text-xs font-semibold text-red-600 pt-1';
-      badge.textContent = `⚠️ ${m}月${d}日（${wd}）— 醫生休息，請揀星期一至六`;
-    } else {
-      badge.className = 'text-xs font-semibold brand-text pt-1';
-      badge.textContent = `📅 已選擇首選時段：${m}月${d}日（${wd}）${timeLabel ? ' ' + timeLabel : ''}`;
-    }
-  }
-
-  function updateInjWeekday() {
-    const y = document.getElementById('inj-year').value;
-    const m = document.getElementById('inj-month').value;
-    const d = document.getElementById('inj-day').value;
-    const badge = document.getElementById('inj-weekday-badge');
-    if (!y || !m || !d) { badge.textContent = ''; return; }
-    const dt = new Date(Number(y), Number(m) - 1, Number(d));
-    badge.textContent = `📅 ${y}年${m}月${d}日（${WEEKDAYS_CN[dt.getDay()]}）`;
-  }
-
-  function getDraftStorageKey() { return 'TLFC_DRAFT_' + (PUBLIC_FORM_MODE || 'intake'); }
-
-  function collectCurrentFormData() {
-    const f = document.getElementById('public-form');
-    const data = Object.fromEntries(new FormData(f).entries());
-    const y = document.getElementById('dob-year').value;
-    const m = document.getElementById('dob-month').value;
-    const d = document.getElementById('dob-day').value;
-    data.DOB = (y && m && d) ? `${y}/${String(m).padStart(2, '0')}/${String(d).padStart(2, '0')}` : '';
-
-    const hp = document.getElementById('hkid-prefix').value.trim().toUpperCase();
-    const hn = document.getElementById('hkid-num').value.trim();
-    const hc = document.getElementById('hkid-check').value.trim().toUpperCase();
-    data.HKID = (hp || hn || hc) ? `${hp}${hn}${hc ? '(' + hc + ')' : ''}` : '';
-
-    const tm = document.getElementById('td-month').value;
-    const td = document.getElementById('td-day').value;
-    const th = document.getElementById('td-hour').value;
-    const tmin = document.getElementById('td-min').value;
-    if (tm && td) {
-      const ty = resolveDoctorYear(tm, td);
-      const wd = WEEKDAYS_CN[new Date(ty, Number(tm) - 1, Number(td)).getDay()];
-      const tl = formatTimePeriodCN(th, tmin);
-      data.Preferred_Slot = `${tm}月${td}日（${wd}）${tl ? ' ' + tl : ''}`;
-    } else data.Preferred_Slot = '';
-
-    const iy = document.getElementById('inj-year').value;
-    const im = document.getElementById('inj-month').value;
-    const id = document.getElementById('inj-day').value;
-    data.Injury_Date = (iy && im && id) ? `${iy}年${im}月${id}日` : '';
-
-    data.Draft_ID = CURRENT_DRAFT_ID;
-    data.Form_Type = PUBLIC_FORM_MODE;
-    data.Status = DRAFT_SUBMITTED ? 'Submitted' : 'Draft';
-    return data;
-  }
-
-  function scheduleDraftSave() {
-    if (DRAFT_SUBMITTED) return;
-    clearTimeout(draftTimer);
-    draftTimer = setTimeout(() => saveDraftToCloud(false), 3000);
-  }
-
-  function saveDraftToCloud(useBeacon = false) {
-    if (DRAFT_SUBMITTED || !CURRENT_DRAFT_ID) return;
-    const data = collectCurrentFormData();
-    if (!data.English_Name && !data.Chinese_Name && !data.Phone_WhatsApp) return;
-
-    try { localStorage.setItem(getDraftStorageKey(), JSON.stringify(data)); } catch (e) {}
-
-    const payloadStr = JSON.stringify({ action: 'save_draft', data });
-    if (useBeacon && navigator.sendBeacon) {
-      navigator.sendBeacon(API_URL, new Blob([payloadStr], { type: 'text/plain;charset=utf-8' }));
-    } else {
-      fetch(API_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: payloadStr,
-        keepalive: true
-      }).then(() => {
-        const el = document.getElementById('draft-status-text');
-        if (el && !DRAFT_SUBMITTED) el.textContent = '已自動暫存草稿';
-      }).catch(() => {});
-    }
-  }
-
-  function bindAutoSaveDraft() {
-    const f = document.getElementById('public-form');
-    f.addEventListener('input', scheduleDraftSave);
-    f.addEventListener('change', scheduleDraftSave);
-    window.addEventListener('pagehide', () => saveDraftToCloud(true));
-    document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'hidden') saveDraftToCloud(true);
-    });
-  }
-
-  function restoreLocalDraftIfAny() {
-    try {
-      const raw = localStorage.getItem(getDraftStorageKey());
-      if (!raw) return;
-      const saved = JSON.parse(raw);
-      if (!saved || saved.Status === 'Submitted') return;
-      if (saved.Draft_ID) CURRENT_DRAFT_ID = saved.Draft_ID;
-      const f = document.getElementById('public-form');
-      Object.keys(saved).forEach(k => {
-        if (f.elements[k] && f.elements[k].type !== 'checkbox' && saved[k]) {
-          f.elements[k].value = (k === 'Phone_WhatsApp' || k === 'Emergency_Contact_Phone') ? strip852To8(saved[k]) : saved[k];
-        }
-      });
-      ['Title', 'Gender', 'Claim_Insurance', 'Need_Claim_Form', 'Need_Medication', 'Need_Sick_Leave', 'Need_Referral', 'Has_Pacemaker', 'Has_Metal_Implants'].forEach(k => {
-        if (saved[k]) selectToggle(k, saved[k]);
-      });
-      if (saved.DOB) setDobTriple(saved.DOB, 'dob-year', 'dob-month', 'dob-day', 'dob-age-badge');
-      if (saved.HKID) setHkidTriple(saved.HKID, 'hkid-prefix', 'hkid-num', 'hkid-check');
-      updateInsuranceUI();
-      document.getElementById('draft-status-text').textContent = '已自動還原上次未完成嘅草稿';
-    } catch (e) {}
-  }
-
-  function updateTdMinuteOptions() {
-    const h = document.getElementById('td-hour').value;
-    const mSel = document.getElementById('td-min');
-    const prev = mSel.value;
-    let mins = ['00', '15', '30', '45'];
-    if (h === '13') mins = ['00', '15', '30'];
-    else if (h === '15') mins = ['45'];
-    else if (h === '21') mins = ['00'];
-    mSel.innerHTML = '<option value="">分（必填）</option>' +
-      mins.map(m => `<option value="${m}">${m} 分</option>`).join('');
-    if (mins.includes(prev)) mSel.value = prev;
-  }
-
-  function updateInsuranceUI() {
-    const claim = document.getElementById('val-Claim_Insurance').value;
-    const formQ = document.getElementById('wrap-claim-form-q');
-    const needForm = document.getElementById('val-Need_Claim_Form').value;
-    const compWrap = document.getElementById('wrap-ins-company');
-    const compInput = document.getElementById('input-ins-company');
-
-    if (claim === '需要') {
-      formQ.classList.remove('hidden');
-      if (needForm === '需要') {
-        compWrap.classList.remove('hidden');
-        compInput.required = true;
-      } else {
-        compWrap.classList.add('hidden');
-        compInput.required = false;
-        compInput.value = '';
-      }
-    } else {
-      formQ.classList.add('hidden');
-      compWrap.classList.add('hidden');
-      compInput.required = false;
-      compInput.value = '';
-      document.getElementById('val-Need_Claim_Form').value = '';
-      const grp = document.querySelector('[data-toggle-group="Need_Claim_Form"]');
-      if (grp) grp.querySelectorAll('button').forEach(b => b.classList.remove('active'));
-    }
-  }
-
-  async function initPublicForm(type, token) {
-    showView('view-public-form');
-    const now = new Date();
-    const nowY = now.getFullYear();
-    const nowM = now.getMonth() + 1;
-    const nowD = now.getDate();
-
-    populateYMD('dob-year', 'dob-month', 'dob-day', 1920, nowY);
-    populateYMD(null, 'td-month', 'td-day', nowY, nowY + 1);
-    populateYMD('inj-year', 'inj-month', 'inj-day', 1980, nowY);
-    bindHkidTriple('hkid-prefix', 'hkid-num', 'hkid-check');
-
-    document.getElementById('td-month').value = String(nowM);
-    document.getElementById('inj-year').value = String(nowY);
-    document.getElementById('inj-month').value = String(nowM);
-    document.getElementById('inj-day').value = String(nowD);
-    updateInjWeekday();
-
-    PUBLIC_FORM_MODE = type === 'intake' ? 'intake' : (token ? 'existing_prefill' : 'new_combined');
-    CURRENT_DRAFT_ID = 'DRF-' + Date.now().toString(36).toUpperCase() + '-' + Math.random().toString(36).slice(2, 6).toUpperCase();
-
-    if (type === 'intake') {
-      document.getElementById('public-logo-wrap').classList.remove('hidden');
-      document.getElementById('insurance-teledoc-section').classList.add('hidden');
-      document.getElementById('wrap-injury-loc').classList.add('md:col-span-2');
-      document.getElementById('input-zh-name').required = true;
-      document.getElementById('input-zh-name').placeholder = '必填（請輸入中文）';
-      document.getElementById('label-zh-name').textContent = '*中文姓名 (Chinese Name)';
-      document.getElementById('input-injury-loc').required = false;
-      document.getElementById('input-injury-loc').placeholder = '';
-      document.getElementById('label-injury-loc').textContent = '傷患位置';
-      document.getElementById('chk-consent').required = true;
-      restoreLocalDraftIfAny();
-    } else {
-      document.getElementById('teledoc-header-wrap').classList.remove('hidden');
-      document.getElementById('teledoc-slot-section').classList.remove('hidden');
-      document.getElementById('insurance-teledoc-section').classList.remove('hidden');
-      document.getElementById('wrap-injury-date').classList.remove('hidden');
-      document.getElementById('wrap-injury-loc').classList.remove('md:col-span-2');
-
-      ['td-month', 'td-day', 'td-hour', 'td-min', 'inj-year', 'inj-month', 'inj-day'].forEach(id => {
-        document.getElementById(id).required = true;
-      });
-      document.getElementById('input-zh-name').required = false;
-      document.getElementById('input-zh-name').placeholder = '如填寫請輸入中文';
-      document.getElementById('label-zh-name').textContent = '中文姓名 (Chinese Name)';
-      document.getElementById('input-injury-loc').required = true;
-      document.getElementById('input-injury-loc').placeholder = '必填';
-      document.getElementById('label-injury-loc').textContent = '*傷患位置';
-      updateInsuranceUI();
-
-      if (token) {
-        const pre = await apiGet(`action=get_prefill&token=${encodeURIComponent(token)}`, '載入你嘅個人資料中...');
-        if (pre.ok) {
-          PREFILL_PATIENT_ID = pre.patientId;
-          PREFILL_ORIGIN = pre.profile;
-          const f = document.getElementById('public-form');
-          Object.keys(pre.profile).forEach(k => {
-            if (f.elements[k]) {
-              f.elements[k].value = (k === 'Phone_WhatsApp' || k === 'Emergency_Contact_Phone')
-                ? strip852To8(pre.profile[k]) : (pre.profile[k] || '');
-            }
-          });
-          if (pre.profile.Title) selectToggle('Title', pre.profile.Title);
-          if (pre.profile.Gender) selectToggle('Gender', pre.profile.Gender);
-          if (pre.profile.Has_Pacemaker) selectToggle('Has_Pacemaker', pre.profile.Has_Pacemaker);
-          if (pre.profile.Has_Metal_Implants) selectToggle('Has_Metal_Implants', pre.profile.Has_Metal_Implants);
-          setDobTriple(pre.profile.DOB, 'dob-year', 'dob-month', 'dob-day', 'dob-age-badge');
-          setHkidTriple(pre.profile.HKID, 'hkid-prefix', 'hkid-num', 'hkid-check');
-          if (pre.profile.Consent_Signed === 'YES') {
-            document.getElementById('safety-consent-section').classList.add('hidden');
-          }
-        } else alert(pre.message);
-      } else {
-        document.getElementById('chk-consent').required = true;
-        restoreLocalDraftIfAny();
-      }
-    }
-    bindAutoSaveDraft();
-  }
-
-  function renderIntakeSuccessCard() {
-    document.getElementById('public-result-card').innerHTML = `
-      <div class="bg-sky-50/70 border border-sky-200 rounded-2xl p-6 text-center space-y-3">
-        <div class="text-3xl">💙</div>
-        <h2 class="text-lg font-bold brand-text">好多謝你花時間幫我填咗呢份問卷！</h2>
-        <p class="text-sm text-slate-700 leading-relaxed">
-          我已經收到你嘅登記資料，好期待同你見面！😊
-        </p>
-        <div class="bg-white/90 border border-sky-100 rounded-xl p-3.5 text-xs text-slate-500 leading-relaxed">
-          🔒 <strong>私隱保障：</strong>你所提供嘅所有個人及健康資料只會作診所評估及治療用途，我會嚴格保密並妥善保管，請放心。
-        </div>
-      </div>
-    `;
-  }
-
-  function renderTeleDocSuccessCard(data) {
-    let total = 400;
-    const items = [{ label: '基本視像醫生診症', price: 400 }];
-    if (data.Need_Claim_Form === '需要') {
-      items.push({ label: `填寫 Claim form（${data.Insurance_Company || '保險公司'}）`, price: 300 });
-      total += 300;
-    }
-    if (data.Need_Medication === '需要') {
-      items.push({ label: '藥物', price: null, note: '醫生報價' });
-    }
-    if (data.Need_Referral === '需要') {
-      items.push({ label: 'X-Ray / MRI 轉介信', price: null, note: '免費' });
-    }
-    const extras = [];
-    if (data.Need_Sick_Leave === '需要') extras.push('需要病假紙');
-
-    const itemsHtml = items.map(it => `
-      <div class="flex justify-between text-sm py-1 border-b border-slate-100 last:border-0">
-        <span class="text-slate-700">✓ ${escHtml(it.label)}</span>
-        <span class="font-semibold text-slate-900">${it.price !== null ? 'HK$' + it.price : escHtml(it.note || '')}</span>
-      </div>
-    `).join('');
-
-    document.getElementById('public-result-card').innerHTML = `
-      <div class="bg-sky-50/70 border border-sky-200 rounded-2xl p-6 space-y-4">
-        <div class="text-center space-y-2">
-          <div class="text-3xl">💙</div>
-          <h2 class="text-lg font-bold brand-text">好多謝你花時間幫我填咗呢份資料！</h2>
-          <p class="text-sm text-slate-700 leading-relaxed">
-            我已經收到你嘅視像醫生預約資料，會盡快幫你同醫生確認時間，期待同你見面！😊
-          </p>
-        </div>
-
-        <div class="bg-sky-100/70 border border-sky-300 rounded-xl p-3.5 text-xs text-[#163a70] font-semibold leading-relaxed">
-          💬 溫馨提醒：如果需要 Claim form / 病假 / 藥物 / 轉介信，記得睇醫生嗰陣親口都要同醫生講聲呀！
-        </div>
-
-        <div class="bg-amber-50 border border-amber-200 rounded-xl p-3.5 text-xs text-amber-900 font-semibold leading-relaxed">
-          ⚠️ 溫馨提示：所選日期及時間只屬首選時段，未必一定得，最終時間需待我同醫生 Confirm 先作實。
-        </div>
-
-        <div class="bg-white rounded-xl border border-sky-100 p-4 space-y-2">
-          <div class="text-xs font-bold uppercase brand-text">你嘅預約摘要及收費預算</div>
-          <div class="text-sm text-slate-700"><strong>首選見醫生時段：</strong>${escHtml(data.Preferred_Slot)}</div>
-          ${extras.length ? `<div class="text-xs text-slate-500">附加備註：${escHtml(extras.join('、'))}</div>` : ''}
-          <div class="pt-2 mt-2 border-t border-slate-100">${itemsHtml}</div>
-          <div class="flex justify-between items-center pt-2 border-t border-sky-100 text-base font-bold brand-text">
-            <span>預算基本收費（未計藥物）</span>
-            <span>HK$${total}</span>
-          </div>
-          <div class="text-xs text-slate-400">＊如需要藥物，醫生會報價；實際收費以醫生最終開具項目為準。</div>
-        </div>
-
-        <div class="bg-white/90 border border-sky-100 rounded-xl p-3.5 text-xs text-slate-500 leading-relaxed">
-          🔒 <strong>私隱保障：</strong>你所提供嘅所有個人及健康資料只會作診所及視像醫生評估用途，我會嚴格保密並妥善保管，請放心。
-        </div>
-      </div>
-    `;
-  }
-
-  async function submitPublicForm(e) {
-    e.preventDefault();
-    const f = e.target;
-    const data = Object.fromEntries(new FormData(f).entries());
-
-    if (!liveValidateEnName()) return alert('「英文姓名」請填寫英文（不可包含中文字）。');
-    if (!liveValidateZhName()) return alert('「中文姓名」請填寫中文（不可包含英文字母）。');
-    if (!liveValidatePhone('input-phone', 'hint-phone')) return alert('「聯絡電話 (WhatsApp)」必須為 8 位數字。');
-    if (!liveValidatePhone('input-emg-phone', 'hint-emg-phone')) return alert('「緊急聯絡人電話」必須為 8 位數字。');
-    if (!data.Gender) return alert('請選擇「男 / 女」');
-
-    const y = document.getElementById('dob-year').value;
-    const m = document.getElementById('dob-month').value;
-    const d = document.getElementById('dob-day').value;
-    data.DOB = (y && m && d) ? `${y}/${String(m).padStart(2, '0')}/${String(d).padStart(2, '0')}` : '';
-
-    const hp = document.getElementById('hkid-prefix').value.trim().toUpperCase();
-    const hn = document.getElementById('hkid-num').value.trim();
-    const hc = document.getElementById('hkid-check').value.trim().toUpperCase();
-    data.HKID = (hp && hn && hc) ? `${hp}${hn}(${hc})` : '';
-
-    data.Consent_Signed = document.getElementById('chk-consent').checked;
-
-    if (PUBLIC_FORM_MODE === 'intake') {
-      data.Claim_Insurance = '不需要';
-      const res = await apiPost({ action: 'submit_intake', data }, '正在提交問卷資料...');
-      if (res.ok) {
-        DRAFT_SUBMITTED = true;
-        try { localStorage.removeItem(getDraftStorageKey()); } catch (e) {}
-        apiPost({ action: 'save_draft', data: Object.assign({}, data, { Draft_ID: CURRENT_DRAFT_ID, Form_Type: PUBLIC_FORM_MODE, Status: 'Submitted' }) }).catch(() => {});
-        f.classList.add('hidden');
-        document.getElementById('public-result').classList.remove('hidden');
-        renderIntakeSuccessCard();
-      } else alert(res.message);
-    } else {
-      if (!data.Claim_Insurance) return alert('請選擇「需不需要 Claim 保險？」');
-      if (data.Claim_Insurance === '需要' && !data.Need_Claim_Form) return alert('請選擇「需不需要填 Claim form？」');
-      if (!data.Need_Medication) return alert('請選擇「需不需要藥物？」');
-      if (!data.Need_Sick_Leave) return alert('請選擇「需不需要病假？」');
-      if (!data.Need_Referral) return alert('請選擇「需不需要 X-Ray / MRI 轉介信？」');
-
-      const tm = document.getElementById('td-month').value;
-      const td = document.getElementById('td-day').value;
-      const ty = resolveDoctorYear(tm, td);
-      const dtCheck = new Date(ty, Number(tm) - 1, Number(td));
-      if (dtCheck.getDay() === 0) {
-        return alert('抱歉，醫生星期日休息，請揀選星期一至六嘅日期。');
-      }
-
-      const th = document.getElementById('td-hour').value;
-      const tmin = document.getElementById('td-min').value;
-      const tdWd = WEEKDAYS_CN[dtCheck.getDay()];
-      const timeLabel = formatTimePeriodCN(th, tmin);
-      data.Preferred_Slot = `${tm}月${td}日（${tdWd}） ${timeLabel}`;
-
-      const iy = document.getElementById('inj-year').value;
-      const im = document.getElementById('inj-month').value;
-      const id = document.getElementById('inj-day').value;
-      const injWd = WEEKDAYS_CN[new Date(Number(iy), Number(im) - 1, Number(id)).getDay()];
-      data.Injury_Date = `${iy}年${im}月${id}日（${injWd}）`;
-
-      data.mode = PUBLIC_FORM_MODE;
-      data.Patient_ID = PREFILL_PATIENT_ID;
-      data.Phone = data.Phone_WhatsApp;
-      data.Emergency_Phone = data.Emergency_Contact_Phone;
-      data.Emergency_Relation = data.Emergency_Contact_Relation;
-
-      if (PUBLIC_FORM_MODE === 'existing_prefill' && PREFILL_ORIGIN) {
-        const checkFields = ['Phone_WhatsApp', 'Email', 'Address', 'Insurance_Company'];
-        const changed = checkFields.some(k => (PREFILL_ORIGIN[k] || '') !== (data[k] || ''));
-        if (changed) {
-          data.confirmProfileUpdate = confirm('系統偵測到你修改咗聯絡電話、電郵、住址或保險資料。\n\n請問你確定要將新資料更新至你嘅診所檔案嗎？');
-        }
-      }
-
-      const res = await apiPost({ action: 'submit_teledoc', data }, '正在提交視像醫生資料...');
-      if (res.ok) {
-        DRAFT_SUBMITTED = true;
-        try { localStorage.removeItem(getDraftStorageKey()); } catch (e) {}
-        apiPost({ action: 'save_draft', data: Object.assign({}, data, { Draft_ID: CURRENT_DRAFT_ID, Form_Type: PUBLIC_FORM_MODE, Status: 'Submitted' }) }).catch(() => {});
-        f.classList.add('hidden');
-        document.getElementById('teledoc-header-wrap').classList.add('hidden');
-        document.getElementById('public-result').classList.remove('hidden');
-        renderTeleDocSuccessCard(data);
-      } else alert(res.message);
-    }
-  }
-</script>
-</body>
-</html>
+    const syncBadge = document.getElementById('
