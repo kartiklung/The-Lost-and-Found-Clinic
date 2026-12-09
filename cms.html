@@ -1012,7 +1012,7 @@
     }
 
     async function doLogin() {
-      const pw = document.getElementById('login-password').value;
+      const pw = document.getElementById('login-password').value.trim();
       const errEl = document.getElementById('login-error');
       errEl.classList.add('hidden');
       if (!pw) {
