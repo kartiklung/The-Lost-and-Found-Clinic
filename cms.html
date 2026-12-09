@@ -715,10 +715,31 @@
           <input type="hidden" id="tx-orig-fee" value="900" />
         </div>
 
-        <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1.5">折扣優惠 (Discount)</label>
-          <div id="tx-discount-buttons" class="flex flex-wrap gap-2"></div>
-          <input type="hidden" id="tx-discount-val" value="0" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">折扣優惠 (Discount)</label>
+            <select id="tx-discount-select" onchange="onDiscountDropdownChange()" class="w-full px-3 py-2 border border-slate-300 rounded-xl bg-white text-sm"></select>
+            <input type="hidden" id="tx-discount-val" value="0" />
+            <input type="hidden" id="tx-discount-label" value="" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">付款方式 (Payment Method)</label>
+            <select id="tx-method" class="w-full px-3 py-2 border border-slate-300 rounded-xl bg-white text-sm"></select>
+          </div>
+        </div>
+
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2.5">
+          <div class="text-xs font-bold text-slate-700">Extra 收客錢（額外收費項目）</div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <div class="sm:col-span-2">
+              <label class="block text-[11px] font-medium text-slate-600 mb-1">額外項目名稱 / 備註</label>
+              <input id="tx-extra-notes" type="text" placeholder="例如：膠布 / 護具 / 額外治療" oninput="recalcTxPreview()" class="w-full px-3 py-1.5 border border-slate-300 rounded-xl bg-white text-xs" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-medium text-slate-600 mb-1">Extra 金額 ($)</label>
+              <input id="tx-extra-amount" type="number" step="1" min="0" value="0" oninput="recalcTxPreview()" class="w-full px-3 py-1.5 border border-slate-300 rounded-xl bg-white text-xs font-semibold" />
+            </div>
+          </div>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -726,9 +747,8 @@
             <label class="block text-xs font-semibold text-slate-600 mb-1">客人實付總額 (Patient Price $)</label>
             <input id="tx-patient-price" type="number" step="1" min="0" oninput="onPatientPriceManualChange()" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-bold brand-text" />
           </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">付款方式 (Payment Method)</label>
-            <select id="tx-method" class="w-full px-3 py-2 border border-slate-300 rounded-xl bg-white"></select>
+          <div class="flex flex-col justify-end">
+            <div class="text-[11px] text-slate-500">正價 − 折扣 + Extra 金額（亦可手動輸入實收）</div>
           </div>
         </div>
 
@@ -2385,7 +2405,7 @@
 
     function renderPricingButtons() {
       const svcWrap = document.getElementById('tx-service-buttons');
-      const discWrap = document.getElementById('tx-discount-buttons');
+      const discSel = document.getElementById('tx-discount-select');
       const pmSel = document.getElementById('tx-method');
 
       const services = (pricingConfig && pricingConfig.services && pricingConfig.services.length)
@@ -2401,12 +2421,14 @@
       document.getElementById('tx-service-name').value = services[0].name;
       document.getElementById('tx-orig-fee').value = Number(services[0].price || 0);
 
-      discWrap.innerHTML =
-        `<button type="button" data-disc-amt="0" data-disc-label="" onclick="selectDiscountBtn(this, 0, '')" class="opt-btn px-3 py-1.5 rounded-xl text-xs cursor-pointer active">無折扣</button>` +
-        discounts.map(d =>
-          `<button type="button" data-disc-amt="${Number(d.amount || 0)}" data-disc-label="${escapeHtml(d.name)}" onclick="selectDiscountBtn(this, ${Number(d.amount || 0)}, '${escapeHtml(d.name)}')" class="opt-btn px-3 py-1.5 rounded-xl text-xs cursor-pointer">${escapeHtml(d.name)} (-$${Number(d.amount || 0)})</button>`
+      discSel.innerHTML =
+        `<option value="0" data-label="">無折扣 ($0)</option>` +
+        discounts.map((d, idx) =>
+          `<option value="${Number(d.amount || 0)}" data-idx="${idx}" data-label="${escapeHtml(d.name)}">${escapeHtml(d.name)} (-$${Number(d.amount || 0)})</option>`
         ).join('');
+      discSel.selectedIndex = 0;
       document.getElementById('tx-discount-val').value = '0';
+      document.getElementById('tx-discount-label').value = '';
 
       pmSel.innerHTML = pms.map(pm => `<option value="${escapeHtml(pm)}">${escapeHtml(pm)}</option>`).join('');
       if (pms.includes('FPS')) pmSel.value = 'FPS';
@@ -2422,11 +2444,13 @@
       recalcTxPreview();
     }
 
-    function selectDiscountBtn(btnEl, amount, label) {
-      document.querySelectorAll('#tx-discount-buttons .opt-btn').forEach(b => b.classList.remove('active'));
-      if (btnEl) btnEl.classList.add('active');
-      document.getElementById('tx-discount-val').value = String(amount);
-      document.getElementById('tx-discount-buttons').dataset.selectedLabel = label || '';
+    function onDiscountDropdownChange() {
+      const discSel = document.getElementById('tx-discount-select');
+      const opt = discSel.options[discSel.selectedIndex];
+      const amt = Math.max(0, Number(discSel.value || 0));
+      const label = opt ? (opt.getAttribute('data-label') || '') : '';
+      document.getElementById('tx-discount-val').value = String(amt);
+      document.getElementById('tx-discount-label').value = label;
       txManualPriceMode = false;
       recalcTxPreview();
     }
@@ -2453,13 +2477,14 @@
     function recalcTxPreview() {
       const orig = Math.max(0, Number(document.getElementById('tx-orig-fee').value || 900));
       const disc = Math.max(0, Number(document.getElementById('tx-discount-val').value || 0));
+      const extraAmt = Math.max(0, Number(document.getElementById('tx-extra-amount').value || 0));
       const priceInput = document.getElementById('tx-patient-price');
 
       let net = 0;
       if (txManualPriceMode && priceInput.value !== '') {
         net = Math.max(0, Number(priceInput.value || 0));
       } else {
-        net = Math.max(0, orig - disc);
+        net = Math.max(0, orig - disc + extraAmt);
         priceInput.value = String(net);
       }
 
@@ -2567,6 +2592,8 @@
 
       const defaultDx = (p && (p.Medical_Notes || p.Injury_Location)) ? (p.Medical_Notes || p.Injury_Location) : '';
       document.getElementById('tx-dx').value = o.dx !== undefined ? o.dx : defaultDx;
+      document.getElementById('tx-extra-notes').value = o.extraNotes || '';
+      document.getElementById('tx-extra-amount').value = o.extraAmount !== undefined ? String(o.extraAmount) : '0';
       document.getElementById('tx-notes').value = o.notes || '';
 
       txUseNap = o.useNap !== undefined ? Boolean(o.useNap) : true;
@@ -2612,11 +2639,21 @@
       const notesRaw = String(tx.Notes || '');
       const mDx = notesRaw.match(/Dx:\s*([^|]+)/i);
       document.getElementById('tx-dx').value = mDx ? mDx[1].trim() : ((p && p.Medical_Notes) || '');
+      document.getElementById('tx-extra-notes').value = tx.Extra_Items_Notes || '';
+      document.getElementById('tx-extra-amount').value = String(Number(tx.Extra_Items_Amount || 0));
       document.getElementById('tx-notes').value = notesRaw.replace(/Appt:\s*[^|]+\|?/i, '').replace(/Dx:\s*[^|]+\|?/i, '').replace(/Shockwave Cost \(-\$50\)\|?/i, '').trim();
 
       document.getElementById('tx-service-name').value = tx.Service_Type || 'Physiotherapy consultation and treatment';
       document.getElementById('tx-orig-fee').value = Number(tx.Original_Fee || 900);
-      document.getElementById('tx-discount-val').value = Number(tx.Discount || 0);
+      const discAmt = Number(tx.Discount || 0);
+      document.getElementById('tx-discount-val').value = String(discAmt);
+      const discSel = document.getElementById('tx-discount-select');
+      const matchedOpt = Array.from(discSel.options).find(o => Number(o.value) === discAmt);
+      if (matchedOpt) {
+        discSel.value = matchedOpt.value;
+        document.getElementById('tx-discount-label').value = matchedOpt.getAttribute('data-label') || '';
+      }
+
       document.getElementById('tx-patient-price').value = Number(tx.Net_Fee || 0);
       if (tx.Payment_Method) document.getElementById('tx-method').value = tx.Payment_Method;
 
@@ -2658,8 +2695,10 @@
       const generatePdf = lastSubmitterGenPdf;
       const origFee = Number(document.getElementById('tx-orig-fee').value || 900);
       const discount = Number(document.getElementById('tx-discount-val').value || 0);
+      const extraAmount = Math.max(0, Number(document.getElementById('tx-extra-amount').value || 0));
+      const extraNotes = document.getElementById('tx-extra-notes').value.trim();
       const patientPrice = Number(document.getElementById('tx-patient-price').value || 0);
-      const discLabel = document.getElementById('tx-discount-buttons').dataset.selectedLabel || '';
+      const discLabel = document.getElementById('tx-discount-label').value || '';
       const baseNotes = document.getElementById('tx-notes').value.trim();
       const combinedNotes = [discLabel ? `${discLabel} (-$${discount})` : '', baseNotes].filter(Boolean).join(' | ');
 
@@ -2671,6 +2710,8 @@
         Service_Type: document.getElementById('tx-service-name').value,
         Original_Fee: origFee,
         Discount: discount,
+        Extra_Items_Amount: extraAmount,
+        Extra_Items_Notes: extraNotes,
         Patient_Price: patientPrice,
         Payment_Method: document.getElementById('tx-method').value,
         Use_NAP: txUseNap ? 'Yes' : 'No',
