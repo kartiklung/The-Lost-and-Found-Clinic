@@ -2345,27 +2345,16 @@
       }
     }
 
-    async function arriveAndOpenPaymentFromModal() {
+function arriveAndOpenPaymentFromModal() {
       const evId = document.getElementById('tt-ev-id').value.trim();
       const source = document.getElementById('tt-ev-orig-source').value || 'main';
       if (!evId) return;
       const item = ttItems.find(it => it.source === source && it.eventId === evId);
       if (!item) return;
 
-      setLoading(true, '標記已到達...');
-      try {
-        const arrRes = await apiPost({ action: 'mark_timetable_arrived', eventId: evId });
-        const cleanTitle = String(item.title || '').replace(/^(?:✅|✓|\s)+/g, '').trim();
-        const updatedTitle = (arrRes && arrRes.title) ? arrRes.title : ('✅ ' + cleanTitle);
-        item.title = updatedTitle;
-        renderTimetableGrid_();
-        closeTimetableModal();
-        openPaymentModalForTimetableItem(item);
-      } catch (err) {
-        showToast(err.message);
-      } finally {
-        setLoading(false);
-      }
+      // 唔喺呢度提早加綠 ✅，等真正儲存好收據單據先加
+      closeTimetableModal();
+      openPaymentModalForTimetableItem(item);
     }
 
     function openPaymentModalForTimetableItem(item) {
@@ -2701,6 +2690,7 @@
       const discLabel = document.getElementById('tx-discount-label').value || '';
       const baseNotes = document.getElementById('tx-notes').value.trim();
       const combinedNotes = [discLabel ? `${discLabel} (-$${discount})` : '', baseNotes].filter(Boolean).join(' | ');
+      const linkedMainEvId = document.getElementById('tx-main-ev-id').value.trim();
 
       const payloadData = {
         Patient_ID: patientId,
@@ -2722,7 +2712,7 @@
         Appt_Date: document.getElementById('tx-appt-date').value,
         Appt_Start_Time: document.getElementById('tx-appt-start').value,
         Appt_End_Time: document.getElementById('tx-appt-end').value,
-        Main_Event_Id: document.getElementById('tx-main-ev-id').value,
+        Main_Event_Id: linkedMainEvId,
         NAP_Event_Id: document.getElementById('tx-nap-ev-id').value
       };
 
@@ -2737,6 +2727,19 @@
           data: payloadData,
           generatePdf: generatePdf
         });
+
+        // 真正成功入單後，先標記對應預約為綠色 ✅
+        if (linkedMainEvId) {
+          try {
+            const arrRes = await apiPost({ action: 'mark_timetable_arrived', eventId: linkedMainEvId });
+            const targetItem = ttItems.find(it => it.source === 'main' && it.eventId === linkedMainEvId);
+            if (targetItem) {
+              const cleanTitle = String(targetItem.title || '').replace(/^(?:✅|✓|\s)+/g, '').trim();
+              targetItem.title = (arrRes && arrRes.title) ? arrRes.title : ('✅ ' + cleanTitle);
+            }
+          } catch (arrErr) {}
+        }
+
         closeTxModal();
         showToast(generatePdf ? `已儲存 ${res.txId} 並產生 PDF 收據` : `已儲存 ${res.txId}`);
         if (generatePdf && res.pdfBase64) {
