@@ -60,20 +60,18 @@
       color: #0f2950;
       border-bottom: 2px solid #009fe3;
     }
-    .tt-event-card {
-      position: absolute;
-      left: 3px;
-      right: 3px;
-      border-radius: 7px;
-      padding: 3px 6px;
-      font-size: 11px;
-      line-height: 1.25;
-      overflow: hidden;
-      cursor: pointer;
-      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.14);
-      transition: transform 0.1s ease, box-shadow 0.1s ease;
-      z-index: 10;
-    }
+.tt-event-card {
+   position: absolute;
+   border-radius: 7px;
+   padding: 3px 6px;
+   font-size: 11px;
+   line-height: 1.25;
+   overflow: hidden;
+   cursor: pointer;
+   box-shadow: 0 1px 4px rgba(15, 23, 42, 0.14);
+   transition: transform 0.1s ease, box-shadow 0.1s ease;
+   z-index: 10;
+ }
     .tt-event-card:hover {
       transform: translateY(-1px);
       box-shadow: 0 4px 10px rgba(15, 23, 42, 0.2);
@@ -1757,96 +1755,162 @@
       }
     }
 
-    function renderTimetableGrid_() {
-      const container = document.getElementById('tt-grid-container');
-      if (!container) return;
+    function layoutDayEventsSideBySide_(dayEvents) {
+   const sourceOrder = { main: 1, nap: 2, eddie: 3 };
+   const prepared = dayEvents.map(ev => {
+     const [sh, sm] = String(ev.startTime || '09:00').split(':').map(Number);
+     const [eh, em] = String(ev.endTime || '10:00').split(':').map(Number);
+     const rawStart = sh * 60 + sm;
+     const rawEnd = eh * 60 + em;
+     const visualEnd = Math.max(rawEnd, rawStart + 30);
+     return {
+       ev,
+       rawStart,
+       visualEnd,
+       order: sourceOrder[ev.source] || 9,
+       col: 0,
+       totalCols: 1
+     };
+   });
 
-      const visMain = document.getElementById('tt-vis-main') ? document.getElementById('tt-vis-main').checked : true;
-      const visNap = document.getElementById('tt-vis-nap') ? document.getElementById('tt-vis-nap').checked : false;
-      const visEddie = document.getElementById('tt-vis-eddie') ? document.getElementById('tt-vis-eddie').checked : false;
+   prepared.sort((a, b) =>
+     a.rawStart - b.rawStart ||
+     b.visualEnd - a.visualEnd ||
+     a.order - b.order
+   );
 
-      const range = getTimetableRangeDates_();
-      const days = range.days;
-      const todayStr = fmtHKDate(new Date());
-      const weekdays = ['日', '一', '二', '三', '四', '五', '六'];
+   const clusters = [];
+   let currentCluster = [];
+   let clusterMaxEnd = -1;
 
-      const hours = [];
-      for (let h = TT_START_HOUR; h < TT_END_HOUR; h++) hours.push(h);
-      const totalGridHeight = hours.length * TT_ROW_HEIGHT;
+   prepared.forEach(item => {
+     if (currentCluster.length === 0 || item.rawStart < clusterMaxEnd) {
+       currentCluster.push(item);
+       clusterMaxEnd = Math.max(clusterMaxEnd, item.visualEnd);
+     } else {
+       clusters.push(currentCluster);
+       currentCluster = [item];
+       clusterMaxEnd = item.visualEnd;
+     }
+   });
+   if (currentCluster.length > 0) clusters.push(currentCluster);
 
-      const visibleItems = ttItems.filter(it => {
-        if (it.source === 'main' && !visMain) return false;
-        if (it.source === 'nap' && !visNap) return false;
-        if (it.source === 'eddie' && !visEddie) return false;
-        return days.includes(it.date);
-      });
+   clusters.forEach(cluster => {
+     const colEnds = [];
+     cluster.forEach(item => {
+       let placedCol = -1;
+       for (let c = 0; c < colEnds.length; c++) {
+         if (colEnds[c] <= item.rawStart) {
+           placedCol = c;
+           colEnds[c] = item.visualEnd;
+           break;
+         }
+       }
+       if (placedCol === -1) {
+         placedCol = colEnds.length;
+         colEnds.push(item.visualEnd);
+       }
+       item.col = placedCol;
+     });
+     const totalCols = Math.max(1, colEnds.length);
+     cluster.forEach(item => { item.totalCols = totalCols; });
+   });
 
-      const colMinWidth = days.length === 1 ? 260 : (days.length === 3 ? 190 : 138);
-      const gridTemplateCols = `60px repeat(${days.length}, minmax(${colMinWidth}px, 1fr))`;
+   return prepared;
+ }
 
-      let headerHtml = `<div class="grid sticky top-0 z-20 bg-white border-b border-slate-200" style="grid-template-columns:${gridTemplateCols};">`;
-      headerHtml += `<div class="p-2 text-[11px] font-semibold text-slate-400 border-r border-slate-200 flex items-center justify-center">時間</div>`;
-      days.forEach(ymd => {
-        const dt = parseYmdLocal(ymd);
-        const isToday = ymd === todayStr;
-        const label = `${dt.getMonth() + 1}/${dt.getDate()} (${weekdays[dt.getDay()]})`;
-        headerHtml += `<div class="p-2 text-center text-xs font-bold border-r border-slate-200 last:border-r-0 ${isToday ? 'tt-today-header' : 'text-slate-700'}">${label}${isToday ? ' · 今日' : ''}</div>`;
-      });
-      headerHtml += `</div>`;
+ function renderTimetableGrid_() {
+   const container = document.getElementById('tt-grid-container');
+   if (!container) return;
 
-      let bodyHtml = `<div class="grid relative" style="grid-template-columns:${gridTemplateCols};height:${totalGridHeight}px;">`;
-      bodyHtml += `<div class="border-r border-slate-200 bg-slate-50/60 relative">`;
-      hours.forEach((h, idx) => {
-        const topPx = idx * TT_ROW_HEIGHT;
-        bodyHtml += `<div style="position:absolute;top:${topPx}px;left:0;right:0;height:${TT_ROW_HEIGHT}px;" class="px-1.5 pt-1 text-[11px] font-mono text-slate-400 text-right border-b border-slate-100">${String(h).padStart(2, '0')}:00</div>`;
-      });
-      bodyHtml += `</div>`;
+   const visMain = document.getElementById('tt-vis-main') ? document.getElementById('tt-vis-main').checked : true;
+   const visNap = document.getElementById('tt-vis-nap') ? document.getElementById('tt-vis-nap').checked : false;
+   const visEddie = document.getElementById('tt-vis-eddie') ? document.getElementById('tt-vis-eddie').checked : false;
 
-      days.forEach(ymd => {
-        const isToday = ymd === todayStr;
-        const dayEvents = visibleItems.filter(it => it.date === ymd);
-        bodyHtml += `<div class="relative border-r border-slate-200 last:border-r-0 ${isToday ? 'tt-today-col' : 'bg-white'}">`;
+   const range = getTimetableRangeDates_();
+   const days = range.days;
+   const todayStr = fmtHKDate(new Date());
+   const weekdays = ['日', '一', '二', '三', '四', '五', '六'];
 
-        hours.forEach((h, idx) => {
-          const topPx = idx * TT_ROW_HEIGHT;
-          const slotHm = `${String(h).padStart(2, '0')}:00`;
-          bodyHtml += `<div data-date="${ymd}" data-time="${slotHm}"
-            style="position:absolute;top:${topPx}px;left:0;right:0;height:${TT_ROW_HEIGHT}px;"
-            class="tt-slot-cell border-b border-slate-100 hover:bg-sky-50/70 transition cursor-pointer"
-            onclick="onTimetableBlankSlotClick('${ymd}', '${slotHm}')"
-            ondragover="onTtSlotDragOver(event)"
-            ondragleave="onTtSlotDragLeave(event)"
-            ondrop="onTtSlotDrop(event, '${ymd}', '${slotHm}')"></div>`;
-        });
+   const hours = [];
+   for (let h = TT_START_HOUR; h < TT_END_HOUR; h++) hours.push(h);
+   const totalGridHeight = hours.length * TT_ROW_HEIGHT;
 
-        dayEvents.forEach(ev => {
-          const [sh, sm] = String(ev.startTime || '09:00').split(':').map(Number);
-          const [eh, em] = String(ev.endTime || '10:00').split(':').map(Number);
-          const startMins = (sh * 60 + sm) - (TT_START_HOUR * 60);
-          const endMins = (eh * 60 + em) - (TT_START_HOUR * 60);
-          const topPx = Math.max(0, (startMins / 60) * TT_ROW_HEIGHT);
-          const heightPx = Math.max(22, ((Math.max(endMins, startMins + 30) - startMins) / 60) * TT_ROW_HEIGHT - 2);
-          const bg = ev.calendarColor || ttCalendarColors[ev.source] || '#0284c7';
-          const encId = encodeURIComponent(ev.eventId);
+   const visibleItems = ttItems.filter(it => {
+     if (it.source === 'main' && !visMain) return false;
+     if (it.source === 'nap' && !visNap) return false;
+     if (it.source === 'eddie' && !visEddie) return false;
+     return days.includes(it.date);
+   });
 
-          bodyHtml += `<div draggable="true"
-            style="top:${topPx}px;height:${heightPx}px;background-color:${bg};color:#ffffff;"
-            class="tt-event-card"
-            title="${escapeHtml(ev.title)} (${escapeHtml(ev.startTime)}–${escapeHtml(ev.endTime)})"
-            ondragstart="onTtEventDragStart(event, '${escapeHtml(ev.source)}', '${encId}')"
-            ondragend="onTtEventDragEnd(event)"
-            onclick="event.stopPropagation(); openEditTimetableEventById('${escapeHtml(ev.source)}', decodeURIComponent('${encId}'))">
-            <div class="font-bold truncate">${escapeHtml(ev.title)}</div>
-            <div class="text-[10px] opacity-90 truncate">${escapeHtml(ev.startTime)}–${escapeHtml(ev.endTime)}</div>
-          </div>`;
-        });
+   const colMinWidth = days.length === 1 ? 260 : (days.length === 3 ? 190 : 138);
+   const gridTemplateCols = `60px repeat(${days.length}, minmax(${colMinWidth}px, 1fr))`;
 
-        bodyHtml += `</div>`;
-      });
+   let headerHtml = `<div class="grid sticky top-0 z-20 bg-white border-b border-slate-200" style="grid-template-columns:${gridTemplateCols};">`;
+   headerHtml += `<div class="p-2 text-[11px] font-semibold text-slate-400 border-r border-slate-200 flex items-center justify-center">時間</div>`;
+   days.forEach(ymd => {
+     const dt = parseYmdLocal(ymd);
+     const isToday = ymd === todayStr;
+     const label = `${dt.getMonth() + 1}/${dt.getDate()} (${weekdays[dt.getDay()]})`;
+     headerHtml += `<div class="p-2 text-center text-xs font-bold border-r border-slate-200 last:border-r-0 ${isToday ? 'tt-today-header' : 'text-slate-700'}">${label}${isToday ? ' · 今日' : ''}</div>`;
+   });
+   headerHtml += `</div>`;
 
-      bodyHtml += `</div>`;
-      container.innerHTML = headerHtml + bodyHtml;
-    }
+   let bodyHtml = `<div class="grid relative" style="grid-template-columns:${gridTemplateCols};height:${totalGridHeight}px;">`;
+   bodyHtml += `<div class="border-r border-slate-200 bg-slate-50/60 relative">`;
+   hours.forEach((h, idx) => {
+     const topPx = idx * TT_ROW_HEIGHT;
+     bodyHtml += `<div style="position:absolute;top:${topPx}px;left:0;right:0;height:${TT_ROW_HEIGHT}px;" class="px-1.5 pt-1 text-[11px] font-mono text-slate-400 text-right border-b border-slate-100">${String(h).padStart(2, '0')}:00</div>`;
+   });
+   bodyHtml += `</div>`;
+
+   days.forEach(ymd => {
+     const isToday = ymd === todayStr;
+     const dayEvents = visibleItems.filter(it => it.date === ymd);
+     const layoutItems = layoutDayEventsSideBySide_(dayEvents);
+
+     bodyHtml += `<div class="relative border-r border-slate-200 last:border-r-0 ${isToday ? 'tt-today-col' : 'bg-white'}">`;
+
+     hours.forEach((h, idx) => {
+       const topPx = idx * TT_ROW_HEIGHT;
+       const slotHm = `${String(h).padStart(2, '0')}:00`;
+       bodyHtml += `<div data-date="${ymd}" data-time="${slotHm}"
+         style="position:absolute;top:${topPx}px;left:0;right:0;height:${TT_ROW_HEIGHT}px;"
+         class="tt-slot-cell border-b border-slate-100 hover:bg-sky-50/70 transition cursor-pointer"
+         onclick="onTimetableBlankSlotClick('${ymd}', '${slotHm}')"
+         ondragover="onTtSlotDragOver(event)"
+         ondragleave="onTtSlotDragLeave(event)"
+         ondrop="onTtSlotDrop(event, '${ymd}', '${slotHm}')"></div>`;
+     });
+
+     layoutItems.forEach(item => {
+       const ev = item.ev;
+       const startOffset = item.rawStart - (TT_START_HOUR * 60);
+       const topPx = Math.max(0, (startOffset / 60) * TT_ROW_HEIGHT);
+       const heightPx = Math.max(22, ((item.visualEnd - item.rawStart) / 60) * TT_ROW_HEIGHT - 2);
+       const leftCss = `calc(${(item.col / item.totalCols) * 100}% + 2px)`;
+       const widthCss = `calc(${100 / item.totalCols}% - 4px)`;
+       const bg = ev.calendarColor || ttCalendarColors[ev.source] || '#0284c7';
+       const encId = encodeURIComponent(ev.eventId);
+
+       bodyHtml += `<div draggable="true"
+         style="top:${topPx}px;height:${heightPx}px;left:${leftCss};width:${widthCss};background-color:${bg};color:#ffffff;"
+         class="tt-event-card"
+         title="${escapeHtml(ev.title)} (${escapeHtml(ev.startTime)}–${escapeHtml(ev.endTime)})"
+         ondragstart="onTtEventDragStart(event, '${escapeHtml(ev.source)}', '${encId}')"
+         ondragend="onTtEventDragEnd(event)"
+         onclick="event.stopPropagation(); openEditTimetableEventById('${escapeHtml(ev.source)}', decodeURIComponent('${encId}'))">
+         <div class="font-bold truncate">${escapeHtml(ev.title)}</div>
+         <div class="text-[10px] opacity-90 truncate">${escapeHtml(ev.startTime)}–${escapeHtml(ev.endTime)}</div>
+       </div>`;
+     });
+
+     bodyHtml += `</div>`;
+   });
+
+   bodyHtml += `</div>`;
+   container.innerHTML = headerHtml + bodyHtml;
+ }
 
     function onTtEventDragStart(e, source, encId) {
       const eventId = decodeURIComponent(encId);
