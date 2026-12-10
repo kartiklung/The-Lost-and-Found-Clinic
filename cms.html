@@ -822,7 +822,6 @@
       </div>
     </div>
   </div>
-
   <script>
     const CMS_API_URL = 'https://script.google.com/macros/s/AKfycbze3JTi661N90oVWml2tFFItPZcdIG0ZX7BUbQrE_aEmLfaNAADuICE0tow1KvZHSTN/exec';
     const DOCTOR_PAYMENT_QR_URL = 'https://kartiklung.github.io/The-Lost-and-Found-Clinic/Doctor%20Payment.jpeg';
@@ -972,6 +971,14 @@
       miniCalMonth = now.getMonth();
       const anchorInput = document.getElementById('tt-anchor-date');
       if (anchorInput) anchorInput.value = ttAnchorDate;
+
+      // 預設只勾選 Main Booking
+      const visMain = document.getElementById('tt-vis-main');
+      const visNap = document.getElementById('tt-vis-nap');
+      const visEddie = document.getElementById('tt-vis-eddie');
+      if (visMain) visMain.checked = true;
+      if (visNap) visNap.checked = false;
+      if (visEddie) visEddie.checked = false;
 
       document.addEventListener('click', (e) => {
         const searchBox = document.getElementById('global-search');
@@ -2345,7 +2352,7 @@
       }
     }
 
-function arriveAndOpenPaymentFromModal() {
+    function arriveAndOpenPaymentFromModal() {
       const evId = document.getElementById('tt-ev-id').value.trim();
       const source = document.getElementById('tt-ev-orig-source').value || 'main';
       if (!evId) return;
@@ -2630,7 +2637,12 @@ function arriveAndOpenPaymentFromModal() {
       document.getElementById('tx-dx').value = mDx ? mDx[1].trim() : ((p && p.Medical_Notes) || '');
       document.getElementById('tx-extra-notes').value = tx.Extra_Items_Notes || '';
       document.getElementById('tx-extra-amount').value = String(Number(tx.Extra_Items_Amount || 0));
-      document.getElementById('tx-notes').value = notesRaw.replace(/Appt:\s*[^|]+\|?/i, '').replace(/Dx:\s*[^|]+\|?/i, '').replace(/Shockwave Cost \(-\$50\)\|?/i, '').trim();
+      document.getElementById('tx-notes').value = notesRaw
+        .replace(/Appt:\s*[^|]+\|?/i, '')
+        .replace(/Dx:\s*[^|]+\|?/i, '')
+        .replace(/Extra(?::\s*[^|]+)?\(\+\$?\d+\)\|?/i, '')
+        .replace(/Shockwave Cost \(-\$50\)\|?/i, '')
+        .trim();
 
       document.getElementById('tx-service-name').value = tx.Service_Type || 'Physiotherapy consultation and treatment';
       document.getElementById('tx-orig-fee').value = Number(tx.Original_Fee || 900);
@@ -2728,7 +2740,7 @@ function arriveAndOpenPaymentFromModal() {
           generatePdf: generatePdf
         });
 
-        // 真正成功入單後，先標記對應預約為綠色 ✅
+        // 真正成功入單後，先標記對應預約為單一綠色 ✅
         if (linkedMainEvId) {
           try {
             const arrRes = await apiPost({ action: 'mark_timetable_arrived', eventId: linkedMainEvId });
@@ -3027,9 +3039,13 @@ function arriveAndOpenPaymentFromModal() {
       }
     }
 
+    function getBasePageUrl_() {
+      return window.location.origin + window.location.pathname;
+    }
+
     function copyFormLink(type) {
-      const base = CMS_API_URL.replace(/\/exec.*$/, '/exec');
-      const url = type === 'teledoc' ? `${base}?view=teledoc` : `${base}?view=intake`;
+      const base = getBasePageUrl_();
+      const url = type === 'teledoc' ? `${base}?form=teledoc` : `${base}?form=intake`;
       navigator.clipboard.writeText(url).then(() => showToast('已複製表單連結'));
     }
 
@@ -3038,8 +3054,8 @@ function arriveAndOpenPaymentFromModal() {
       setLoading(true, '產生預填連結...');
       try {
         const res = await apiPost({ action: 'create_prefill_link', patientId: currentPatientId });
-        const base = CMS_API_URL.replace(/\/exec.*$/, '/exec');
-        const url = `${base}?view=teledoc&token=${encodeURIComponent(res.token)}`;
+        const base = getBasePageUrl_();
+        const url = `${base}?form=teledoc&token=${encodeURIComponent(res.token)}`;
         await navigator.clipboard.writeText(url);
         showToast('已複製舊客預填視像醫生連結');
       } catch (err) {
