@@ -1,3075 +1,412 @@
+
 <!DOCTYPE html>
 <html lang="zh-HK">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>悠也治療中心 The Lost and Found Clinic — CMS</title>
-  <script src="https://cdn.tailwindcss.com"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Lost and Found Clinic - CMS 診所管理系統</title>
   <style>
     :root {
-      --brand-navy: #163a70;
-      --brand-navy-dark: #0f2950;
-      --brand-sky: #009fe3;
-      --brand-sky-dark: #0082ba;
-      --brand-mint: #56c2c6;
-      --brand-cream: #fff6dc;
-      --brand-gold: #dfaa43;
-      --brand-surface: #f4f9fc;
+      --bg-canvas: #f8fafc;
+      --bg-surface: #ffffff;
+      --border-subtle: #e2e8f0;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --primary: #0284c7;
+      --primary-hover: #0369a1;
+      --status-published: #10b981;
+      --status-draft: #f59e0b;
+      --danger: #ef4444;
+      --radius: 8px;
     }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", "PingFang HK", sans-serif;
-      background-color: var(--brand-surface);
-      color: #0f172a;
-    }
-    .brand-bg { background-color: var(--brand-navy); }
-    .brand-bg-hover:hover { background-color: var(--brand-navy-dark); }
-    .brand-sky-bg { background-color: var(--brand-sky); }
-    .brand-sky-bg:hover { background-color: var(--brand-sky-dark); }
-    .brand-text { color: var(--brand-navy); }
-    .brand-sky-text { color: var(--brand-sky); }
-    .brand-card {
-      background-color: #ffffff;
-      border: 1px solid #d9eaf5;
-      box-shadow: 0 4px 18px rgba(22, 58, 112, 0.05);
-    }
-    .opt-btn {
-      border: 1.5px solid #cbd5e1;
-      background: #ffffff;
-      color: #334155;
-      transition: all 0.14s ease;
-      font-weight: 600;
-    }
-    .opt-btn:hover { border-color: var(--brand-sky); background: #f0f9ff; }
-    .opt-btn.active {
-      border-color: var(--brand-navy);
-      background: var(--brand-navy);
-      color: #ffffff;
-      box-shadow: 0 2px 8px rgba(22, 58, 112, 0.18);
-    }
-    .opt-btn-sky.active {
-      border-color: var(--brand-sky);
-      background: var(--brand-sky);
-      color: #ffffff;
-      box-shadow: 0 2px 8px rgba(0, 159, 227, 0.22);
-    }
-    .tt-today-col {
-      background-color: #f0f9ff;
-    }
-    .tt-today-header {
-      background-color: #e0f2fe;
-      color: #0f2950;
-      border-bottom: 2px solid #009fe3;
-    }
-    .tt-event-card {
-      position: absolute;
-      border-radius: 7px;
-      padding: 3px 6px;
-      font-size: 11px;
-      line-height: 1.25;
-      overflow: hidden;
-      cursor: pointer;
-      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.14);
-      transition: transform 0.1s ease, box-shadow 0.1s ease;
-      z-index: 10;
-    }
-    .tt-event-card:hover {
-      transform: translateY(-1px);
-      box-shadow: 0 4px 10px rgba(15, 23, 42, 0.2);
-      z-index: 25;
-    }
-    .tt-event-card.dragging {
-      opacity: 0.65;
-      z-index: 40;
-    }
-    .tt-slot-cell.drag-over {
-      background-color: #bae6fd !important;
-      outline: 2px dashed #009fe3;
-      outline-offset: -2px;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif; background: var(--bg-canvas); color: var(--text-main); display: flex; min-height: 100vh; }
+    aside { width: 250px; background: var(--bg-surface); border-right: 1px solid var(--border-subtle); padding: 24px; display: flex; flex-direction: column; gap: 24px; }
+    .brand { font-size: 1.15rem; font-weight: 700; color: #0369a1; }
+    nav { display: flex; flex-direction: column; gap: 6px; }
+    nav a { display: block; padding: 10px 14px; color: var(--text-muted); text-decoration: none; border-radius: var(--radius); font-size: 0.95rem; font-weight: 500; cursor: pointer; }
+    nav a.active, nav a:hover { background: #f0f9ff; color: var(--primary); }
+    main { flex: 1; padding: 32px 40px; overflow-y: auto; }
+    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
+    h1 { font-size: 1.5rem; font-weight: 600; }
+    .btn { background: var(--primary); color: #fff; border: none; padding: 8px 16px; border-radius: var(--radius); cursor: pointer; font-size: 0.875rem; font-weight: 500; transition: background 0.15s ease; }
+    .btn:hover { background: var(--primary-hover); }
+    .btn-secondary { background: #f1f5f9; color: var(--text-main); }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .card { background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius); padding: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); margin-bottom: 24px; }
+    table { width: 100%; border-collapse: collapse; text-align: left; font-size: 0.875rem; }
+    th, td { padding: 12px 14px; border-bottom: 1px solid var(--border-subtle); }
+    th { background: #f8fafc; color: var(--text-muted); font-weight: 600; }
+    .modal-overlay { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.4); display: none; align-items: center; justify-content: center; z-index: 1000; }
+    .modal { background: var(--bg-surface); padding: 24px; border-radius: var(--radius); width: 100%; max-width: 580px; max-height: 90vh; overflow-y: auto; box-shadow: 0 10px 25px -5px rgba(0,0,0,0.1); }
+    .modal-title { font-size: 1.2rem; font-weight: 600; margin-bottom: 16px; }
+    .form-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+    .form-group label { font-size: 0.825rem; font-weight: 500; color: var(--text-muted); }
+    .form-group input, .form-group select, .form-group textarea { padding: 8px 10px; border: 1px solid var(--border-subtle); border-radius: var(--radius); font-family: inherit; font-size: 0.875rem; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px; }
+    .notice-box { font-size: 0.8rem; color: #475569; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: var(--radius); padding: 8px 12px; margin-top: 4px; }
+    .fee-preview { background: #f1f5f9; padding: 12px; border-radius: var(--radius); font-size: 0.875rem; margin-top: 10px; display: flex; flex-direction: column; gap: 6px; }
+    .pm-row { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }
+    .pm-row input[type="text"] { flex: 2; }
+    .pm-row input[type="number"] { flex: 1; }
   </style>
 </head>
-<body class="min-h-screen">
-
-  <div id="global-loading" class="fixed inset-0 bg-slate-900/45 backdrop-blur-[1px] z-[999] hidden flex items-center justify-center">
-    <div class="bg-white rounded-2xl px-7 py-6 shadow-2xl border border-sky-100 flex flex-col items-center gap-3 max-w-xs text-center">
-      <div class="w-10 h-10 border-4 border-[#009fe3] border-t-transparent rounded-full animate-spin"></div>
-      <div id="global-loading-text" class="text-sm font-semibold brand-text">處理中，請稍候...</div>
-    </div>
-  </div>
-
-  <div id="toast" class="fixed bottom-5 right-5 bg-[#163a70] text-white px-4 py-2.5 rounded-xl shadow-lg text-sm font-medium hidden z-[100] transition-opacity"></div>
-
-  <div id="view-login" class="min-h-screen flex items-center justify-center p-4 hidden">
-    <div class="brand-card rounded-2xl p-8 w-full max-w-md">
-      <div class="text-center mb-6">
-        <img src="https://kartiklung.github.io/The-Lost-and-Found-Clinic/big%20logo.jpeg" alt="悠也治療中心 The Lost and Found Clinic" class="h-24 mx-auto object-contain mb-3" />
-        <p class="text-xs font-semibold tracking-wider uppercase brand-sky-text">Clinic Management System</p>
-      </div>
-      <div class="space-y-4">
-        <div>
-          <label class="block text-sm font-medium text-slate-700 mb-1">Admin Password</label>
-          <input id="login-password" type="password" placeholder="Enter admin password"
-            class="w-full px-4 py-2.5 border border-slate-300 rounded-xl focus:ring-2 focus:ring-[#009fe3] focus:border-[#009fe3] outline-none"
-            onkeydown="if(event.key==='Enter') doLogin()" />
-        </div>
-        <div id="login-error" class="text-sm text-red-600 hidden"></div>
-        <button onclick="doLogin()"
-          class="w-full py-2.5 brand-bg brand-bg-hover text-white font-semibold rounded-xl transition cursor-pointer shadow-sm">
-          Sign In
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <div id="view-admin" class="hidden">
-    <header class="bg-white/95 backdrop-blur border-b border-sky-100 sticky top-0 z-30 shadow-xs">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
-        <div class="flex items-center gap-3 cursor-pointer" onclick="switchMainSection('timetable')">
-          <img src="https://kartiklung.github.io/The-Lost-and-Found-Clinic/small%20logo.jpeg" alt="悠也治療中心" class="h-10 w-10 rounded-lg object-cover border border-sky-100" />
-          <div>
-            <div class="font-bold brand-text text-base leading-tight">悠也治療中心 · The Lost and Found Clinic</div>
-            <div class="text-[11px] brand-sky-text font-medium">Clinic Management System</div>
-          </div>
-        </div>
-
-        <nav class="flex items-center gap-1.5 bg-sky-50/80 p-1 rounded-xl border border-sky-100">
-          <button id="nav-btn-timetable" onclick="switchMainSection('timetable')"
-            class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold brand-bg text-white transition cursor-pointer">
-            📅 Timetable
-          </button>
-          <button id="nav-btn-patients" onclick="switchMainSection('patients')"
-            class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-[#163a70] transition cursor-pointer">
-            👥 Patients
-          </button>
-          <button id="nav-btn-accounting" onclick="switchMainSection('accounting')"
-            class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-[#163a70] transition cursor-pointer">
-            📊 Accounting
-          </button>
-        </nav>
-
-        <div class="flex items-center gap-2 flex-wrap">
-          <button onclick="openPricingConfigModal()"
-            class="px-3 py-2 bg-amber-50 text-amber-900 border border-amber-200 hover:bg-amber-100 text-xs sm:text-sm font-semibold rounded-xl transition cursor-pointer">
-            ⚙️ 價目及折扣
-          </button>
-          <button onclick="openNewPatientModal()"
-            class="px-3.5 py-2 brand-bg brand-bg-hover text-white text-xs sm:text-sm font-semibold rounded-xl transition cursor-pointer shadow-xs">
-            + New Patient
-          </button>
-          <button onclick="doLogout()"
-            class="px-3 py-2 text-slate-600 hover:bg-slate-100 text-xs sm:text-sm rounded-xl transition cursor-pointer">
-            Logout
-          </button>
-        </div>
+<body>
+  <aside>
+    <div class="brand">The Lost &amp; Found Clinic</div>
+    <nav>
+      <a id="nav-timetable" class="active" onclick="showTab('timetable')">📅 時間表 (Timetable)</a>
+      <a id="nav-patients" onclick="showTab('patients')">👥 病人資料 (Patients)</a>
+      <a id="nav-accounting" onclick="showTab('accounting')">💰 會計及收費 (Accounting)</a>
+      <a id="nav-config" onclick="openPricingConfigModal()">⚙️ 價目及折扣設定</a>
+    </nav>
+  </aside>
+  <main>
+    <header>
+      <h1 id="page-title">預約時間表 (Timetable)</h1>
+      <div id="header-actions">
+        <button class="btn" onclick="openCreateTimetableModal()">+ 新增預約</button>
       </div>
     </header>
-
-    <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
-      <section id="section-timetable" class="space-y-4">
-        <div class="brand-card rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
-          <div class="flex flex-wrap items-center gap-2">
-            <button onclick="shiftTimetablePeriod(-1)" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 rounded-lg text-xs font-bold text-slate-700 cursor-pointer">‹ 上一頁</button>
-            <button onclick="jumpTimetableToday()" class="px-3 py-1.5 bg-sky-50 hover:bg-sky-100 text-[#163a70] border border-sky-200 rounded-lg text-xs font-bold cursor-pointer">今日</button>
-            <button onclick="shiftTimetablePeriod(1)" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 rounded-lg text-xs font-bold text-slate-700 cursor-pointer">下一頁 ›</button>
-            <input type="date" id="tt-anchor-date" onchange="onTimetableDatePickerChange()" class="border border-slate-300 rounded-lg px-2.5 py-1 text-xs font-mono" />
-            <span id="tt-range-label" class="text-sm font-bold brand-text ml-1"></span>
-          </div>
-
-          <div class="flex flex-wrap items-center gap-2">
-            <div class="inline-flex rounded-xl bg-slate-100 p-0.5 border border-slate-200">
-              <button id="tt-mode-day" onclick="setTimetableMode('day')" class="px-3 py-1 rounded-lg text-xs font-bold text-slate-600 cursor-pointer">日</button>
-              <button id="tt-mode-3day" onclick="setTimetableMode('3day')" class="px-3 py-1 rounded-lg text-xs font-bold text-slate-600 cursor-pointer">3日</button>
-              <button id="tt-mode-week" onclick="setTimetableMode('week')" class="px-3 py-1 rounded-lg text-xs font-bold brand-bg text-white cursor-pointer">週</button>
-            </div>
-            <button onclick="loadTimetable()" class="px-3 py-1.5 bg-sky-50 hover:bg-sky-100 text-[#163a70] border border-sky-200 rounded-xl text-xs font-semibold cursor-pointer">🔄 重新整理</button>
-            <button onclick="openCreateTimetableModal()" class="px-3.5 py-1.5 brand-sky-bg text-white rounded-xl text-xs font-semibold cursor-pointer shadow-xs">+ Add Booking</button>
-          </div>
-        </div>
-
-        <div id="tt-warnings" class="hidden bg-amber-50 border border-amber-200 text-amber-900 rounded-xl px-4 py-2.5 text-xs"></div>
-
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-          <aside class="lg:col-span-3 space-y-4">
-            <div class="brand-card rounded-2xl p-4">
-              <div class="flex items-center justify-between mb-2">
-                <button onclick="shiftMiniCal(-1)" class="px-2 py-1 hover:bg-slate-100 rounded text-xs font-bold cursor-pointer">‹</button>
-                <div id="tt-minical-title" class="text-xs font-bold brand-text"></div>
-                <button onclick="shiftMiniCal(1)" class="px-2 py-1 hover:bg-slate-100 rounded text-xs font-bold cursor-pointer">›</button>
-              </div>
-              <div class="grid grid-cols-7 text-center text-[11px] font-semibold text-slate-400 mb-1">
-                <div>日</div><div>一</div><div>二</div><div>三</div><div>四</div><div>五</div><div>六</div>
-              </div>
-              <div id="tt-minical-grid" class="grid grid-cols-7 gap-1 text-center text-xs"></div>
-            </div>
-
-            <div class="brand-card rounded-2xl p-4 space-y-2.5">
-              <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Calendars</div>
-              <label class="flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
-                <input type="checkbox" id="tt-vis-main" checked onchange="renderTimetableGrid_()" class="rounded accent-[#0284c7]" />
-                <span class="w-2.5 h-2.5 rounded-full bg-[#0284c7] inline-block"></span>
-                <span>Main Booking</span>
-              </label>
-              <label class="flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
-                <input type="checkbox" id="tt-vis-nap" onchange="renderTimetableGrid_()" class="rounded accent-[#f59e0b]" />
-                <span class="w-2.5 h-2.5 rounded-full bg-[#f59e0b] inline-block"></span>
-                <span>NAP Kartik</span>
-              </label>
-              <label class="flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
-                <input type="checkbox" id="tt-vis-eddie" onchange="renderTimetableGrid_()" class="rounded accent-[#10b981]" />
-                <span class="w-2.5 h-2.5 rounded-full bg-[#10b981] inline-block"></span>
-                <span>Eddie Exercise</span>
-              </label>
-              <div class="pt-2 border-t border-slate-100 text-[11px] text-slate-400 leading-relaxed">
-                💡 撳空白格可新增預約；撳現有預約可編輯或 Arrive &amp; 付款；可直接拖拉調整時間。
-              </div>
-              <div class="pt-1">
-                <button type="button" onclick="openCreateTimetableModal()" class="w-full py-2 brand-sky-bg text-white rounded-xl text-xs font-bold cursor-pointer shadow-xs">
-                  + Add Booking
-                </button>
-              </div>
-            </div>
-          </aside>
-
-          <div class="lg:col-span-9 brand-card rounded-2xl overflow-hidden">
-            <div id="tt-grid-scroll" class="overflow-auto max-h-[72vh] relative">
-              <div id="tt-grid-container"></div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section id="section-patients" class="hidden space-y-6">
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div class="brand-card rounded-2xl p-5 md:col-span-1 bg-gradient-to-br from-[#fff6dc] to-white border-[#f3dfb0]">
-            <div class="text-xs font-semibold uppercase tracking-wider text-[#9a6b16]">🎂 Today's Birthdays</div>
-            <div id="birthday-box" class="mt-2 text-sm text-slate-700">Loading...</div>
-          </div>
-          <div class="brand-card rounded-2xl p-5 md:col-span-2 flex flex-col justify-center">
-            <div class="text-xs font-semibold uppercase tracking-wider brand-sky-text mb-2">Quick Patient Search</div>
-            <div class="relative">
-              <div class="flex gap-2">
-                <input id="global-search" type="text" placeholder="Search Name, Phone, Email, HKID, or ID..."
-                  oninput="handleSearchInput()"
-                  onfocus="renderSearchDropdown()"
-                  class="flex-1 px-4 py-2.5 border border-slate-300 rounded-xl focus:ring-2 focus:ring-[#009fe3] focus:border-[#009fe3] outline-none" />
-                <button onclick="refreshAllPatients()"
-                  class="px-4 py-2.5 brand-sky-bg text-white rounded-xl text-sm font-medium transition cursor-pointer">
-                  Refresh
-                </button>
-              </div>
-              <div id="search-dropdown" class="hidden absolute left-0 right-12 mt-1.5 bg-white border border-sky-200 rounded-xl shadow-xl z-40 max-h-80 overflow-y-auto"></div>
-            </div>
-            <div id="search-status" class="text-xs text-slate-400 mt-1.5"></div>
-          </div>
-        </div>
-
-        <div id="dup-followup-banner" class="hidden bg-amber-50 border border-amber-300 rounded-2xl p-4 shadow-xs"></div>
-
-        <div id="admin-patient-list" class="brand-card rounded-2xl overflow-hidden">
-          <div class="px-6 py-4 border-b border-sky-100 flex flex-wrap items-center justify-between gap-2">
-            <div class="flex items-center gap-2">
-              <h2 class="font-bold brand-text">Patient Directory (<span id="patient-count">0</span>)</h2>
-              <span id="dup-filter-pill" class="hidden px-2.5 py-0.5 bg-amber-100 text-amber-900 text-xs font-bold rounded-full">只顯示需跟進個案</span>
-            </div>
-            <div class="flex gap-2 flex-wrap">
-              <button onclick="copyFormLink('intake')" class="px-3 py-1.5 bg-sky-50 text-[#163a70] border border-sky-200 hover:bg-sky-100 rounded-lg text-xs font-semibold transition cursor-pointer">📋 Copy 新朋友問卷連結</button>
-              <button onclick="copyFormLink('teledoc')" class="px-3 py-1.5 bg-teal-50 text-teal-800 border border-teal-200 hover:bg-teal-100 rounded-lg text-xs font-semibold transition cursor-pointer">📋 Copy 全新症＋視像醫生表單</button>
-            </div>
-          </div>
-          <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse text-sm">
-              <thead>
-                <tr class="bg-sky-50/70 text-slate-600 border-b border-sky-100 text-xs uppercase">
-                  <th class="py-3 px-4">ID</th>
-                  <th class="py-3 px-4">Name</th>
-                  <th class="py-3 px-4">Phone</th>
-                  <th class="py-3 px-4">HKID</th>
-                  <th class="py-3 px-4">Alerts</th>
-                  <th class="py-3 px-4">Injury</th>
-                  <th class="py-3 px-4 text-right">Action</th>
-                </tr>
-              </thead>
-              <tbody id="patient-tbody" class="divide-y divide-slate-100"></tbody>
-            </table>
-          </div>
-        </div>
-
-        <div id="admin-patient-detail" class="hidden space-y-6">
-          <div class="flex flex-wrap items-center justify-between gap-3">
-            <button onclick="showPatientList()" class="text-sm brand-text hover:text-[#009fe3] font-semibold cursor-pointer">← Back to Patient List</button>
-            <div class="flex gap-2 flex-wrap">
-              <button onclick="generatePrefillLink()" class="px-3.5 py-2 bg-teal-50 text-teal-800 border border-teal-200 hover:bg-teal-100 rounded-xl text-xs font-semibold transition cursor-pointer">🔗 Copy 舊客預填視像醫生連結</button>
-              <button onclick="openEditPatientModal()" class="px-4 py-2 bg-white border border-slate-300 hover:bg-slate-50 rounded-xl text-xs font-semibold text-slate-700 transition cursor-pointer">Edit Profile</button>
-              <button onclick="openTxModalForCurrentPatient()" class="px-4 py-2 brand-sky-bg text-white rounded-xl text-xs font-semibold transition cursor-pointer">+ Record Payment</button>
-            </div>
-          </div>
-
-          <div id="det-dup-alert" class="hidden space-y-2"></div>
-
-          <div class="brand-card rounded-2xl p-6">
-            <div class="flex flex-wrap items-start justify-between gap-4 border-b border-sky-100 pb-4">
-              <div>
-                <div class="flex items-center gap-2">
-                  <span id="det-id" class="px-2.5 py-0.5 bg-sky-100 text-[#163a70] text-xs font-bold rounded-md"></span>
-                  <h1 id="det-name" class="text-2xl font-bold brand-text"></h1>
-                </div>
-                <div id="det-name-sub" class="text-sm font-medium text-slate-600 mt-1"></div>
-                <div id="det-sub" class="text-sm text-slate-500 mt-1.5 flex flex-wrap items-center gap-2"></div>
-                <div id="det-dob-gender" class="text-xs font-medium text-slate-600 mt-1.5"></div>
-              </div>
-              <div id="det-alerts" class="flex gap-2 flex-wrap"></div>
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mt-4 text-sm">
-              <div>
-                <span class="text-slate-400 block text-xs">HKID</span>
-                <span id="det-hkid" class="font-mono font-medium"></span>
-                <button id="btn-reveal-hkid" onclick="revealHKID()" class="ml-2 text-xs brand-sky-text hover:underline cursor-pointer">Reveal</button>
-              </div>
-              <div><span class="text-slate-400 block text-xs">Emergency Contact</span><span id="det-emergency" class="font-medium"></span></div>
-              <div><span class="text-slate-400 block text-xs">Insurance</span><span id="det-insurance" class="font-medium"></span></div>
-              <div><span class="text-slate-400 block text-xs">介紹人 (Referred By)</span><span id="det-referred-by" class="font-medium text-slate-700"></span></div>
-              <div class="md:col-span-2"><span class="text-slate-400 block text-xs">Address</span><span id="det-address"></span></div>
-              <div class="md:col-span-2"><span class="text-slate-400 block text-xs">Dx / Medical Notes</span><span id="det-notes" class="text-slate-700"></span></div>
-            </div>
-          </div>
-
-          <div class="brand-card rounded-2xl p-6">
-            <div class="flex gap-2 border-b border-sky-100 pb-3 mb-4 text-sm font-semibold flex-wrap">
-              <button onclick="switchDetailTab('teledoc')" id="tab-btn-teledoc" class="px-3 py-1.5 rounded-lg brand-bg text-white cursor-pointer">Tele-Doctor</button>
-              <button onclick="switchDetailTab('tx')" id="tab-btn-tx" class="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-600 cursor-pointer">Receipts & Payments</button>
-              <button onclick="switchDetailTab('appts')" id="tab-btn-appts" class="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-600 cursor-pointer">Appointments</button>
-              <button onclick="switchDetailTab('notes')" id="tab-btn-notes" class="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-600 cursor-pointer">Clinical Notes</button>
-            </div>
-            <div id="detail-tab-content" class="text-sm text-slate-600">Loading...</div>
-          </div>
-        </div>
-      </section>
-
-      <section id="section-accounting" class="hidden space-y-6">
-        <div class="brand-card rounded-2xl p-5">
-          <div class="flex flex-wrap items-end justify-between gap-4">
-            <div class="flex flex-wrap items-end gap-3">
-              <div>
-                <label class="block text-xs font-medium text-slate-500 mb-1">Start Date</label>
-                <input id="acc-start" type="date" class="px-3 py-2 border border-slate-300 rounded-xl text-sm" />
-              </div>
-              <div>
-                <label class="block text-xs font-medium text-slate-500 mb-1">End Date</label>
-                <input id="acc-end" type="date" class="px-3 py-2 border border-slate-300 rounded-xl text-sm" />
-              </div>
-              <button onclick="loadAccounting()"
-                class="px-4 py-2 brand-bg brand-bg-hover text-white rounded-xl text-sm font-semibold transition cursor-pointer">
-                Filter
-              </button>
-              <button onclick="setAccountingToday()"
-                class="px-3 py-2 bg-sky-50 text-[#163a70] border border-sky-200 hover:bg-sky-100 rounded-xl text-sm font-semibold transition cursor-pointer">
-                Today
-              </button>
-              <button onclick="setAccountingThisMonth()"
-                class="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-sm font-medium transition cursor-pointer">
-                This Month
-              </button>
-            </div>
-            <button onclick="exportAccountingCsv()"
-              class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-sm font-semibold transition cursor-pointer">
-              ⬇ Export CSV
-            </button>
-          </div>
-
-          <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 mt-5">
-            <div class="bg-sky-50/70 border border-sky-100 rounded-xl p-3.5">
-              <div class="text-xs text-slate-500">Sessions</div>
-              <div id="sum-count" class="text-xl font-bold brand-text mt-0.5">0</div>
-            </div>
-            <div class="bg-sky-50/70 border border-sky-100 rounded-xl p-3.5">
-              <div class="text-xs text-slate-500">Total Revenue</div>
-              <div id="sum-rev" class="text-xl font-bold brand-text mt-0.5">$0</div>
-            </div>
-            <div class="bg-amber-50/80 border border-amber-200/80 rounded-xl p-3.5">
-              <div class="text-xs text-amber-800">NAP Rent</div>
-              <div id="sum-nap" class="text-xl font-bold text-amber-700 mt-0.5">$0</div>
-            </div>
-            <div class="bg-orange-50/80 border border-orange-200/80 rounded-xl p-3.5">
-              <div class="text-xs text-orange-800">Coach Fee</div>
-              <div id="sum-coach" class="text-xl font-bold text-orange-700 mt-0.5">$0</div>
-            </div>
-            <div class="bg-emerald-50/80 border border-emerald-200/80 rounded-xl p-3.5 col-span-2 sm:col-span-1">
-              <div class="text-xs text-emerald-800">Net Income</div>
-              <div id="sum-net" class="text-xl font-bold text-emerald-700 mt-0.5">$0</div>
-            </div>
-          </div>
-        </div>
-
-        <div class="brand-card rounded-2xl overflow-hidden">
-          <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse text-sm">
-              <thead>
-                <tr class="bg-sky-50/70 text-slate-600 border-b border-sky-100 text-xs uppercase">
-                  <th class="py-3 px-3">Date</th>
-                  <th class="py-3 px-3">Receipt No.</th>
-                  <th class="py-3 px-3">Patient</th>
-                  <th class="py-3 px-3">Service</th>
-                  <th class="py-3 px-3 text-right">Net Fee</th>
-                  <th class="py-3 px-3 text-right">NAP Rent</th>
-                  <th class="py-3 px-3 text-right">Coach</th>
-                  <th class="py-3 px-3 text-center">SW</th>
-                  <th class="py-3 px-3 text-right">Net Income</th>
-                  <th class="py-3 px-3 text-center">Receipt PDF</th>
-                  <th class="py-3 px-3 text-center">Action</th>
-                </tr>
-              </thead>
-              <tbody id="acc-tbody" class="divide-y divide-slate-100"></tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-    </main>
-  </div>
-
-  <!-- ================= 病人新增 / 編輯彈窗 ================= -->
-  <div id="modal-patient" class="fixed inset-0 bg-slate-900/50 hidden items-center justify-center p-4 z-50">
-    <div class="bg-white rounded-2xl max-w-2xl w-full p-6 max-h-[90vh] overflow-y-auto space-y-4 border border-sky-100 shadow-2xl">
-      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-        <h3 id="modal-patient-title" class="text-lg font-bold brand-text">New Patient</h3>
-        <button onclick="closePatientModal()" class="text-slate-400 hover:text-slate-700 text-xl cursor-pointer">&times;</button>
+    <section id="content-area">
+      <div class="card">
+        <table id="mainTable">
+          <thead id="tableHead"></thead>
+          <tbody id="tableBody"></tbody>
+        </table>
       </div>
-      <form id="form-patient" onsubmit="submitPatientForm(event)" class="space-y-4 text-sm">
-        <input type="hidden" id="p-id" />
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div>
-            <label class="block text-xs font-medium text-slate-600 mb-1">稱謂 (Title)</label>
-            <select id="p-title" class="w-full px-3 py-2 border border-slate-300 rounded-xl bg-white">
-              <option value="">-- 請選擇 --</option>
-              <option value="Mr">Mr</option>
-              <option value="Ms">Ms</option>
-              <option value="Mrs">Mrs</option>
-              <option value="Miss">Miss</option>
-              <option value="Dr">Dr</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-xs font-medium text-slate-600 mb-1">English Name</label>
-            <input id="p-en" type="text" class="w-full px-3 py-2 border border-slate-300 rounded-xl" />
-          </div>
-          <div>
-            <label class="block text-xs font-medium text-slate-600 mb-1">Chinese Name</label>
-            <input id="p-zh" type="text" class="w-full px-3 py-2 border border-slate-300 rounded-xl" />
-          </div>
+    </section>
+  </main>
+  <div class="modal-overlay" id="modal-tt-event">
+    <div class="modal">
+      <h2 class="modal-title" id="tt-modal-title">預約詳情</h2>
+      <form id="tt-event-form" onsubmit="submitTimetableModal(event)">
+        <input type="hidden" id="tt-event-id">
+        <div class="form-group">
+          <label for="tt-patient-name">病人姓名</label>
+          <input type="text" id="tt-patient-name" required>
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-medium text-slate-600 mb-1">慣稱／花名 (Preferred Name)</label>
-            <input id="p-pref" type="text" placeholder="例如：阿明 / Chan Tai Man" class="w-full px-3 py-2 border border-slate-300 rounded-xl" />
-          </div>
-          <div>
-            <label class="block text-xs font-medium text-slate-600 mb-1">介紹人 (Referred By)</label>
-            <input id="p-ref" type="text" placeholder="例如：朋友介紹 / 醫生轉介 / IG" class="w-full px-3 py-2 border border-slate-300 rounded-xl" />
-          </div>
+        <div class="form-group">
+          <label for="tt-event-date">日期</label>
+          <input type="date" id="tt-event-date" required>
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div>
-            <label class="block text-xs font-medium text-slate-600 mb-1">DOB</label>
-            <input id="p-dob" type="date" class="w-full px-3 py-2 border border-slate-300 rounded-xl" />
-          </div>
-          <div>
-            <label class="block text-xs font-medium text-slate-600 mb-1">Phone (WhatsApp)</label>
-            <input id="p-phone" type="text" placeholder="91234567" class="w-full px-3 py-2 border border-slate-300 rounded-xl" />
-          </div>
-          <div>
-            <label class="block text-xs font-medium text-slate-600 mb-1">HKID</label>
-            <input id="p-hkid" type="text" placeholder="A123456(7)" class="w-full px-3 py-2 border border-slate-300 rounded-xl uppercase" />
-          </div>
+        <div class="form-group">
+          <label for="tt-event-time">時間</label>
+          <input type="time" id="tt-event-time" required>
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-medium text-slate-600 mb-1">Email</label>
-            <input id="p-email" type="email" class="w-full px-3 py-2 border border-slate-300 rounded-xl" />
-          </div>
-          <div>
-            <label class="block text-xs font-medium text-slate-600 mb-1">Gender</label>
-            <select id="p-gender" class="w-full px-3 py-2 border border-slate-300 rounded-xl bg-white">
-              <option value="">--</option>
-              <option value="男">男</option>
-              <option value="女">女</option>
-            </select>
-          </div>
+        <div class="form-group">
+          <label for="tt-service-type">服務項目</label>
+          <input type="text" id="tt-service-type" value="一般診症">
         </div>
-        <div>
-          <label class="block text-xs font-medium text-slate-600 mb-1">Address</label>
-          <input id="p-address" type="text" class="w-full px-3 py-2 border border-slate-300 rounded-xl" />
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-medium text-slate-600 mb-1">Emergency Contact Phone</label>
-            <input id="p-ec-phone" type="text" class="w-full px-3 py-2 border border-slate-300 rounded-xl" />
-          </div>
-          <div>
-            <label class="block text-xs font-medium text-slate-600 mb-1">Emergency Contact Relation</label>
-            <input id="p-ec-rel" type="text" class="w-full px-3 py-2 border border-slate-300 rounded-xl" />
-          </div>
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div>
-            <label class="block text-xs font-medium text-slate-600 mb-1">Pacemaker</label>
-            <select id="p-pace" class="w-full px-3 py-2 border border-slate-300 rounded-xl bg-white">
-              <option value="No">No</option>
-              <option value="Yes">Yes</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-xs font-medium text-slate-600 mb-1">Metal Implants</label>
-            <select id="p-metal" class="w-full px-3 py-2 border border-slate-300 rounded-xl bg-white">
-              <option value="No">No</option>
-              <option value="Yes">Yes</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-xs font-medium text-slate-600 mb-1">Insurance Company</label>
-            <input id="p-ins" type="text" class="w-full px-3 py-2 border border-slate-300 rounded-xl" />
-          </div>
-        </div>
-        <div>
-          <label class="block text-xs font-medium text-slate-600 mb-1">Injury Location</label>
-          <input id="p-injury" type="text" class="w-full px-3 py-2 border border-slate-300 rounded-xl" />
-        </div>
-        <div>
-          <label class="block text-xs font-medium text-slate-600 mb-1">Medical Notes</label>
-          <textarea id="p-notes" rows="2" class="w-full px-3 py-2 border border-slate-300 rounded-xl"></textarea>
-        </div>
-        <div class="flex justify-end gap-2 pt-2">
-          <button type="button" onclick="closePatientModal()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 rounded-xl font-medium cursor-pointer">Cancel</button>
-          <button type="submit" class="px-5 py-2 brand-bg brand-bg-hover text-white rounded-xl font-semibold cursor-pointer">Save Patient</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- ================= Timetable 預約新增 / 編輯彈窗 ================= -->
-  <div id="modal-tt-event" class="fixed inset-0 bg-slate-900/50 hidden items-center justify-center p-4 z-50">
-    <div class="bg-white rounded-2xl max-w-lg w-full p-6 max-h-[92vh] overflow-y-auto space-y-4 border border-sky-100 shadow-2xl">
-      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-        <h3 id="tt-modal-title" class="text-lg font-bold brand-text">新增預約</h3>
-        <button onclick="closeTimetableModal()" class="text-slate-400 hover:text-slate-700 text-xl cursor-pointer">&times;</button>
-      </div>
-      <form id="form-tt-event" onsubmit="submitTimetableModal(event)" class="space-y-3.5 text-sm">
-        <input type="hidden" id="tt-ev-id" />
-        <input type="hidden" id="tt-ev-orig-source" />
-
-        <div id="tt-quick-patient-wrap">
-          <label class="block text-xs font-semibold text-slate-600 mb-1">搜尋現有病人（填寫名稱／電話／病人編號）</label>
-          <div class="relative">
-            <input id="tt-patient-search" type="text" placeholder="輸入姓名、電話或 P0001..."
-              oninput="handleTtPatientSearchInput()"
-              onfocus="renderTtPatientDropdown()"
-              class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm" />
-            <div id="tt-patient-dropdown" class="hidden absolute left-0 right-0 mt-1 bg-white border border-sky-200 rounded-xl shadow-xl z-50 max-h-56 overflow-y-auto"></div>
-          </div>
-          <div id="tt-selected-patient-card" class="hidden mt-2 p-2.5 bg-sky-50 border border-sky-200 rounded-xl text-xs text-slate-700 flex items-center justify-between gap-2">
-            <div id="tt-selected-patient-info" class="leading-relaxed"></div>
-            <button type="button" onclick="clearTtSelectedPatient()" class="text-slate-400 hover:text-slate-700 font-bold px-1.5 cursor-pointer">✕</button>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Calendar</label>
-            <select id="tt-ev-source" onchange="onTtSourceOrStartChange()" class="w-full px-3 py-2 border border-slate-300 rounded-xl bg-white">
-              <option value="main">Main Booking</option>
-              <option value="nap">NAP Kartik</option>
-              <option value="eddie">Eddie Exercise</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Date *</label>
-            <input id="tt-ev-date" type="date" required class="w-full px-3 py-2 border border-slate-300 rounded-xl" />
-          </div>
-        </div>
-
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Start *</label>
-            <input id="tt-ev-start" type="time" required onchange="onTtSourceOrStartChange()" class="w-full px-3 py-2 border border-slate-300 rounded-xl" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">End *</label>
-            <input id="tt-ev-end" type="time" required class="w-full px-3 py-2 border border-slate-300 rounded-xl" />
-          </div>
-        </div>
-
-        <div class="flex items-center gap-2 text-xs">
-          <span class="text-slate-400">快速設定時長：</span>
-          <button type="button" onclick="applyDurationToTtEnd(30)" class="px-2.5 py-1 bg-slate-100 hover:bg-sky-100 text-slate-700 rounded-lg font-semibold cursor-pointer">+30 分鐘</button>
-          <button type="button" onclick="applyDurationToTtEnd(60)" class="px-2.5 py-1 bg-slate-100 hover:bg-sky-100 text-slate-700 rounded-lg font-semibold cursor-pointer">+1 小時</button>
-        </div>
-
-        <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">Title / Client Name *</label>
-          <input id="tt-ev-title" type="text" required placeholder="例如：陳大文 / 91234567" class="w-full px-3 py-2 border border-slate-300 rounded-xl" />
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Phone (WhatsApp)</label>
-            <input id="tt-ev-phone" type="text" placeholder="8位數字或852..." class="w-full px-3 py-2 border border-slate-300 rounded-xl" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Email</label>
-            <input id="tt-ev-email" type="email" placeholder="client@example.com" class="w-full px-3 py-2 border border-slate-300 rounded-xl" />
-          </div>
-        </div>
-
-        <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">Notes / Description</label>
-          <textarea id="tt-ev-notes" rows="2" class="w-full px-3 py-2 border border-slate-300 rounded-xl"></textarea>
-        </div>
-
-        <div id="tt-eddie-linked-badge" class="hidden bg-emerald-50 border border-emerald-200 rounded-xl px-3.5 py-2.5 text-xs font-bold text-emerald-800"></div>
-
-        <div id="tt-eddie-option-box" class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-3 space-y-2.5">
-          <label class="flex items-center gap-2 text-xs font-bold text-emerald-900 cursor-pointer">
-            <input type="checkbox" id="tt-add-eddie" onchange="toggleTtEddieFields()" class="rounded accent-emerald-600" />
-            <span>附加 Exercise Session</span>
+        <div class="form-group" id="tt-notify-wrapper">
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+            <input type="checkbox" id="tt-notify-client" checked>
+            通知客人（Email / WhatsApp）
           </label>
-          <div id="tt-eddie-fields" class="hidden grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1">
-            <div>
-              <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Case 到達時間</label>
-              <input id="tt-eddie-arrival" type="time" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg bg-white text-xs" />
-            </div>
-            <div>
-              <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Exercise 開始</label>
-              <input id="tt-eddie-start" type="time" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg bg-white text-xs" />
-            </div>
-            <div>
-              <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Exercise 結束</label>
-              <input id="tt-eddie-end" type="time" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg bg-white text-xs" />
-            </div>
-          </div>
         </div>
-
-        <label class="flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer pt-1">
-          <input type="checkbox" id="tt-notify-client" class="rounded accent-[#009fe3]" />
-          <span>通知客人（Email / WhatsApp）</span>
-        </label>
-
-        <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-100">
-          <div>
-            <button type="button" id="tt-btn-delete" onclick="deleteCurrentTimetableEvent()" class="hidden px-3.5 py-2 bg-red-50 text-red-600 hover:bg-red-100 rounded-xl text-xs font-bold cursor-pointer">Delete</button>
-          </div>
-          <div class="flex flex-wrap gap-2">
-            <button type="button" onclick="closeTimetableModal()" class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 rounded-xl text-xs font-semibold cursor-pointer">Cancel</button>
-            <button type="button" id="tt-btn-arrive-pay" onclick="arriveAndOpenPaymentFromModal()" class="hidden px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold cursor-pointer shadow-xs">✅ Arrive &amp; 付款</button>
-            <button type="submit" class="px-4 py-2 brand-bg brand-bg-hover text-white rounded-xl text-xs font-bold cursor-pointer">Save</button>
-          </div>
+        <div class="notice-box" id="tt-edit-autonotify-note" style="display:none;">
+          ℹ️ 更改時間或刪除預約後，系統將於 5 分鐘無進一步變動後自動寄出電郵通知客人。
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-danger" id="tt-btn-delete" style="margin-right:auto;display:none;" onclick="deleteCurrentTimetableEvent()">刪除預約</button>
+          <button type="button" class="btn btn-secondary" onclick="closeTimetableModal()">取消</button>
+          <button type="submit" class="btn">儲存預約</button>
         </div>
       </form>
     </div>
   </div>
-
-  <!-- ================= 收費 / 編輯單據彈窗 ================= -->
-  <div id="modal-tx" class="fixed inset-0 bg-slate-900/50 hidden items-center justify-center p-4 z-50">
-    <div class="bg-white rounded-2xl max-w-xl w-full p-6 max-h-[92vh] overflow-y-auto space-y-4 border border-sky-100 shadow-2xl">
-      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-        <h3 id="modal-tx-title" class="text-lg font-bold brand-text">Record Payment</h3>
-        <button onclick="closeTxModal()" class="text-slate-400 hover:text-slate-700 text-xl cursor-pointer">&times;</button>
-      </div>
-      <form id="form-tx" onsubmit="submitTransaction(event)" class="space-y-4 text-sm">
-        <input type="hidden" id="tx-mode" value="create" />
-        <input type="hidden" id="tx-edit-id" value="" />
-        <input type="hidden" id="tx-appt-date" value="" />
-        <input type="hidden" id="tx-appt-start" value="" />
-        <input type="hidden" id="tx-appt-end" value="" />
-        <input type="hidden" id="tx-main-ev-id" value="" />
-        <input type="hidden" id="tx-nap-ev-id" value="" />
-
-        <div id="tx-patient-search-wrap" class="bg-sky-50/70 border border-sky-200 rounded-xl p-3 space-y-2">
-          <div class="flex items-center justify-between">
-            <label class="text-xs font-bold brand-text">搜尋病人（輸入姓名、電話、HKID 或 P0001）*</label>
-            <span id="tx-patient-badge" class="text-[11px] font-semibold text-emerald-700"></span>
-          </div>
-          <div class="relative">
-            <input id="tx-patient-search" type="text" placeholder="打字搜尋病人，例如：陳大文 / 91234567 / P0001..."
-              oninput="handleTxPatientSearchInput()"
-              onfocus="renderTxPatientDropdown()"
-              class="w-full px-3 py-2 border border-slate-300 rounded-xl bg-white text-sm" />
-            <div id="tx-patient-dropdown" class="hidden absolute left-0 right-0 mt-1 bg-white border border-sky-200 rounded-xl shadow-xl z-50 max-h-56 overflow-y-auto"></div>
-          </div>
-          <input type="hidden" id="tx-patient-id" />
+  <div class="modal-overlay" id="modal-payment">
+    <div class="modal">
+      <h2 class="modal-title">結帳收款與收據</h2>
+      <form id="payment-form" onsubmit="handlePaymentSubmit(event)">
+        <div class="form-group">
+          <label>病人姓名</label>
+          <input type="text" id="pay-patient-name" readonly>
         </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">單據日期 (Receipt Date)</label>
-            <input id="tx-date" type="date" required class="w-full px-3 py-2 border border-slate-300 rounded-xl" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">診斷 / 病情摘要 (Dx)</label>
-            <input id="tx-dx" type="text" placeholder="例如：Right ankle sprain" class="w-full px-3 py-2 border border-slate-300 rounded-xl" />
-          </div>
+        <div class="form-group">
+          <label>診金及項目金額 ($)</label>
+          <input type="number" id="pay-amount" step="any" required oninput="recalcTxPreview()">
         </div>
-
-        <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1.5">服務項目 (Service)</label>
-          <div id="tx-service-buttons" class="flex flex-wrap gap-2"></div>
-          <input type="hidden" id="tx-service-name" value="Physiotherapy consultation and treatment" />
-          <input type="hidden" id="tx-orig-fee" value="900" />
+        <div class="form-group">
+          <label>付款方式</label>
+          <div id="pay-method-buttons" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;"></div>
+          <input type="hidden" id="pay-selected-method">
         </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">折扣優惠 (Discount)</label>
-            <select id="tx-discount-select" onchange="onDiscountDropdownChange()" class="w-full px-3 py-2 border border-slate-300 rounded-xl bg-white text-sm"></select>
-            <input type="hidden" id="tx-discount-val" value="0" />
-            <input type="hidden" id="tx-discount-label" value="" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">付款方式 (Payment Method)</label>
-            <select id="tx-method" class="w-full px-3 py-2 border border-slate-300 rounded-xl bg-white text-sm"></select>
-          </div>
+        <div class="fee-preview" id="payment-preview-box">
+          <div><strong>應收總額 (Gross)：</strong>$<span id="prev-gross">0.00</span></div>
+          <div id="prev-pm-fee" style="color:var(--danger);">付款手續費 (0%)：-$0.00</div>
+          <div><strong>診所淨袋 (Net Income)：</strong>$<span id="prev-income" style="color:var(--status-published);">0.00</span></div>
         </div>
-
-        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2.5">
-          <div class="text-xs font-bold text-slate-700">Extra 收客錢（額外收費項目）</div>
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-            <div class="sm:col-span-2">
-              <label class="block text-[11px] font-medium text-slate-600 mb-1">額外項目名稱 / 備註</label>
-              <input id="tx-extra-notes" type="text" placeholder="例如：膠布 / 護具 / 額外治療" oninput="recalcTxPreview()" class="w-full px-3 py-1.5 border border-slate-300 rounded-xl bg-white text-xs" />
-            </div>
-            <div>
-              <label class="block text-[11px] font-medium text-slate-600 mb-1">Extra 金額 ($)</label>
-              <input id="tx-extra-amount" type="number" step="1" min="0" value="0" oninput="recalcTxPreview()" class="w-full px-3 py-1.5 border border-slate-300 rounded-xl bg-white text-xs font-semibold" />
-            </div>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">客人實付總額 (Patient Price $)</label>
-            <input id="tx-patient-price" type="number" step="1" min="0" oninput="onPatientPriceManualChange()" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-bold brand-text" />
-          </div>
-          <div class="flex flex-col justify-end">
-            <div class="text-[11px] text-slate-500">正價 − 折扣 + Extra 金額（亦可手動輸入實收）</div>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-3 gap-2 pt-1">
-          <button type="button" id="btn-toggle-nap" onclick="toggleTxFlag('nap')" class="opt-btn opt-btn-sky py-2 px-2 rounded-xl text-xs text-center cursor-pointer active">
-            🏥 NAP 租場
-          </button>
-          <button type="button" id="btn-toggle-sw" onclick="toggleTxFlag('sw')" class="opt-btn opt-btn-sky py-2 px-2 rounded-xl text-xs text-center cursor-pointer">
-            ⚡ Shockwave (-$50)
-          </button>
-          <button type="button" id="btn-toggle-coach" onclick="toggleTxFlag('coach')" class="opt-btn opt-btn-sky py-2 px-2 rounded-xl text-xs text-center cursor-pointer">
-            🏋️ 教練費 (-$120)
-          </button>
-        </div>
-
-        <div class="bg-sky-50/70 border border-sky-200 rounded-xl p-3.5 text-xs space-y-1.5">
-          <div class="flex justify-between"><span>客人實收 (Net Fee)：</span><span id="prev-net" class="font-bold brand-text">$900</span></div>
-          <div class="flex justify-between"><span>NAP 租場費 (20%, 最低 $150)：</span><span id="prev-nap" class="font-semibold text-amber-700">$180</span></div>
-          <div class="flex justify-between"><span>Shockwave 成本：</span><span id="prev-sw" class="font-semibold text-slate-700">$0</span></div>
-          <div class="flex justify-between"><span>教練費：</span><span id="prev-coach" class="font-semibold text-orange-700">$0</span></div>
-          <div class="flex justify-between border-t border-sky-200 pt-1.5 text-sm"><span>診所淨袋 (Net Income)：</span><span id="prev-income" class="font-bold text-emerald-700">$720</span></div>
-        </div>
-
-        <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">備註 (Notes)</label>
-          <input id="tx-notes" type="text" class="w-full px-3 py-2 border border-slate-300 rounded-xl" />
-        </div>
-
-        <div class="flex flex-wrap justify-end gap-2 pt-2">
-          <button type="button" onclick="closeTxModal()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 rounded-xl font-medium cursor-pointer">Cancel</button>
-          <button type="submit" data-gen-pdf="0" class="px-4 py-2 bg-slate-700 hover:bg-slate-800 text-white rounded-xl font-semibold cursor-pointer">Save Only</button>
-          <button type="submit" data-gen-pdf="1" class="px-5 py-2 brand-bg brand-bg-hover text-white rounded-xl font-semibold cursor-pointer">Save &amp; Generate PDF Receipt</button>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" onclick="closePaymentModal()">取消</button>
+          <button type="submit" class="btn">確認收款並生成收據</button>
         </div>
       </form>
     </div>
   </div>
-
-  <!-- ================= 價目、折扣及付款方式設定彈窗 ================= -->
-  <div id="modal-pricing" class="fixed inset-0 bg-slate-900/50 hidden items-center justify-center p-4 z-50">
-    <div class="bg-white rounded-2xl max-w-2xl w-full p-6 max-h-[90vh] overflow-y-auto space-y-5 border border-sky-100 shadow-2xl">
-      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-        <h3 class="text-lg font-bold brand-text">⚙️ 價目表、折扣及付款方式設定</h3>
-        <button onclick="closePricingConfigModal()" class="text-slate-400 hover:text-slate-700 text-xl cursor-pointer">&times;</button>
+  <div class="modal-overlay" id="modal-pricing-config">
+    <div class="modal">
+      <h2 class="modal-title">⚙️ 價目、折扣及支付方式費率設定</h2>
+      <div class="form-group">
+        <label>付款方式及手續費率 (%)</label>
+        <div id="pricing-pm-container"></div>
+        <button type="button" class="btn btn-secondary" style="margin-top:6px;font-size:0.8rem;" onclick="addPricingPaymentRow()">+ 新增付款方式</button>
       </div>
-      <div class="space-y-5 text-sm">
-        <div>
-          <div class="flex items-center justify-between mb-2">
-            <label class="font-bold brand-text">服務項目及正價 ($)</label>
-            <button type="button" onclick="addPricingServiceRow()" class="px-2.5 py-1 bg-sky-50 text-[#163a70] border border-sky-200 rounded-lg text-xs font-semibold cursor-pointer">+ 新增服務</button>
-          </div>
-          <div id="cfg-services-list" class="space-y-2"></div>
-        </div>
-        <div>
-          <div class="flex items-center justify-between mb-2">
-            <label class="font-bold brand-text">折扣選項及扣減金額 ($)</label>
-            <button type="button" onclick="addPricingDiscountRow()" class="px-2.5 py-1 bg-sky-50 text-[#163a70] border border-sky-200 rounded-lg text-xs font-semibold cursor-pointer">+ 新增折扣</button>
-          </div>
-          <div id="cfg-discounts-list" class="space-y-2"></div>
-        </div>
-        <div>
-          <div class="flex items-center justify-between mb-2">
-            <label class="font-bold brand-text">付款方式 (Payment Methods)</label>
-            <button type="button" onclick="addPricingPaymentRow()" class="px-2.5 py-1 bg-sky-50 text-[#163a70] border border-sky-200 rounded-lg text-xs font-semibold cursor-pointer">+ 新增付款方式</button>
-          </div>
-          <div id="cfg-payments-list" class="space-y-2"></div>
-        </div>
-        <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
-          <button type="button" onclick="closePricingConfigModal()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 rounded-xl font-medium cursor-pointer">Cancel</button>
-          <button type="button" onclick="savePricingConfigFromModal()" class="px-5 py-2 brand-bg brand-bg-hover text-white rounded-xl font-semibold cursor-pointer">儲存設定</button>
-        </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" onclick="closePricingConfigModal()">取消</button>
+        <button type="button" class="btn" onclick="savePricingConfigFromModal()">儲存設定</button>
       </div>
     </div>
   </div>
   <script>
-    const CMS_API_URL = 'https://script.google.com/macros/s/AKfycbze3JTi661N90oVWml2tFFItPZcdIG0ZX7BUbQrE_aEmLfaNAADuICE0tow1KvZHSTN/exec';
-    const DOCTOR_PAYMENT_QR_URL = 'https://kartiklung.github.io/The-Lost-and-Found-Clinic/Doctor%20Payment.jpeg';
-    const TOKEN_KEY = 'TLFC_CMS_TOKEN_V1';
-    const BOOT_CACHE_KEY = 'TLFC_CMS_BOOT_CACHE_V1';
-
     const DEFAULT_PRICING = {
-      services: [{ name: 'Physiotherapy consultation and treatment', price: 900 }],
-      discounts: [
-        { name: '學生 / 60歲以上人士', amount: 150 },
-        { name: '英華學生', amount: 300 },
-        { name: '五旬節學生', amount: 300 },
-        { name: '英華女學生', amount: 400 },
-        { name: '豪sir 學生', amount: 300 },
-        { name: '豪sir 工作', amount: 200 },
-        { name: '可譽學生', amount: 300 }
-      ],
-      paymentMethods: ['VISA', 'Master', 'Union Pay', 'AE', 'Wechat Pay', 'Alipay', 'Payme', 'FPS', 'Cash']
+      paymentMethods: [
+        { name: "VISA", feeRate: 1.53 },
+        { name: "Master", feeRate: 2.43 },
+        { name: "Union Pay", feeRate: 2.43 },
+        { name: "AE", feeRate: 0 },
+        { name: "Wechat Pay", feeRate: 1.33 },
+        { name: "Alipay", feeRate: 1.33 },
+        { name: "Payme", feeRate: 1.1 },
+        { name: "FPS", feeRate: 0 },
+        { name: "Cash", feeRate: 0 }
+      ]
     };
-
-    let currentPatients = [];
-    let currentPatientDetail = null;
-    let currentPatientId = null;
-    let hkidRevealed = false;
-    let currentTransactions = [];
-    let pricingConfig = JSON.parse(JSON.stringify(DEFAULT_PRICING));
-    let onlyShowFollowups = false;
-
-    let txUseNap = true;
-    let txUseSw = false;
-    let txUseCoach = false;
-    let txManualPriceMode = false;
-    let lastSubmitterGenPdf = false;
-    let selectedTxPatient = null;
-    let selectedTtPatient = null;
-
-    let ttMode = 'week';
-    let ttAnchorDate = '';
-    let ttItems = [];
-    let ttCalendarColors = { main: '#0284c7', nap: '#f59e0b', eddie: '#10b981' };
-    let miniCalYear = null;
-    let miniCalMonth = null;
-    let draggedTtEvent = null;
-
-    const TT_START_HOUR = 8;
-    const TT_END_HOUR = 23;
-    const TT_ROW_HEIGHT = 44;
-
-    function setLoading(show, text) {
-      const el = document.getElementById('global-loading');
-      const txt = document.getElementById('global-loading-text');
-      if (text) txt.textContent = text;
-      el.classList.toggle('hidden', !show);
-    }
-
-    function getToken() {
-      return localStorage.getItem(TOKEN_KEY) || '';
-    }
-    function setToken(t) {
-      if (t) localStorage.setItem(TOKEN_KEY, t);
-      else localStorage.removeItem(TOKEN_KEY);
-    }
-
-    function showToast(msg) {
-      const el = document.getElementById('toast');
-      el.textContent = msg;
-      el.classList.remove('hidden');
-      clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 2800);
-    }
-
-    function escapeHtml(str) {
-      return String(str || '').replace(/[&<>"']/g, s => ({
-        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-      }[s]));
-    }
-
-    function fmtHKDate(d) {
-      const y = d.getFullYear();
-      const m = String(d.getMonth() + 1).padStart(2, '0');
-      const day = String(d.getDate()).padStart(2, '0');
-      return `${y}-${m}-${day}`;
-    }
-
-    function parseYmdLocal(ymd) {
-      const [y, m, d] = String(ymd || '').split('-').map(Number);
-      return new Date(y, (m || 1) - 1, d || 1, 0, 0, 0, 0);
-    }
-
-    function addDaysYmd(ymd, deltaDays) {
-      const dt = parseYmdLocal(ymd);
-      dt.setDate(dt.getDate() + Number(deltaDays || 0));
-      return fmtHKDate(dt);
-    }
-
-    function getMondayOfYmd(ymd) {
-      const dt = parseYmdLocal(ymd);
-      const day = dt.getDay();
-      const diff = day === 0 ? -6 : 1 - day;
-      dt.setDate(dt.getDate() + diff);
-      return fmtHKDate(dt);
-    }
-
-    function formatPatientDisplayName(p) {
-      if (!p) return '';
-      const en = (p.English_Name || '').trim();
-      const zh = (p.Chinese_Name || '').trim();
-      if (en && zh) return `${en} ${zh}`;
-      return en || zh || p.Patient_ID || '';
-    }
-
-    async function apiPost(payload) {
-      const token = getToken();
-      const body = Object.assign({}, payload, token ? { token } : {});
-      const res = await fetch(CMS_API_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify(body)
-      });
-      const json = await res.json();
-      if (json && json.code === 'UNAUTHORIZED') {
-        setToken('');
-        showLoginView();
-        throw new Error(json.message || '登入已過期');
-      }
-      if (!json.ok) {
-        throw new Error(json.message || '操作失敗');
-      }
-      return json;
-    }
-
-    function showLoginView() {
-      document.getElementById('view-login').classList.remove('hidden');
-      document.getElementById('view-admin').classList.add('hidden');
-    }
-
-    function showAdminView() {
-      document.getElementById('view-login').classList.add('hidden');
-      document.getElementById('view-admin').classList.remove('hidden');
-    }
-
-    window.addEventListener('DOMContentLoaded', async () => {
-      const todayStr = fmtHKDate(new Date());
-      ttAnchorDate = todayStr;
-      const now = new Date();
-      miniCalYear = now.getFullYear();
-      miniCalMonth = now.getMonth();
-      const anchorInput = document.getElementById('tt-anchor-date');
-      if (anchorInput) anchorInput.value = ttAnchorDate;
-
-      // 預設只勾選 Main Booking
-      const visMain = document.getElementById('tt-vis-main');
-      const visNap = document.getElementById('tt-vis-nap');
-      const visEddie = document.getElementById('tt-vis-eddie');
-      if (visMain) visMain.checked = true;
-      if (visNap) visNap.checked = false;
-      if (visEddie) visEddie.checked = false;
-
-      document.addEventListener('click', (e) => {
-        const searchBox = document.getElementById('global-search');
-        const dd = document.getElementById('search-dropdown');
-        if (dd && searchBox && !searchBox.contains(e.target) && !dd.contains(e.target)) {
-          dd.classList.add('hidden');
-        }
-        const txInp = document.getElementById('tx-patient-search');
-        const txDd = document.getElementById('tx-patient-dropdown');
-        if (txDd && txInp && !txInp.contains(e.target) && !txDd.contains(e.target)) {
-          txDd.classList.add('hidden');
-        }
-        const ttInp = document.getElementById('tt-patient-search');
-        const ttDd = document.getElementById('tt-patient-dropdown');
-        if (ttDd && ttInp && !ttInp.contains(e.target) && !ttDd.contains(e.target)) {
-          ttDd.classList.add('hidden');
-        }
-      });
-
-      if (!getToken()) {
-        showLoginView();
-        return;
-      }
-
-      showAdminView();
-      switchMainSection('timetable', { skipInitialLoad: true });
-
-      let restoredFromCache = false;
-      try {
-        const cachedRaw = sessionStorage.getItem(BOOT_CACHE_KEY);
-        if (cachedRaw) {
-          const cached = JSON.parse(cachedRaw);
-          if (cached && cached.patients) {
-            applyBootstrapData(cached);
-            restoredFromCache = true;
-          }
-        }
-      } catch (e) {}
-
-      try {
-        const boot = await apiPost({ action: 'get_bootstrap' });
-        try { sessionStorage.setItem(BOOT_CACHE_KEY, JSON.stringify(boot)); } catch (e) {}
-        applyBootstrapData(boot);
-      } catch (err) {
-        if (!restoredFromCache) showLoginView();
-      }
-      await loadTimetable();
-    });
-
-    function applyBootstrapData(boot) {
-      if (boot.pricingConfig) {
-        pricingConfig = boot.pricingConfig;
-      }
-      currentPatients = boot.patients || [];
-      renderBirthdays(boot.birthdayToday || []);
-      renderFollowupBanner(currentPatients);
-      renderPatientsTable(currentPatients);
-    }
-
-    async function doLogin() {
-      const pw = document.getElementById('login-password').value.trim();
-      const errEl = document.getElementById('login-error');
-      errEl.classList.add('hidden');
-      if (!pw) {
-        errEl.textContent = '請輸入密碼';
-        errEl.classList.remove('hidden');
-        return;
-      }
-      setLoading(true, '登入中...');
-      try {
-        const res = await apiPost({ action: 'login', password: pw });
-        setToken(res.token);
-        showAdminView();
-        switchMainSection('timetable', { skipInitialLoad: true });
-        const boot = await apiPost({ action: 'get_bootstrap' });
-        try { sessionStorage.setItem(BOOT_CACHE_KEY, JSON.stringify(boot)); } catch (e) {}
-        applyBootstrapData(boot);
-        await loadTimetable();
-        showToast('歡迎使用 CMS');
-      } catch (err) {
-        errEl.textContent = err.message;
-        errEl.classList.remove('hidden');
-      } finally {
-        setLoading(false);
-      }
-    }
-
-    function doLogout() {
-      setToken('');
-      try { sessionStorage.removeItem(BOOT_CACHE_KEY); } catch (e) {}
-      showLoginView();
-    }
-
-    function switchMainSection(section, opts) {
-      const options = opts || {};
-      ['timetable', 'patients', 'accounting'].forEach(sec => {
-        const el = document.getElementById('section-' + sec);
-        const btn = document.getElementById('nav-btn-' + sec);
-        if (el) el.classList.toggle('hidden', sec !== section);
-        if (btn) {
-          if (sec === section) {
-            btn.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold brand-bg text-white transition cursor-pointer';
-          } else {
-            btn.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-[#163a70] transition cursor-pointer';
-          }
-        }
-      });
-
-      if (section === 'timetable' && !options.skipInitialLoad) {
-        loadTimetable();
-      } else if (section === 'patients') {
-        if (!currentPatients.length) refreshAllPatients();
-      } else if (section === 'accounting') {
-        if (!document.getElementById('acc-start').value) setAccountingThisMonth();
-        loadAccounting();
-      }
-    }
-
-    function renderBirthdays(list) {
-      const box = document.getElementById('birthday-box');
-      if (!list || list.length === 0) {
-        box.innerHTML = '<span class="text-slate-400">今日未有病人牛一</span>';
-        return;
-      }
-      box.innerHTML = list.map(p =>
-        `<div class="font-semibold text-slate-800">🎉 ${escapeHtml(formatPatientDisplayName(p))} <span class="text-xs text-slate-500">(${escapeHtml(p.Phone_WhatsApp || '')})</span></div>`
-      ).join('');
-    }
-
-    function renderFollowupBanner(list) {
-      const banner = document.getElementById('dup-followup-banner');
-      if (!banner) return;
-      const flagged = (list || []).filter(p => Array.isArray(p.Duplicate_Flags) && p.Duplicate_Flags.length > 0);
-      if (!flagged.length) {
-        banner.classList.add('hidden');
-        onlyShowFollowups = false;
-        const pill = document.getElementById('dup-filter-pill');
-        if (pill) pill.classList.add('hidden');
-        return;
-      }
-      banner.classList.remove('hidden');
-      banner.innerHTML = `
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <div class="space-y-1">
-            <div class="text-sm font-bold text-amber-950">⚠️ 系統偵測到 ${flagged.length} 位病人檔案有潛在重複紀錄需要跟進</div>
-            <div class="text-xs text-amber-900">相同 HKID 或相同聯絡電話會自動標示，方便你核對是否同一位客人或合併／刪除重複檔案。</div>
-          </div>
-          <div class="flex gap-2">
-            <button onclick="toggleFollowupFilter()" class="px-3.5 py-1.5 bg-amber-600 hover:bg-amber-700 text-white rounded-xl text-xs font-bold cursor-pointer">
-              ${onlyShowFollowups ? '顯示全部病人' : '只睇需跟進個案 (' + flagged.length + ')'}
-            </button>
-          </div>
-        </div>
-      `;
-    }
-
-    function toggleFollowupFilter() {
-      onlyShowFollowups = !onlyShowFollowups;
-      const pill = document.getElementById('dup-filter-pill');
-      if (pill) pill.classList.toggle('hidden', !onlyShowFollowups);
-      renderFollowupBanner(currentPatients);
-      renderPatientsTable(currentPatients);
-    }
-
-    async function approveDuplicate(patientId, dupType) {
-      setLoading(true, '更新跟進狀態...');
-      try {
-        await apiPost({ action: 'approve_duplicate', patientId, dupType });
-        showToast('已批准保留，不再跟進此提示');
-        await refreshAllPatients();
-        if (currentPatientId === patientId) await openPatientDetail(patientId);
-      } catch (err) {
-        showToast(err.message);
-      } finally {
-        setLoading(false);
-      }
-    }
-
-    function handleSearchInput() {
-      renderSearchDropdown();
-      clearTimeout(window._searchTimer);
-      window._searchTimer = setTimeout(() => runPatientSearch(), 220);
-    }
-
-    function getFilteredPatientsLocal(q) {
-      const query = String(q || '').trim().toLowerCase();
-      const qClean = query.replace(/[\(\)\-\s]/g, '');
-      return currentPatients.filter(p => {
-        if (onlyShowFollowups && (!Array.isArray(p.Duplicate_Flags) || p.Duplicate_Flags.length === 0)) {
-          return false;
-        }
-        if (!query) return true;
-        const hkidMasked = String(p.HKID_Masked || '').toLowerCase();
-        const hkidClean = hkidMasked.replace(/[\*\(\)\-\s]/g, '');
-        const hay = [
-          p.Patient_ID, p.English_Name, p.Chinese_Name,
-          p.Phone_WhatsApp, p.Email, p.Address,
-          p.Title, p.Preferred_Name, p.Referred_By,
-          p.Injury_Location, p.Medical_Notes, hkidMasked
-        ].join(' ').toLowerCase();
-        return hay.includes(query) || (qClean && hkidClean.includes(qClean));
+    let pricingConfig = JSON.parse(localStorage.getItem("clinic_pricing_config") || "null") || DEFAULT_PRICING;
+    let timetableEvents = [
+      { id: 101, patientName: "陳大文", date: "2025-05-10", time: "10:30", service: "中醫初診" },
+      { id: 102, patientName: "李小明", date: "2025-05-10", time: "14:00", service: "針灸推拿" }
+    ];
+    let transactions = [
+      { id: 1, date: "2025-05-09", patientName: "張三", amount: 680, method: "VISA", feeRate: 1.53, fee: 10.4, net: 669.6 }
+    ];
+    let currentTab = "timetable";
+    function normalizePaymentMethods() {
+      pricingConfig.paymentMethods = pricingConfig.paymentMethods.map(pm => {
+        if (typeof pm === "string") return { name: pm, feeRate: 0 };
+        return { name: pm.name, feeRate: Number(pm.feeRate) || 0 };
       });
     }
-
-    function renderSearchDropdown() {
-      const input = document.getElementById('global-search');
-      const dd = document.getElementById('search-dropdown');
-      if (!input || !dd) return;
-      const q = input.value.trim();
-      const matches = getFilteredPatientsLocal(q).slice(0, 8);
-      if (!q && !matches.length) {
-        dd.classList.add('hidden');
-        return;
-      }
-      if (!matches.length) {
-        dd.innerHTML = `<div class="px-4 py-3 text-xs text-slate-400">找不到符合「${escapeHtml(q)}」嘅病人</div>`;
-        dd.classList.remove('hidden');
-        return;
-      }
-      dd.innerHTML = matches.map(p => {
-        const disp = formatPatientDisplayName(p);
-        const pref = p.Preferred_Name ? ` · 慣稱：${escapeHtml(p.Preferred_Name)}` : '';
-        return `
-          <div onclick="selectPatientFromDropdown('${escapeHtml(p.Patient_ID)}')"
-            class="px-4 py-2.5 hover:bg-sky-50 cursor-pointer border-b border-slate-50 last:border-b-0 flex items-center justify-between gap-2">
-            <div>
-              <div class="text-sm font-bold brand-text">${escapeHtml(disp)} <span class="text-xs font-normal text-slate-400">${escapeHtml(p.Patient_ID)}</span></div>
-              <div class="text-xs text-slate-500">${escapeHtml(p.Phone_WhatsApp || '')}${pref}${p.HKID_Masked ? ` · ${escapeHtml(p.HKID_Masked)}` : ''}</div>
-            </div>
-            <span class="text-xs brand-sky-text font-semibold">開啟 →</span>
-          </div>
-        `;
-      }).join('');
-      dd.classList.remove('hidden');
-    }
-
-    function selectPatientFromDropdown(patientId) {
-      const dd = document.getElementById('search-dropdown');
-      if (dd) dd.classList.add('hidden');
-      openPatientDetail(patientId);
-    }
-
-    async function refreshAllPatients() {
-      document.getElementById('global-search').value = '';
-      onlyShowFollowups = false;
-      const pill = document.getElementById('dup-filter-pill');
-      if (pill) pill.classList.add('hidden');
-      document.getElementById('search-status').textContent = '同步中...';
-      try {
-        const res = await apiPost({ action: 'search_patients', query: '' });
-        currentPatients = res.patients || [];
-        try {
-          const cachedRaw = sessionStorage.getItem(BOOT_CACHE_KEY);
-          if (cachedRaw) {
-            const c = JSON.parse(cachedRaw);
-            c.patients = currentPatients;
-            sessionStorage.setItem(BOOT_CACHE_KEY, JSON.stringify(c));
-          }
-        } catch (e) {}
-        renderFollowupBanner(currentPatients);
-        renderPatientsTable(currentPatients);
-        document.getElementById('search-status').textContent = `已載入 ${currentPatients.length} 位病人`;
-      } catch (err) {
-        document.getElementById('search-status').textContent = err.message;
+    normalizePaymentMethods();
+    function showTab(tab) {
+      currentTab = tab;
+      document.querySelectorAll("nav a").forEach(a => a.classList.remove("active"));
+      if (document.getElementById(`nav-${tab}`)) document.getElementById(`nav-${tab}`).classList.add("active");
+      const title = document.getElementById("page-title");
+      const actions = document.getElementById("header-actions");
+      if (tab === "timetable") {
+        title.textContent = "預約時間表 (Timetable)";
+        actions.innerHTML = '<button class="btn" onclick="openCreateTimetableModal()">+ 新增預約</button>';
+        renderTimetable();
+      } else if (tab === "accounting") {
+        title.textContent = "會計及收費 (Accounting)";
+        actions.innerHTML = '<button class="btn" onclick="openPaymentModal()">+ 收款登記</button>';
+        renderAccounting();
+      } else if (tab === "patients") {
+        title.textContent = "病人資料 (Patients)";
+        actions.innerHTML = "";
+        renderPatients();
       }
     }
-
-    async function runPatientSearch() {
-      const q = document.getElementById('global-search').value.trim();
-      const localMatches = getFilteredPatientsLocal(q);
-      renderPatientsTable(localMatches);
-      document.getElementById('search-status').textContent = q ? `符合「${q}」共 ${localMatches.length} 位` : '';
-
-      if (q) {
-        try {
-          const res = await apiPost({ action: 'search_patients', query: q });
-          if (document.getElementById('global-search').value.trim() === q) {
-            const list = onlyShowFollowups
-              ? (res.patients || []).filter(p => Array.isArray(p.Duplicate_Flags) && p.Duplicate_Flags.length > 0)
-              : (res.patients || []);
-            renderPatientsTable(list);
-            document.getElementById('search-status').textContent = `符合「${q}」共 ${list.length} 位`;
-          }
-        } catch (err) {}
-      }
+    function renderTimetable() {
+      const thead = document.getElementById("tableHead");
+      const tbody = document.getElementById("tableBody");
+      thead.innerHTML = '<tr><th>時間</th><th>病人姓名</th><th>服務項目</th><th>操作</th></tr>';
+      tbody.innerHTML = timetableEvents.map(ev => `
+        <tr>
+          <td>${ev.date} ${ev.time}</td>
+          <td><strong>${ev.patientName}</strong></td>
+          <td>${ev.service}</td>
+          <td>
+            <button class="btn btn-secondary" onclick="openEditTimetableEventById(${ev.id})">編輯</button>
+          </td>
+        </tr>`
+      ).join("");
     }
-
-    function renderPatientsTable(list) {
-      document.getElementById('patient-count').textContent = list.length;
-      const tbody = document.getElementById('patient-tbody');
-      if (!list.length) {
-        tbody.innerHTML = '<tr><td colspan="7" class="py-8 text-center text-slate-400">No patient records found</td></tr>';
-        return;
-      }
-      tbody.innerHTML = list.map(p => {
-        const alerts = [];
-        if (p.Has_Pacemaker === 'Yes') alerts.push('<span class="px-2 py-0.5 bg-red-100 text-red-700 rounded text-xs font-semibold">Pacemaker</span>');
-        if (p.Has_Metal_Implants === 'Yes') alerts.push('<span class="px-2 py-0.5 bg-amber-100 text-amber-800 rounded text-xs font-semibold">Metal</span>');
-        if (Array.isArray(p.Duplicate_Flags) && p.Duplicate_Flags.length) {
-          p.Duplicate_Flags.forEach(f => {
-            const cls = f.level === 'high' ? 'bg-red-100 text-red-800 border border-red-200' : 'bg-amber-100 text-amber-900 border border-amber-200';
-            alerts.push(`<span class="px-2 py-0.5 ${cls} rounded text-xs font-bold">⚠️ ${escapeHtml(f.label)}</span>`);
-          });
-        }
-        const dispName = formatPatientDisplayName(p);
-        const prefBadge = p.Preferred_Name ? `<div class="text-xs text-slate-400">慣稱：${escapeHtml(p.Preferred_Name)}</div>` : '';
-        return `
-          <tr class="hover:bg-sky-50/60 transition">
-            <td class="py-3 px-4 font-mono text-xs font-semibold text-slate-500">${escapeHtml(p.Patient_ID)}</td>
-            <td class="py-3 px-4">
-              <div class="font-semibold brand-text">${escapeHtml(dispName)}</div>
-              ${prefBadge}
-            </td>
-            <td class="py-3 px-4 text-slate-600">${escapeHtml(p.Phone_WhatsApp || '')}</td>
-            <td class="py-3 px-4 font-mono text-xs text-slate-500">${escapeHtml(p.HKID_Masked || '')}</td>
-            <td class="py-3 px-4 space-x-1 space-y-1">${alerts.join(' ') || '<span class="text-slate-300">-</span>'}</td>
-            <td class="py-3 px-4 text-slate-600 max-w-xs truncate">${escapeHtml(p.Injury_Location || '')}</td>
-            <td class="py-3 px-4 text-right space-x-2 whitespace-nowrap">
-              <button onclick="openPatientDetail('${escapeHtml(p.Patient_ID)}')" class="brand-sky-text hover:underline font-semibold text-xs cursor-pointer">Open</button>
-              <button onclick="confirmDeletePatient('${escapeHtml(p.Patient_ID)}', '${escapeHtml(dispName)}')" class="text-red-500 hover:underline font-semibold text-xs cursor-pointer">Delete</button>
-            </td>
-          </tr>
-        `;
-      }).join('');
+    function openCreateTimetableModal() {
+      document.getElementById("tt-modal-title").textContent = "新增預約";
+      document.getElementById("tt-event-form").reset();
+      document.getElementById("tt-event-id").value = "";
+      document.getElementById("tt-notify-wrapper").style.display = "block";
+      document.getElementById("tt-notify-client").checked = true;
+      document.getElementById("tt-edit-autonotify-note").style.display = "none";
+      document.getElementById("tt-btn-delete").style.display = "none";
+      document.getElementById("modal-tt-event").style.display = "flex";
     }
-
-    async function confirmDeletePatient(patientId, displayName) {
-      if (!confirm(`確定要刪除病人「${displayName} (${patientId})」嘅檔案嗎？此動作無法復原。`)) return;
-      setLoading(true, '正在刪除病人檔案...');
-      try {
-        await apiPost({ action: 'delete_patient', patientId });
-        showToast('已刪除病人檔案');
-        currentPatients = currentPatients.filter(p => p.Patient_ID !== patientId);
-        renderFollowupBanner(currentPatients);
-        renderPatientsTable(currentPatients);
-        if (currentPatientId === patientId) showPatientList();
-      } catch (err) {
-        showToast(err.message);
-      } finally {
-        setLoading(false);
-      }
+    function openEditTimetableEventById(id) {
+      const ev = timetableEvents.find(e => e.id === id);
+      if (!ev) return;
+      document.getElementById("tt-modal-title").textContent = "編輯預約";
+      document.getElementById("tt-event-id").value = ev.id;
+      document.getElementById("tt-patient-name").value = ev.patientName;
+      document.getElementById("tt-event-date").value = ev.date;
+      document.getElementById("tt-event-time").value = ev.time;
+      document.getElementById("tt-service-type").value = ev.service;
+      document.getElementById("tt-notify-wrapper").style.display = "none";
+      document.getElementById("tt-edit-autonotify-note").style.display = "block";
+      document.getElementById("tt-btn-delete").style.display = "inline-block";
+      document.getElementById("modal-tt-event").style.display = "flex";
     }
-
-    function showPatientList() {
-      currentPatientId = null;
-      currentPatientDetail = null;
-      document.getElementById('admin-patient-detail').classList.add('hidden');
-      document.getElementById('admin-patient-list').classList.remove('hidden');
-    }
-
-    async function openPatientDetail(patientId) {
-      setLoading(true, '載入病人檔案...');
-      try {
-        const res = await apiPost({ action: 'get_patient', patientId });
-        currentPatientId = patientId;
-        currentPatientDetail = res;
-        hkidRevealed = false;
-
-        const p = res.patient;
-        document.getElementById('det-id').textContent = p.Patient_ID;
-        const titlePrefix = p.Title ? `${p.Title} ` : '';
-        const en = (p.English_Name || '').trim();
-        const zh = (p.Chinese_Name || '').trim();
-        document.getElementById('det-name').textContent = `${titlePrefix}${en || zh || p.Patient_ID}`;
-        document.getElementById('det-name-sub').textContent = (en && zh) ? `中文姓名：${zh}` : '';
-
-        const phoneClean = String(p.Phone_WhatsApp || '').replace(/\D/g, '');
-        const waPhone = phoneClean.startsWith('852') ? phoneClean : (phoneClean ? '852' + phoneClean : '');
-        const waBtn = waPhone
-          ? `<a href="https://wa.me/${waPhone}" target="_blank" class="inline-flex items-center gap-1 px-2.5 py-0.5 bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 rounded-full text-xs font-semibold">💬 WhatsApp</a>`
-          : '';
-        const prefText = p.Preferred_Name ? ` · 慣稱：${escapeHtml(p.Preferred_Name)}` : '';
-        document.getElementById('det-sub').innerHTML =
-          `<span>${escapeHtml(p.Phone_WhatsApp || '')} · ${escapeHtml(p.Email || '')}${prefText}</span>${waBtn}`;
-
-        const dobGenderParts = [];
-        if (p.DOB) dobGenderParts.push(`出生日期：${p.DOB}`);
-        if (p.Gender) dobGenderParts.push(`性別：${p.Gender}`);
-        document.getElementById('det-dob-gender').textContent = dobGenderParts.join('  |  ');
-
-        document.getElementById('det-hkid').textContent = p.HKID_Masked || '-';
-        document.getElementById('btn-reveal-hkid').classList.toggle('hidden', !p.HKID_Masked);
-        document.getElementById('det-emergency').textContent = [p.Emergency_Contact_Phone, p.Emergency_Contact_Relation].filter(Boolean).join(' · ') || '-';
-        document.getElementById('det-insurance').textContent = p.Insurance_Company || p.Claim_Insurance || '-';
-        document.getElementById('det-referred-by').textContent = p.Referred_By || '-';
-        document.getElementById('det-address').textContent = p.Address || '-';
-        document.getElementById('det-notes').textContent = p.Medical_Notes || p.Injury_Location || '-';
-
-        const dupBox = document.getElementById('det-dup-alert');
-        const dupFlags = Array.isArray(p.Duplicate_Flags) ? p.Duplicate_Flags : [];
-        if (dupFlags.length) {
-          dupBox.classList.remove('hidden');
-          dupBox.innerHTML = dupFlags.map(f => {
-            const othersHtml = (f.others || []).map(o => `${escapeHtml(o.name)} (${escapeHtml(o.id)})`).join('、');
-            const boxCls = f.level === 'high' ? 'bg-red-50 border-red-300 text-red-950' : 'bg-amber-50 border-amber-300 text-amber-950';
-            return `
-              <div class="${boxCls} border rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
-                <div class="space-y-0.5 text-xs">
-                  <div class="font-bold text-sm">⚠️ 重複資料提示：${escapeHtml(f.label)}</div>
-                  <div>${escapeHtml(f.advice)}</div>
-                  <div class="opacity-80">相關檔案：${othersHtml || '-'}</div>
-                </div>
-                <button onclick="approveDuplicate('${escapeHtml(p.Patient_ID)}', '${escapeHtml(f.type)}')"
-                  class="px-3.5 py-1.5 bg-white hover:bg-slate-50 border border-slate-300 rounded-xl text-xs font-bold text-slate-800 cursor-pointer shadow-2xs">
-                  ✓ 批准保留（不再提示）
-                </button>
-              </div>
-            `;
-          }).join('');
-        } else {
-          dupBox.classList.add('hidden');
-          dupBox.innerHTML = '';
-        }
-
-        const alerts = [];
-        if (p.Has_Pacemaker === 'Yes') alerts.push('<span class="px-3 py-1 bg-red-100 text-red-700 rounded-full text-xs font-bold">⚠️ Pacemaker</span>');
-        if (p.Has_Metal_Implants === 'Yes') alerts.push('<span class="px-3 py-1 bg-amber-100 text-amber-800 rounded-full text-xs font-bold">⚠️ Metal Implants</span>');
-        document.getElementById('det-alerts').innerHTML = alerts.join('');
-
-        document.getElementById('admin-patient-list').classList.add('hidden');
-        document.getElementById('admin-patient-detail').classList.remove('hidden');
-        switchDetailTab('teledoc');
-      } catch (err) {
-        showToast(err.message);
-      } finally {
-        setLoading(false);
-      }
-    }
-
-    async function revealHKID() {
-      if (!currentPatientId || hkidRevealed) return;
-      try {
-        const res = await apiPost({ action: 'reveal_hkid', patientId: currentPatientId });
-        document.getElementById('det-hkid').textContent = res.hkid || '-';
-        hkidRevealed = true;
-        document.getElementById('btn-reveal-hkid').classList.add('hidden');
-      } catch (err) {
-        showToast(err.message);
-      }
-    }
-
-    function switchDetailTab(tab) {
-      ['teledoc', 'tx', 'appts', 'notes'].forEach(t => {
-        const btn = document.getElementById('tab-btn-' + t);
-        if (t === tab) {
-          btn.className = 'px-3 py-1.5 rounded-lg brand-bg text-white cursor-pointer';
-        } else {
-          btn.className = 'px-3 py-1.5 rounded-lg bg-slate-100 text-slate-600 cursor-pointer';
-        }
-      });
-
-      const box = document.getElementById('detail-tab-content');
-      const d = currentPatientDetail;
-      if (!d) return;
-
-      if (tab === 'teledoc') {
-        if (!d.teleDocs || !d.teleDocs.length) {
-          box.innerHTML = '<div class="text-slate-400">No Tele-Doctor submissions yet.</div>';
-          return;
-        }
-        box.innerHTML = d.teleDocs.map((td, idx) => `
-          <div class="border border-sky-100 bg-sky-50/40 rounded-xl p-4 mb-3 space-y-2">
-            <div class="flex flex-wrap justify-between items-center gap-2">
-              <span class="font-bold brand-text">${escapeHtml(td.TeleDoc_ID)} · ${escapeHtml(td.Injury_Location || '')}</span>
-              <div class="flex items-center gap-2">
-                <span class="text-xs text-slate-400">${escapeHtml(td.Submitted_At)}</span>
-                <button onclick="deleteTeleDoc('${escapeHtml(td.TeleDoc_ID)}')" class="text-xs text-red-500 hover:underline font-semibold cursor-pointer">刪除</button>
-              </div>
-            </div>
-            <div class="text-xs text-slate-600">首選見醫生時間：<strong>${escapeHtml(td.Preferred_Slot || '-')}</strong> ｜ Claim Form：${escapeHtml(td.Need_Claim_Form || '-')} ｜ 藥物：${escapeHtml(td.Need_Medication || '-')} ｜ 病假：${escapeHtml(td.Need_Sick_Leave || '-')}</div>
-            <pre id="td-msg-${idx}" class="bg-white p-3 rounded-lg border border-slate-200 text-xs whitespace-pre-wrap font-sans text-slate-700">${escapeHtml(td.Generated_Chinese_Msg || '')}</pre>
-            <div class="flex flex-wrap gap-2">
-              <button onclick="copyElementText('td-msg-${idx}')" class="px-3 py-1 bg-white border border-slate-300 hover:bg-slate-50 rounded-lg text-xs font-semibold text-slate-700 cursor-pointer">📋 複製中文 WhatsApp 訊息</button>
-              <button onclick="copyDoctorPaymentLink()" class="px-3 py-1 bg-amber-50 border border-amber-300 hover:bg-amber-100 rounded-lg text-xs font-semibold text-amber-900 cursor-pointer">💳 複製醫生付款碼連結</button>
-            </div>
-          </div>
-        `).join('');
-      } else if (tab === 'tx') {
-        if (!d.transactions || !d.transactions.length) {
-          box.innerHTML = '<div class="text-slate-400">No payment records yet.</div>';
-          return;
-        }
-        box.innerHTML = `
-          <div class="overflow-x-auto">
-            <table class="w-full text-left text-xs border-collapse">
-              <thead>
-                <tr class="border-b border-slate-200 text-slate-500">
-                  <th class="py-2 pr-3">Date</th>
-                  <th class="py-2 pr-3">Receipt No.</th>
-                  <th class="py-2 pr-3">Service</th>
-                  <th class="py-2 pr-3 text-right">Net Fee</th>
-                  <th class="py-2 pr-3 text-right">NAP Rent</th>
-                  <th class="py-2 pr-3 text-right">Net Income</th>
-                  <th class="py-2 text-right">Receipt</th>
-                </tr>
-              </thead>
-              <tbody class="divide-y divide-slate-100">
-                ${d.transactions.map(t => `
-                  <tr>
-                    <td class="py-2.5 pr-3">${escapeHtml(t.Date)}</td>
-                    <td class="py-2.5 pr-3 font-mono">${escapeHtml(t.Tx_ID)}</td>
-                    <td class="py-2.5 pr-3">${escapeHtml(t.Service_Type)}</td>
-                    <td class="py-2.5 pr-3 text-right font-semibold">$${Number(t.Net_Fee || 0).toLocaleString()}</td>
-                    <td class="py-2.5 pr-3 text-right text-amber-700">$${Number(t.NAP_Rent || 0).toLocaleString()}</td>
-                    <td class="py-2.5 pr-3 text-right text-emerald-700 font-semibold">$${Number(t.Net_Income || 0).toLocaleString()}</td>
-                    <td class="py-2.5 text-right space-x-2 whitespace-nowrap">
-                      <button onclick="openEditTxModal('${escapeHtml(t.Tx_ID)}')" class="text-slate-600 hover:underline font-semibold cursor-pointer">✏️ 編輯</button>
-                      ${t.Receipt_URL
-                        ? `<button onclick="openReceiptPdf('${escapeHtml(t.Tx_ID)}')" class="brand-sky-text hover:underline font-semibold cursor-pointer">📄 開啟</button>`
-                        : `<button onclick="generateReceipt('${escapeHtml(t.Tx_ID)}')" class="brand-sky-text hover:underline font-semibold cursor-pointer">📄 生成 PDF</button>`}
-                    </td>
-                  </tr>
-                `).join('')}
-              </tbody>
-            </table>
-          </div>
-        `;
-      } else if (tab === 'appts') {
-        box.innerHTML = '<div class="text-slate-400">正在載入日曆預約紀錄...</div>';
-        apiPost({ action: 'get_patient_appointments', patientId: currentPatientId }).then(res => {
-          const appts = (res && res.appointments) || [];
-          if (!appts.length) {
-            box.innerHTML = '<div class="text-slate-400">找不到此病人嘅預約紀錄。</div>';
-            return;
-          }
-          box.innerHTML = `
-            <div class="space-y-2">
-              ${appts.map(a => `
-                <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl border ${a.isUpcoming ? 'border-sky-200 bg-sky-50/50' : 'border-slate-200 bg-slate-50/50'}">
-                  <div>
-                    <div class="font-bold brand-text text-xs sm:text-sm">${escapeHtml(a.date)} · ${escapeHtml(a.startTime)}–${escapeHtml(a.endTime)}</div>
-                    <div class="text-xs text-slate-600">${escapeHtml(a.title)}</div>
-                  </div>
-                  <div class="flex items-center gap-2">
-                    <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${a.isUpcoming ? 'bg-sky-100 text-sky-800' : 'bg-slate-200 text-slate-600'}">${a.isUpcoming ? 'Upcoming' : 'Past'}</span>
-                    <button onclick="openEditTimetableEventById('main', '${escapeHtml(a.eventId)}')" class="px-2.5 py-1 bg-white border border-slate-300 hover:bg-slate-100 rounded-lg text-xs font-semibold text-slate-700 cursor-pointer">管理 / 改期</button>
-                  </div>
-                </div>
-              `).join('')}
-            </div>
-          `;
-        }).catch(() => {
-          box.innerHTML = '<div class="text-red-500">載入預約紀錄失敗</div>';
-        });
-      } else if (tab === 'notes') {
-        if (!d.notes || !d.notes.length) {
-          box.innerHTML = '<div class="text-slate-400">No clinical notes yet.</div>';
-          return;
-        }
-        box.innerHTML = d.notes.map(n => `
-          <div class="border border-slate-200 rounded-xl p-4 mb-3">
-            <div class="font-semibold brand-text">${escapeHtml(n.Visit_Date)} · ${escapeHtml(n.Diagnosis_Tags || '')}</div>
-            <div class="text-xs text-slate-600 mt-1">Assessment: ${escapeHtml(n.Assessment || '')}</div>
-            <div class="text-xs text-slate-600 mt-1">Plan: ${escapeHtml(n.Plan || '')}</div>
-          </div>
-        `).join('');
-      }
-    }
-
-    function copyDoctorPaymentLink() {
-      navigator.clipboard.writeText(DOCTOR_PAYMENT_QR_URL).then(() => showToast('已複製醫生付款碼圖片連結'));
-    }
-
-    async function deleteTeleDoc(teleDocId) {
-      if (!confirm('確定要刪除此筆 Tele-Doctor 紀錄嗎？')) return;
-      setLoading(true, '正在刪除紀錄...');
-      try {
-        await apiPost({ action: 'delete_teledoc', teleDocId });
-        showToast('已刪除 Tele-Doctor 紀錄');
-        await openPatientDetail(currentPatientId);
-      } catch (err) {
-        showToast(err.message);
-      } finally {
-        setLoading(false);
-      }
-    }
-
-    function openNewPatientModal() {
-      document.getElementById('modal-patient-title').textContent = 'New Patient';
-      document.getElementById('form-patient').reset();
-      document.getElementById('p-id').value = '';
-      document.getElementById('modal-patient').classList.remove('hidden');
-      document.getElementById('modal-patient').classList.add('flex');
-    }
-
-    function openEditPatientModal() {
-      if (!currentPatientDetail || !currentPatientDetail.patient) return;
-      const p = currentPatientDetail.patient;
-      document.getElementById('modal-patient-title').textContent = 'Edit Patient · ' + p.Patient_ID;
-      document.getElementById('p-id').value = p.Patient_ID || '';
-      document.getElementById('p-title').value = p.Title || '';
-      document.getElementById('p-en').value = p.English_Name || '';
-      document.getElementById('p-zh').value = p.Chinese_Name || '';
-      document.getElementById('p-pref').value = p.Preferred_Name || '';
-      document.getElementById('p-ref').value = p.Referred_By || '';
-      document.getElementById('p-dob').value = p.DOB || '';
-      document.getElementById('p-phone').value = p.Phone_WhatsApp || '';
-      document.getElementById('p-hkid').value = hkidRevealed ? (document.getElementById('det-hkid').textContent || '') : (p.HKID_Masked || '');
-      document.getElementById('p-email').value = p.Email || '';
-      document.getElementById('p-gender').value = p.Gender || '';
-      document.getElementById('p-address').value = p.Address || '';
-      document.getElementById('p-ec-phone').value = p.Emergency_Contact_Phone || '';
-      document.getElementById('p-ec-rel').value = p.Emergency_Contact_Relation || '';
-      document.getElementById('p-pace').value = p.Has_Pacemaker || 'No';
-      document.getElementById('p-metal').value = p.Has_Metal_Implants || 'No';
-      document.getElementById('p-ins').value = p.Insurance_Company || '';
-      document.getElementById('p-injury').value = p.Injury_Location || '';
-      document.getElementById('p-notes').value = p.Medical_Notes || '';
-      document.getElementById('modal-patient').classList.remove('hidden');
-      document.getElementById('modal-patient').classList.add('flex');
-    }
-
-    function closePatientModal() {
-      document.getElementById('modal-patient').classList.add('hidden');
-      document.getElementById('modal-patient').classList.remove('flex');
-    }
-
-    async function submitPatientForm(e) {
+    function submitTimetableModal(e) {
       e.preventDefault();
-      const rawHkidInput = document.getElementById('p-hkid').value.trim();
-      const payload = {
-        Patient_ID: document.getElementById('p-id').value.trim(),
-        Title: document.getElementById('p-title').value,
-        English_Name: document.getElementById('p-en').value.trim(),
-        Chinese_Name: document.getElementById('p-zh').value.trim(),
-        Preferred_Name: document.getElementById('p-pref').value.trim(),
-        Referred_By: document.getElementById('p-ref').value.trim(),
-        DOB: document.getElementById('p-dob').value,
-        Phone_WhatsApp: document.getElementById('p-phone').value.trim(),
-        Email: document.getElementById('p-email').value.trim(),
-        Gender: document.getElementById('p-gender').value,
-        Address: document.getElementById('p-address').value.trim(),
-        Emergency_Contact_Phone: document.getElementById('p-ec-phone').value.trim(),
-        Emergency_Contact_Relation: document.getElementById('p-ec-rel').value.trim(),
-        Has_Pacemaker: document.getElementById('p-pace').value,
-        Has_Metal_Implants: document.getElementById('p-metal').value,
-        Insurance_Company: document.getElementById('p-ins').value.trim(),
-        Injury_Location: document.getElementById('p-injury').value.trim(),
-        Medical_Notes: document.getElementById('p-notes').value.trim()
-      };
-      if (rawHkidInput && !rawHkidInput.includes('*')) {
-        payload.HKID = rawHkidInput.toUpperCase();
-      }
-      if (!payload.English_Name && !payload.Chinese_Name) {
-        showToast('請輸入英文或中文姓名');
-        return;
-      }
-      setLoading(true, '儲存病人檔案...');
-      try {
-        const res = await apiPost({ action: 'save_patient', data: payload });
-        closePatientModal();
-        showToast('已儲存病人檔案');
-        await refreshAllPatients();
-        if (currentPatientId) {
-          await openPatientDetail(currentPatientId);
-        } else if (res.patientId) {
-          await openPatientDetail(res.patientId);
+      const id = document.getElementById("tt-event-id").value;
+      const patientName = document.getElementById("tt-patient-name").value;
+      const date = document.getElementById("tt-event-date").value;
+      const time = document.getElementById("tt-event-time").value;
+      const service = document.getElementById("tt-service-type").value;
+      if (id) {
+        const idx = timetableEvents.findIndex(ev => ev.id == id);
+        if (idx !== -1) {
+          timetableEvents[idx] = { id: Number(id), patientName, date, time, service };
         }
-      } catch (err) {
-        showToast(err.message);
-      } finally {
-        setLoading(false);
-      }
-    }
-
-    function getTimetableRangeDates_() {
-      const anchor = ttAnchorDate || fmtHKDate(new Date());
-      if (ttMode === 'day') {
-        return { startStr: anchor, endStr: anchor, days: [anchor] };
-      }
-      if (ttMode === '3day') {
-        const d0 = anchor;
-        const d1 = addDaysYmd(anchor, 1);
-        const d2 = addDaysYmd(anchor, 2);
-        return { startStr: d0, endStr: d2, days: [d0, d1, d2] };
-      }
-      const mon = getMondayOfYmd(anchor);
-      const days = [];
-      for (let i = 0; i < 7; i++) days.push(addDaysYmd(mon, i));
-      return { startStr: days[0], endStr: days[6], days: days };
-    }
-
-    function setTimetableMode(mode) {
-      ttMode = mode;
-      ['day', '3day', 'week'].forEach(m => {
-        const btn = document.getElementById('tt-mode-' + m);
-        if (!btn) return;
-        btn.className = (m === mode)
-          ? 'px-3 py-1 rounded-lg text-xs font-bold brand-bg text-white cursor-pointer'
-          : 'px-3 py-1 rounded-lg text-xs font-bold text-slate-600 cursor-pointer';
-      });
-      loadTimetable();
-    }
-
-    function shiftTimetablePeriod(dir) {
-      const step = ttMode === 'day' ? 1 : (ttMode === '3day' ? 3 : 7);
-      ttAnchorDate = addDaysYmd(ttAnchorDate || fmtHKDate(new Date()), dir * step);
-      const inp = document.getElementById('tt-anchor-date');
-      if (inp) inp.value = ttAnchorDate;
-      const dt = parseYmdLocal(ttAnchorDate);
-      miniCalYear = dt.getFullYear();
-      miniCalMonth = dt.getMonth();
-      loadTimetable();
-    }
-
-    function jumpTimetableToday() {
-      const today = fmtHKDate(new Date());
-      ttAnchorDate = today;
-      const inp = document.getElementById('tt-anchor-date');
-      if (inp) inp.value = today;
-      const dt = new Date();
-      miniCalYear = dt.getFullYear();
-      miniCalMonth = dt.getMonth();
-      loadTimetable();
-    }
-
-    function onTimetableDatePickerChange() {
-      const inp = document.getElementById('tt-anchor-date');
-      if (!inp || !inp.value) return;
-      ttAnchorDate = inp.value;
-      const dt = parseYmdLocal(ttAnchorDate);
-      miniCalYear = dt.getFullYear();
-      miniCalMonth = dt.getMonth();
-      loadTimetable();
-    }
-
-    function shiftMiniCal(delta) {
-      const dt = new Date(miniCalYear, miniCalMonth + delta, 1);
-      miniCalYear = dt.getFullYear();
-      miniCalMonth = dt.getMonth();
-      renderMiniCalendar_();
-    }
-
-    function renderMiniCalendar_() {
-      const titleEl = document.getElementById('tt-minical-title');
-      const gridEl = document.getElementById('tt-minical-grid');
-      if (!titleEl || !gridEl) return;
-
-      titleEl.textContent = `${miniCalYear} 年 ${miniCalMonth + 1} 月`;
-      const firstDow = new Date(miniCalYear, miniCalMonth, 1).getDay();
-      const daysInMonth = new Date(miniCalYear, miniCalMonth + 1, 0).getDate();
-      const todayStr = fmtHKDate(new Date());
-
-      let html = '';
-      for (let i = 0; i < firstDow; i++) html += '<div></div>';
-      for (let d = 1; d <= daysInMonth; d++) {
-        const ymd = `${miniCalYear}-${String(miniCalMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-        const isSelected = ymd === ttAnchorDate;
-        const isToday = ymd === todayStr;
-        let cls = 'py-1 rounded-lg cursor-pointer text-slate-700 hover:bg-sky-50';
-        if (isSelected) cls = 'py-1 rounded-lg cursor-pointer font-bold bg-[#163a70] text-white';
-        else if (isToday) cls = 'py-1 rounded-lg cursor-pointer font-bold bg-sky-100 text-[#163a70]';
-        html += `<button type="button" onclick="pickMiniCalDate('${ymd}')" class="${cls}">${d}</button>`;
-      }
-      gridEl.innerHTML = html;
-    }
-
-    function pickMiniCalDate(ymd) {
-      ttAnchorDate = ymd;
-      const inp = document.getElementById('tt-anchor-date');
-      if (inp) inp.value = ymd;
-      loadTimetable();
-    }
-
-    async function loadTimetable() {
-      const range = getTimetableRangeDates_();
-      const labelEl = document.getElementById('tt-range-label');
-      if (labelEl) {
-        labelEl.textContent = range.days.length === 1
-          ? range.startStr
-          : `${range.startStr} ～ ${range.endStr}`;
-      }
-      renderMiniCalendar_();
-
-      const container = document.getElementById('tt-grid-container');
-      if (container && !ttItems.length) {
-        container.innerHTML = '<div class="py-12 text-center text-sm text-slate-400">正在載入 Timetable...</div>';
-      }
-
-      try {
-        const res = await apiPost({
-          action: 'get_timetable',
-          startDate: range.startStr,
-          endDate: range.endStr
-        });
-        ttItems = res.items || [];
-        if (res.calendarColors) ttCalendarColors = Object.assign({}, ttCalendarColors, res.calendarColors);
-
-        const warnEl = document.getElementById('tt-warnings');
-        if (warnEl) {
-          if (res.warnings && res.warnings.length) {
-            warnEl.textContent = '⚠️ ' + res.warnings.join('；');
-            warnEl.classList.remove('hidden');
-          } else {
-            warnEl.classList.add('hidden');
-          }
-        }
-        renderTimetableGrid_();
-      } catch (err) {
-        if (container) {
-          container.innerHTML = `<div class="py-12 text-center text-sm text-red-500">載入失敗：${escapeHtml(err.message)}</div>`;
-        }
-      }
-    }
-
-    function layoutDayEventsSideBySide_(dayEvents) {
-      const sourceOrder = { main: 1, nap: 2, eddie: 3 };
-      const prepared = dayEvents.map(ev => {
-        const [sh, sm] = String(ev.startTime || '09:00').split(':').map(Number);
-        const [eh, em] = String(ev.endTime || '10:00').split(':').map(Number);
-        const rawStart = sh * 60 + sm;
-        const rawEnd = eh * 60 + em;
-        const visualEnd = Math.max(rawEnd, rawStart + 30);
-        return {
-          ev,
-          rawStart,
-          visualEnd,
-          order: sourceOrder[ev.source] || 9,
-          col: 0,
-          totalCols: 1
-        };
-      });
-
-      prepared.sort((a, b) =>
-        a.rawStart - b.rawStart ||
-        b.visualEnd - a.visualEnd ||
-        a.order - b.order
-      );
-
-      const clusters = [];
-      let currentCluster = [];
-      let clusterMaxEnd = -1;
-
-      prepared.forEach(item => {
-        if (currentCluster.length === 0 || item.rawStart < clusterMaxEnd) {
-          currentCluster.push(item);
-          clusterMaxEnd = Math.max(clusterMaxEnd, item.visualEnd);
-        } else {
-          clusters.push(currentCluster);
-          currentCluster = [item];
-          clusterMaxEnd = item.visualEnd;
-        }
-      });
-      if (currentCluster.length > 0) clusters.push(currentCluster);
-
-      clusters.forEach(cluster => {
-        const colEnds = [];
-        cluster.forEach(item => {
-          let placedCol = -1;
-          for (let c = 0; c < colEnds.length; c++) {
-            if (colEnds[c] <= item.rawStart) {
-              placedCol = c;
-              colEnds[c] = item.visualEnd;
-              break;
-            }
-          }
-          if (placedCol === -1) {
-            placedCol = colEnds.length;
-            colEnds.push(item.visualEnd);
-          }
-          item.col = placedCol;
-        });
-        const totalCols = Math.max(1, colEnds.length);
-        cluster.forEach(item => { item.totalCols = totalCols; });
-      });
-
-      return prepared;
-    }
-
-    function renderTimetableGrid_() {
-      const container = document.getElementById('tt-grid-container');
-      if (!container) return;
-
-      const visMain = document.getElementById('tt-vis-main') ? document.getElementById('tt-vis-main').checked : true;
-      const visNap = document.getElementById('tt-vis-nap') ? document.getElementById('tt-vis-nap').checked : false;
-      const visEddie = document.getElementById('tt-vis-eddie') ? document.getElementById('tt-vis-eddie').checked : false;
-
-      const range = getTimetableRangeDates_();
-      const days = range.days;
-      const todayStr = fmtHKDate(new Date());
-      const weekdays = ['日', '一', '二', '三', '四', '五', '六'];
-
-      const hours = [];
-      for (let h = TT_START_HOUR; h < TT_END_HOUR; h++) hours.push(h);
-      const totalGridHeight = hours.length * TT_ROW_HEIGHT;
-
-      const visibleItems = ttItems.filter(it => {
-        if (it.source === 'main' && !visMain) return false;
-        if (it.source === 'nap' && !visNap) return false;
-        if (it.source === 'eddie' && !visEddie) return false;
-        return days.includes(it.date);
-      });
-
-      const colMinWidth = days.length === 1 ? 260 : (days.length === 3 ? 190 : 138);
-      const gridTemplateCols = `60px repeat(${days.length}, minmax(${colMinWidth}px, 1fr))`;
-
-      let headerHtml = `<div class="grid sticky top-0 z-20 bg-white border-b border-slate-200" style="grid-template-columns:${gridTemplateCols};">`;
-      headerHtml += `<div class="p-2 text-[11px] font-semibold text-slate-400 border-r border-slate-200 flex items-center justify-center">時間</div>`;
-      days.forEach(ymd => {
-        const dt = parseYmdLocal(ymd);
-        const isToday = ymd === todayStr;
-        const label = `${dt.getMonth() + 1}/${dt.getDate()} (${weekdays[dt.getDay()]})`;
-        headerHtml += `<div class="p-2 text-center text-xs font-bold border-r border-slate-200 last:border-r-0 ${isToday ? 'tt-today-header' : 'text-slate-700'}">${label}${isToday ? ' · 今日' : ''}</div>`;
-      });
-      headerHtml += `</div>`;
-
-      let bodyHtml = `<div class="grid relative" style="grid-template-columns:${gridTemplateCols};height:${totalGridHeight}px;">`;
-      bodyHtml += `<div class="border-r border-slate-200 bg-slate-50/60 relative">`;
-      hours.forEach((h, idx) => {
-        const topPx = idx * TT_ROW_HEIGHT;
-        bodyHtml += `<div style="position:absolute;top:${topPx}px;left:0;right:0;height:${TT_ROW_HEIGHT}px;" class="px-1.5 pt-1 text-[11px] font-mono text-slate-400 text-right border-b border-slate-100">${String(h).padStart(2, '0')}:00</div>`;
-      });
-      bodyHtml += `</div>`;
-
-      days.forEach(ymd => {
-        const isToday = ymd === todayStr;
-        const dayEvents = visibleItems.filter(it => it.date === ymd);
-        const layoutItems = layoutDayEventsSideBySide_(dayEvents);
-
-        bodyHtml += `<div class="relative border-r border-slate-200 last:border-r-0 ${isToday ? 'tt-today-col' : 'bg-white'}">`;
-
-        hours.forEach((h, idx) => {
-          const topPx = idx * TT_ROW_HEIGHT;
-          const slotHm = `${String(h).padStart(2, '0')}:00`;
-          bodyHtml += `<div data-date="${ymd}" data-time="${slotHm}"
-            style="position:absolute;top:${topPx}px;left:0;right:0;height:${TT_ROW_HEIGHT}px;"
-            class="tt-slot-cell border-b border-slate-100 hover:bg-sky-50/70 transition cursor-pointer"
-            onclick="onTimetableBlankSlotClick('${ymd}', '${slotHm}')"
-            ondragover="onTtSlotDragOver(event)"
-            ondragleave="onTtSlotDragLeave(event)"
-            ondrop="onTtSlotDrop(event, '${ymd}', '${slotHm}')"></div>`;
-        });
-
-        layoutItems.forEach(item => {
-          const ev = item.ev;
-          const startOffset = item.rawStart - (TT_START_HOUR * 60);
-          const topPx = Math.max(0, (startOffset / 60) * TT_ROW_HEIGHT);
-          const heightPx = Math.max(22, ((item.visualEnd - item.rawStart) / 60) * TT_ROW_HEIGHT - 2);
-          const leftCss = `calc(${(item.col / item.totalCols) * 100}% + 2px)`;
-          const widthCss = `calc(${100 / item.totalCols}% - 4px)`;
-          const bg = ev.calendarColor || ttCalendarColors[ev.source] || '#0284c7';
-          const encId = encodeURIComponent(ev.eventId);
-
-          bodyHtml += `<div draggable="true"
-            style="top:${topPx}px;height:${heightPx}px;left:${leftCss};width:${widthCss};background-color:${bg};color:#ffffff;"
-            class="tt-event-card"
-            title="${escapeHtml(ev.title)} (${escapeHtml(ev.startTime)}–${escapeHtml(ev.endTime)})"
-            ondragstart="onTtEventDragStart(event, '${escapeHtml(ev.source)}', '${encId}')"
-            ondragend="onTtEventDragEnd(event)"
-            onclick="event.stopPropagation(); openEditTimetableEventById('${escapeHtml(ev.source)}', decodeURIComponent('${encId}'))">
-            <div class="font-bold truncate">${escapeHtml(ev.title)}</div>
-            <div class="text-[10px] opacity-90 truncate">${escapeHtml(ev.startTime)}–${escapeHtml(ev.endTime)}</div>
-          </div>`;
-        });
-
-        bodyHtml += `</div>`;
-      });
-
-      bodyHtml += `</div>`;
-      container.innerHTML = headerHtml + bodyHtml;
-    }
-
-    function onTtEventDragStart(e, source, encId) {
-      const eventId = decodeURIComponent(encId);
-      const item = ttItems.find(it => it.source === source && it.eventId === eventId);
-      if (!item) return;
-      draggedTtEvent = item;
-      if (e.dataTransfer) {
-        e.dataTransfer.effectAllowed = 'move';
-        e.dataTransfer.setData('text/plain', eventId);
-      }
-      if (e.currentTarget) e.currentTarget.classList.add('dragging');
-    }
-
-    function onTtEventDragEnd(e) {
-      if (e && e.currentTarget) e.currentTarget.classList.remove('dragging');
-      document.querySelectorAll('.tt-slot-cell.drag-over').forEach(el => el.classList.remove('drag-over'));
-      draggedTtEvent = null;
-    }
-
-    function onTtSlotDragOver(e) {
-      e.preventDefault();
-      if (e.dataTransfer) e.dataTransfer.dropEffect = 'move';
-      if (e.currentTarget) e.currentTarget.classList.add('drag-over');
-    }
-
-    function onTtSlotDragLeave(e) {
-      if (e.currentTarget) e.currentTarget.classList.remove('drag-over');
-    }
-
-    async function onTtSlotDrop(e, targetDate, targetStartHm) {
-      e.preventDefault();
-      if (e.currentTarget) e.currentTarget.classList.remove('drag-over');
-      const item = draggedTtEvent;
-      draggedTtEvent = null;
-      if (!item) return;
-
-      const [sh, sm] = String(item.startTime || '09:00').split(':').map(Number);
-      const [eh, em] = String(item.endTime || '10:00').split(':').map(Number);
-      const durationMins = Math.max(15, (eh * 60 + em) - (sh * 60 + sm));
-
-      const [nsh, nsm] = String(targetStartHm || '09:00').split(':').map(Number);
-      const newEndTotal = nsh * 60 + nsm + durationMins;
-      const newEndHm = `${String(Math.floor(newEndTotal / 60)).padStart(2, '0')}:${String(newEndTotal % 60).padStart(2, '0')}`;
-
-      if (item.date === targetDate && item.startTime === targetStartHm) return;
-
-      const cleanNotes = String(item.description || '').replace(/\n?\[CMS_META\][\s\S]*$/g, '').trim();
-      setLoading(true, '正在更新預約時間...');
-      try {
-        await apiPost({
-          action: 'update_timetable_event',
-          data: {
-            source: item.source,
-            eventId: item.eventId,
-            date: targetDate,
-            startTime: targetStartHm,
-            endTime: newEndHm,
-            title: item.title,
-            phone: item.phone || '',
-            email: item.email || '',
-            patientId: item.patientId || '',
-            notes: cleanNotes,
-            location: item.location || '',
-            notifyClient: false
-          }
-        });
-        showToast(`已改期至 ${targetDate} ${targetStartHm}–${newEndHm}`);
-        await loadTimetable();
-      } catch (err) {
-        showToast(err.message);
-      } finally {
-        setLoading(false);
-      }
-    }
-
-    function addMinutesToHm_(hm, minsToAdd) {
-      const [h, m] = String(hm || '09:00').split(':').map(Number);
-      const total = Math.min(23 * 60 + 45, Math.max(0, (h || 0) * 60 + (m || 0) + Number(minsToAdd || 0)));
-      return `${String(Math.floor(total / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`;
-    }
-
-    function applyDurationToTtEnd(minsToAdd) {
-      const startHm = document.getElementById('tt-ev-start').value || '09:00';
-      document.getElementById('tt-ev-end').value = addMinutesToHm_(startHm, minsToAdd);
-    }
-
-    function toggleTtEddieFields() {
-      const checked = document.getElementById('tt-add-eddie').checked;
-      const box = document.getElementById('tt-eddie-fields');
-      if (!box) return;
-      box.classList.toggle('hidden', !checked);
-      if (checked) {
-        const startHm = document.getElementById('tt-ev-start').value || '10:00';
-        if (!document.getElementById('tt-eddie-arrival').value) {
-          document.getElementById('tt-eddie-arrival').value = startHm;
-        }
-        if (!document.getElementById('tt-eddie-start').value) {
-          document.getElementById('tt-eddie-start').value = startHm;
-        }
-        if (!document.getElementById('tt-eddie-end').value) {
-          document.getElementById('tt-eddie-end').value = addMinutesToHm_(document.getElementById('tt-eddie-start').value, 30);
-        }
-      }
-    }
-
-    function onTtSourceOrStartChange() {
-      const src = document.getElementById('tt-ev-source').value;
-      const startHm = document.getElementById('tt-ev-start').value || '09:00';
-      const defaultDur = src === 'eddie' ? 30 : 60;
-      document.getElementById('tt-ev-end').value = addMinutesToHm_(startHm, defaultDur);
-      const eddieBox = document.getElementById('tt-eddie-option-box');
-      if (eddieBox) eddieBox.classList.toggle('hidden', src !== 'main');
-    }
-
-    function clearTtSelectedPatient() {
-      selectedTtPatient = null;
-      const card = document.getElementById('tt-selected-patient-card');
-      const info = document.getElementById('tt-selected-patient-info');
-      if (card) card.classList.add('hidden');
-      if (info) info.innerHTML = '';
-    }
-
-    function applyTtPatientSelection(p) {
-      if (!p) return;
-      selectedTtPatient = p;
-      const dispName = formatPatientDisplayName(p);
-      const calTitle = (p.Preferred_Name || '').trim() || dispName;
-      document.getElementById('tt-ev-title').value = calTitle;
-      document.getElementById('tt-ev-phone').value = p.Phone_WhatsApp || '';
-      document.getElementById('tt-ev-email').value = p.Email || '';
-      document.getElementById('tt-patient-search').value = `${dispName} (${p.Patient_ID})`;
-      document.getElementById('tt-patient-dropdown').classList.add('hidden');
-
-      const card = document.getElementById('tt-selected-patient-card');
-      const info = document.getElementById('tt-selected-patient-info');
-      if (card && info) {
-        const parts = [
-          `<strong>${escapeHtml(dispName)}</strong> (${escapeHtml(p.Patient_ID)})`,
-          p.Preferred_Name ? `慣稱：${escapeHtml(p.Preferred_Name)}` : '',
-          p.Phone_WhatsApp ? `電話：${escapeHtml(p.Phone_WhatsApp)}` : '',
-          p.HKID_Masked ? `HKID：${escapeHtml(p.HKID_Masked)}` : '',
-          p.Injury_Location ? `傷患：${escapeHtml(p.Injury_Location)}` : '',
-          p.Medical_Notes ? `Dx/備註：${escapeHtml(p.Medical_Notes)}` : ''
-        ].filter(Boolean);
-        info.innerHTML = parts.join(' · ');
-        card.classList.remove('hidden');
-      }
-    }
-
-    function handleTtPatientSearchInput() {
-      renderTtPatientDropdown();
-    }
-
-    function renderTtPatientDropdown() {
-      const inp = document.getElementById('tt-patient-search');
-      const dd = document.getElementById('tt-patient-dropdown');
-      if (!inp || !dd) return;
-      const q = inp.value.trim().toLowerCase();
-      const qClean = q.replace(/[\(\)\-\s]/g, '');
-
-      const matches = currentPatients.filter(p => {
-        if (!q) return true;
-        const hkidMasked = String(p.HKID_Masked || '').toLowerCase();
-        const hkidClean = hkidMasked.replace(/[\*\(\)\-\s]/g, '');
-        const hay = [
-          p.Patient_ID, p.English_Name, p.Chinese_Name, p.Preferred_Name,
-          p.Phone_WhatsApp, p.Email, hkidMasked
-        ].join(' ').toLowerCase();
-        return hay.includes(q) || (qClean && hkidClean.includes(qClean));
-      }).slice(0, 10);
-
-      if (!matches.length) {
-        dd.innerHTML = `<div class="px-3.5 py-2.5 text-xs text-slate-400">找不到符合「${escapeHtml(q)}」嘅病人（仍可直接輸入新名稱／電話）</div>`;
-        dd.classList.remove('hidden');
-        return;
-      }
-
-      dd.innerHTML = matches.map(p => {
-        const disp = formatPatientDisplayName(p);
-        const pref = p.Preferred_Name ? ` · 慣稱：${escapeHtml(p.Preferred_Name)}` : '';
-        return `
-          <div onclick="selectTtPatientById('${escapeHtml(p.Patient_ID)}')"
-            class="px-3.5 py-2 hover:bg-sky-50 cursor-pointer border-b border-slate-50 last:border-b-0">
-            <div class="text-xs font-bold brand-text">${escapeHtml(disp)} <span class="font-normal text-slate-400">${escapeHtml(p.Patient_ID)}</span></div>
-            <div class="text-[11px] text-slate-500">${escapeHtml(p.Phone_WhatsApp || '')}${pref}${p.HKID_Masked ? ` · ${escapeHtml(p.HKID_Masked)}` : ''}</div>
-          </div>
-        `;
-      }).join('');
-      dd.classList.remove('hidden');
-    }
-
-    function selectTtPatientById(patientId) {
-      const p = currentPatients.find(item => item.Patient_ID === patientId);
-      if (p) applyTtPatientSelection(p);
-    }
-
-    function onTimetableBlankSlotClick(ymd, startHm) {
-      openCreateTimetableModal(ymd, startHm);
-    }
-
-    function openCreateTimetableModal(dateStr, startHm) {
-      const visNap = document.getElementById('tt-vis-nap') && document.getElementById('tt-vis-nap').checked;
-      const visEddie = document.getElementById('tt-vis-eddie') && document.getElementById('tt-vis-eddie').checked;
-      const visMain = document.getElementById('tt-vis-main') && document.getElementById('tt-vis-main').checked;
-      let defaultSrc = 'main';
-      if (!visMain && visEddie) defaultSrc = 'eddie';
-      else if (!visMain && visNap) defaultSrc = 'nap';
-
-      const dStr = dateStr || ttAnchorDate || fmtHKDate(new Date());
-      const sHm = startHm || '10:00';
-      const dur = defaultSrc === 'eddie' ? 30 : 60;
-
-      document.getElementById('tt-modal-title').textContent = '新增預約';
-      document.getElementById('tt-ev-id').value = '';
-      document.getElementById('tt-ev-orig-source').value = defaultSrc;
-      document.getElementById('tt-ev-source').value = defaultSrc;
-      document.getElementById('tt-ev-date').value = dStr;
-      document.getElementById('tt-ev-start').value = sHm;
-      document.getElementById('tt-ev-end').value = addMinutesToHm_(sHm, dur);
-      document.getElementById('tt-ev-title').value = '';
-      document.getElementById('tt-ev-phone').value = '';
-      document.getElementById('tt-ev-email').value = '';
-      document.getElementById('tt-ev-notes').value = '';
-      document.getElementById('tt-patient-search').value = '';
-      clearTtSelectedPatient();
-
-      const linkedBadge = document.getElementById('tt-eddie-linked-badge');
-      if (linkedBadge) {
-        linkedBadge.classList.add('hidden');
-        linkedBadge.textContent = '';
-      }
-
-      document.getElementById('tt-add-eddie').checked = false;
-      document.getElementById('tt-eddie-fields').classList.add('hidden');
-      document.getElementById('tt-eddie-arrival').value = sHm;
-      document.getElementById('tt-eddie-start').value = sHm;
-      document.getElementById('tt-eddie-end').value = addMinutesToHm_(sHm, 30);
-      document.getElementById('tt-eddie-option-box').classList.toggle('hidden', defaultSrc !== 'main');
-
-      document.getElementById('tt-notify-client').checked = false;
-      document.getElementById('tt-btn-delete').classList.add('hidden');
-      document.getElementById('tt-btn-arrive-pay').classList.add('hidden');
-
-      document.getElementById('modal-tt-event').classList.remove('hidden');
-      document.getElementById('modal-tt-event').classList.add('flex');
-    }
-
-    function openEditTimetableEventById(source, eventId) {
-      const item = ttItems.find(it => it.source === source && it.eventId === eventId);
-      if (!item) {
-        showToast('找不到該預約資料');
-        return;
-      }
-      const cleanNotes = String(item.description || '').replace(/\n?\[CMS_META\][\s\S]*$/g, '').trim();
-
-      document.getElementById('tt-modal-title').textContent = `編輯預約 · ${item.sourceLabel || source}`;
-      document.getElementById('tt-ev-id').value = item.eventId;
-      document.getElementById('tt-ev-orig-source').value = item.source;
-      document.getElementById('tt-ev-source').value = item.source;
-      document.getElementById('tt-ev-date').value = item.date;
-      document.getElementById('tt-ev-start').value = item.startTime;
-      document.getElementById('tt-ev-end').value = item.endTime;
-      document.getElementById('tt-ev-title').value = item.title;
-      document.getElementById('tt-ev-phone').value = item.phone || '';
-      document.getElementById('tt-ev-email').value = item.email || '';
-      document.getElementById('tt-ev-notes').value = cleanNotes;
-      document.getElementById('tt-patient-search').value = '';
-      clearTtSelectedPatient();
-
-      if (item.patientId) {
-        const matched = currentPatients.find(p => p.Patient_ID === item.patientId);
-        if (matched) {
-          selectedTtPatient = matched;
-          document.getElementById('tt-patient-search').value = `${formatPatientDisplayName(matched)} (${matched.Patient_ID})`;
-          const card = document.getElementById('tt-selected-patient-card');
-          const info = document.getElementById('tt-selected-patient-info');
-          if (card && info) {
-            info.innerHTML = `<strong>${escapeHtml(formatPatientDisplayName(matched))}</strong> (${escapeHtml(matched.Patient_ID)})`;
-            card.classList.remove('hidden');
-          }
-        }
-      }
-
-      const hasEx = Boolean(item.hasExercise);
-      const linkedBadge = document.getElementById('tt-eddie-linked-badge');
-      const eddieBox = document.getElementById('tt-eddie-option-box');
-
-      document.getElementById('tt-add-eddie').checked = false;
-      document.getElementById('tt-eddie-fields').classList.add('hidden');
-      document.getElementById('tt-eddie-arrival').value = item.startTime;
-      document.getElementById('tt-eddie-start').value = item.startTime;
-      document.getElementById('tt-eddie-end').value = addMinutesToHm_(item.startTime, 30);
-
-      if (item.source === 'main' && hasEx) {
-        if (linkedBadge) {
-          linkedBadge.textContent = `✅ 此預約已加 Exercise Session${item.exerciseInfo ? '（' + item.exerciseInfo + '）' : ''}`;
-          linkedBadge.classList.remove('hidden');
-        }
-        if (eddieBox) eddieBox.classList.add('hidden');
+        const payload = { id, patientName, date, time, service, notifyClient: false };
       } else {
-        if (linkedBadge) {
-          linkedBadge.classList.add('hidden');
-          linkedBadge.textContent = '';
-        }
-        if (eddieBox) eddieBox.classList.toggle('hidden', item.source !== 'main');
+        const notifyClient = document.getElementById("tt-notify-client").checked;
+        timetableEvents.push({ id: Date.now(), patientName, date, time, service });
+        const payload = { patientName, date, time, service, notifyClient };
       }
-
-      document.getElementById('tt-notify-client').checked = false;
-      document.getElementById('tt-btn-delete').classList.remove('hidden');
-
-      const arriveBtn = document.getElementById('tt-btn-arrive-pay');
-      if (arriveBtn) {
-        arriveBtn.classList.toggle('hidden', item.source !== 'main');
-      }
-
-      document.getElementById('modal-tt-event').classList.remove('hidden');
-      document.getElementById('modal-tt-event').classList.add('flex');
-    }
-
-    function closeTimetableModal() {
-      document.getElementById('modal-tt-event').classList.add('hidden');
-      document.getElementById('modal-tt-event').classList.remove('flex');
-    }
-
-    async function submitTimetableModal(e) {
-      e.preventDefault();
-      const evId = document.getElementById('tt-ev-id').value.trim();
-      const source = document.getElementById('tt-ev-source').value;
-      const dateStr = document.getElementById('tt-ev-date').value;
-      const startTime = document.getElementById('tt-ev-start').value;
-      const endTime = document.getElementById('tt-ev-end').value;
-      const title = document.getElementById('tt-ev-title').value.trim();
-      const phone = document.getElementById('tt-ev-phone').value.trim();
-      const email = document.getElementById('tt-ev-email').value.trim();
-      const notes = document.getElementById('tt-ev-notes').value.trim();
-      const addEddieExercise = document.getElementById('tt-add-eddie').checked;
-      const arrivalTime = document.getElementById('tt-eddie-arrival').value;
-      const eddieStartTime = document.getElementById('tt-eddie-start').value;
-      const eddieEndTime = document.getElementById('tt-eddie-end').value;
-      const notifyClient = document.getElementById('tt-notify-client').checked;
-
-      if (!dateStr || !startTime || !endTime || !title) {
-        showToast('請填齊日期、時間及標題');
-        return;
-      }
-      if (endTime <= startTime) {
-        showToast('結束時間必須遲於開始時間');
-        return;
-      }
-
-      const payloadData = {
-        source: source,
-        date: dateStr,
-        startTime: startTime,
-        endTime: endTime,
-        title: title,
-        phone: phone,
-        email: email,
-        patientId: selectedTtPatient ? selectedTtPatient.Patient_ID : '',
-        notes: notes,
-        addEddieExercise: addEddieExercise,
-        arrivalTime: arrivalTime,
-        eddieStartTime: eddieStartTime,
-        eddieEndTime: eddieEndTime,
-        notifyClient: notifyClient
-      };
-
-      setLoading(true, evId ? '正在更新預約...' : '正在新增預約...');
-      try {
-        let res;
-        if (evId) {
-          payloadData.eventId = evId;
-          res = await apiPost({ action: 'update_timetable_event', data: payloadData });
-        } else {
-          res = await apiPost({ action: 'create_timetable_event', data: payloadData });
-        }
-        closeTimetableModal();
-        showToast(res.message || '已儲存預約');
-        await loadTimetable();
-      } catch (err) {
-        showToast(err.message);
-      } finally {
-        setLoading(false);
-      }
-    }
-
-    async function deleteCurrentTimetableEvent() {
-      const evId = document.getElementById('tt-ev-id').value.trim();
-      const source = document.getElementById('tt-ev-orig-source').value || document.getElementById('tt-ev-source').value;
-      const title = document.getElementById('tt-ev-title').value.trim();
-      const notifyClient = document.getElementById('tt-notify-client').checked;
-      if (!evId) return;
-
-      if (!confirm(`確定要刪除預約「${title}」嗎？`)) return;
-      setLoading(true, '正在刪除預約...');
-      try {
-        const res = await apiPost({
-          action: 'delete_timetable_event',
-          source: source,
-          eventId: evId,
-          notifyClient: notifyClient
-        });
-        closeTimetableModal();
-        showToast(res.message || '已刪除預約');
-        await loadTimetable();
-      } catch (err) {
-        showToast(err.message);
-      } finally {
-        setLoading(false);
-      }
-    }
-
-    function arriveAndOpenPaymentFromModal() {
-      const evId = document.getElementById('tt-ev-id').value.trim();
-      const source = document.getElementById('tt-ev-orig-source').value || 'main';
-      if (!evId) return;
-      const item = ttItems.find(it => it.source === source && it.eventId === evId);
-      if (!item) return;
-
-      // 唔喺呢度提早加綠 ✅，等真正儲存好收據單據先加
       closeTimetableModal();
-      openPaymentModalForTimetableItem(item);
+      renderTimetable();
     }
-
-    function openPaymentModalForTimetableItem(item) {
-      let matchedPatient = null;
-      if (item.patientId) {
-        matchedPatient = currentPatients.find(p => p.Patient_ID === item.patientId) || null;
+    function deleteCurrentTimetableEvent() {
+      const id = document.getElementById("tt-event-id").value;
+      if (!id) return;
+      if (confirm("確認刪除此預約？")) {
+        timetableEvents = timetableEvents.filter(ev => ev.id != id);
+        const payload = { id, notifyClient: false };
+        closeTimetableModal();
+        renderTimetable();
       }
-      if (!matchedPatient && item.phone) {
-        const pClean = String(item.phone).replace(/\D/g, '').slice(-8);
-        if (pClean.length === 8) {
-          matchedPatient = currentPatients.find(p => String(p.Phone_WhatsApp || '').replace(/\D/g, '').endsWith(pClean)) || null;
-        }
-      }
-      if (!matchedPatient) {
-        const rawT = String(item.title || '').replace(/^(?:✅|✓)\s*/g, '').trim().toLowerCase();
-        if (rawT) {
-          matchedPatient = currentPatients.find(p => {
-            const cands = [p.Preferred_Name, p.English_Name, p.Chinese_Name].filter(Boolean).map(s => s.toLowerCase());
-            return cands.some(c => c.includes(rawT) || rawT.includes(c));
-          }) || null;
-        }
-      }
-
-      openTxModal({
-        patient: matchedPatient,
-        dateStr: item.date || fmtHKDate(new Date()),
-        apptDate: item.date || '',
-        apptStartTime: item.startTime || '',
-        apptEndTime: item.endTime || '',
-        mainEventId: item.eventId || '',
-        napEventId: item.napEventId || '',
-        useNap: true,
-        hasShockwave: Boolean(item.hasShockwave),
-        hasExercise: Boolean(item.hasExercise)
-      });
     }
-
+    function closeTimetableModal() {
+      document.getElementById("modal-tt-event").style.display = "none";
+    }
     function renderPricingButtons() {
-      const svcWrap = document.getElementById('tx-service-buttons');
-      const discSel = document.getElementById('tx-discount-select');
-      const pmSel = document.getElementById('tx-method');
-
-      const services = (pricingConfig && pricingConfig.services && pricingConfig.services.length)
-        ? pricingConfig.services : DEFAULT_PRICING.services;
-      const discounts = (pricingConfig && pricingConfig.discounts)
-        ? pricingConfig.discounts : DEFAULT_PRICING.discounts;
-      const pms = (pricingConfig && pricingConfig.paymentMethods && pricingConfig.paymentMethods.length)
-        ? pricingConfig.paymentMethods : DEFAULT_PRICING.paymentMethods;
-
-      svcWrap.innerHTML = services.map((s, idx) =>
-        `<button type="button" data-svc-idx="${idx}" onclick="selectServiceBtn(${idx})" class="opt-btn px-3 py-1.5 rounded-xl text-xs cursor-pointer ${idx === 0 ? 'active' : ''}">${escapeHtml(s.name)} ($${Number(s.price || 0)})</button>`
-      ).join('');
-      document.getElementById('tx-service-name').value = services[0].name;
-      document.getElementById('tx-orig-fee').value = Number(services[0].price || 0);
-
-      discSel.innerHTML =
-        `<option value="0" data-label="">無折扣 ($0)</option>` +
-        discounts.map((d, idx) =>
-          `<option value="${Number(d.amount || 0)}" data-idx="${idx}" data-label="${escapeHtml(d.name)}">${escapeHtml(d.name)} (-$${Number(d.amount || 0)})</option>`
-        ).join('');
-      discSel.selectedIndex = 0;
-      document.getElementById('tx-discount-val').value = '0';
-      document.getElementById('tx-discount-label').value = '';
-
-      pmSel.innerHTML = pms.map(pm => `<option value="${escapeHtml(pm)}">${escapeHtml(pm)}</option>`).join('');
-      if (pms.includes('FPS')) pmSel.value = 'FPS';
+      const container = document.getElementById("pay-method-buttons");
+      container.innerHTML = "";
+      pricingConfig.paymentMethods.forEach((pm, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "btn btn-secondary";
+        btn.style.fontSize = "0.8rem";
+        btn.textContent = `${pm.name} (${pm.feeRate}%)`;
+        btn.onclick = () => selectPaymentMethod(pm.name);
+        container.appendChild(btn);
+      });
+      if (pricingConfig.paymentMethods.length > 0) {
+        selectPaymentMethod(pricingConfig.paymentMethods[0].name);
+      }
     }
-
-    function selectServiceBtn(idx) {
-      const services = pricingConfig.services || DEFAULT_PRICING.services;
-      const s = services[idx] || services[0];
-      document.querySelectorAll('#tx-service-buttons .opt-btn').forEach((b, i) => b.classList.toggle('active', i === idx));
-      document.getElementById('tx-service-name').value = s.name;
-      document.getElementById('tx-orig-fee').value = Number(s.price || 0);
-      txManualPriceMode = false;
+    function selectPaymentMethod(name) {
+      document.getElementById("pay-selected-method").value = name;
+      const buttons = document.querySelectorAll("#pay-method-buttons button");
+      buttons.forEach(btn => {
+        if (btn.textContent.startsWith(name)) {
+          btn.classList.remove("btn-secondary");
+          btn.classList.add("btn");
+        } else {
+          btn.classList.remove("btn");
+          btn.classList.add("btn-secondary");
+        }
+      });
       recalcTxPreview();
     }
-
-    function onDiscountDropdownChange() {
-      const discSel = document.getElementById('tx-discount-select');
-      const opt = discSel.options[discSel.selectedIndex];
-      const amt = Math.max(0, Number(discSel.value || 0));
-      const label = opt ? (opt.getAttribute('data-label') || '') : '';
-      document.getElementById('tx-discount-val').value = String(amt);
-      document.getElementById('tx-discount-label').value = label;
-      txManualPriceMode = false;
-      recalcTxPreview();
-    }
-
-    function toggleTxFlag(flag) {
-      if (flag === 'nap') txUseNap = !txUseNap;
-      if (flag === 'sw') txUseSw = !txUseSw;
-      if (flag === 'coach') txUseCoach = !txUseCoach;
-      syncTxFlagButtons();
-      recalcTxPreview();
-    }
-
-    function syncTxFlagButtons() {
-      document.getElementById('btn-toggle-nap').classList.toggle('active', txUseNap);
-      document.getElementById('btn-toggle-sw').classList.toggle('active', txUseSw);
-      document.getElementById('btn-toggle-coach').classList.toggle('active', txUseCoach);
-    }
-
-    function onPatientPriceManualChange() {
-      txManualPriceMode = true;
-      recalcTxPreview();
-    }
-
     function recalcTxPreview() {
-      const orig = Math.max(0, Number(document.getElementById('tx-orig-fee').value || 900));
-      const disc = Math.max(0, Number(document.getElementById('tx-discount-val').value || 0));
-      const extraAmt = Math.max(0, Number(document.getElementById('tx-extra-amount').value || 0));
-      const priceInput = document.getElementById('tx-patient-price');
-
-      let net = 0;
-      if (txManualPriceMode && priceInput.value !== '') {
-        net = Math.max(0, Number(priceInput.value || 0));
-      } else {
-        net = Math.max(0, orig - disc + extraAmt);
-        priceInput.value = String(net);
-      }
-
-      const nap = txUseNap ? Math.max(150, Math.round(net * 0.2)) : 0;
-      const sw = txUseSw ? 50 : 0;
-      const coach = txUseCoach ? 120 : 0;
-      const income = net - nap - sw - coach;
-
-      document.getElementById('prev-net').textContent = `$${net.toLocaleString()}`;
-      document.getElementById('prev-nap').textContent = `$${nap.toLocaleString()}`;
-      document.getElementById('prev-sw').textContent = `$${sw.toLocaleString()}`;
-      document.getElementById('prev-coach').textContent = `$${coach.toLocaleString()}`;
-      document.getElementById('prev-income').textContent = `$${income.toLocaleString()}`;
+      const amount = parseFloat(document.getElementById("pay-amount").value) || 0;
+      const methodName = document.getElementById("pay-selected-method").value;
+      const pm = pricingConfig.paymentMethods.find(m => m.name === methodName) || { name: methodName, feeRate: 0 };
+      const rate = Number(pm.feeRate) || 0;
+      const fee = Math.round((amount * (rate / 100)) * 100) / 100;
+      const netIncome = Math.round((amount - fee) * 100) / 100;
+      document.getElementById("prev-gross").textContent = amount.toFixed(2);
+      document.getElementById("prev-pm-fee").textContent = `付款手續費 (${rate}%)：-$${fee.toFixed(2)}`;
+      document.getElementById("prev-income").textContent = netIncome.toFixed(2);
     }
-
-    function setTxSelectedPatient(p) {
-      selectedTxPatient = p || null;
-      const pidInput = document.getElementById('tx-patient-id');
-      const searchInput = document.getElementById('tx-patient-search');
-      const badge = document.getElementById('tx-patient-badge');
-      if (p && p.Patient_ID) {
-        pidInput.value = p.Patient_ID;
-        searchInput.value = `${formatPatientDisplayName(p)} (${p.Patient_ID})`;
-        badge.textContent = `✅ 已選：${p.Patient_ID}`;
-      } else {
-        pidInput.value = '';
-        badge.textContent = '⚠️ 請從下拉點選病人';
-      }
-    }
-
-    function handleTxPatientSearchInput() {
-      document.getElementById('tx-patient-id').value = '';
-      selectedTxPatient = null;
-      document.getElementById('tx-patient-badge').textContent = '請從下拉點選病人';
-      renderTxPatientDropdown();
-    }
-
-    function renderTxPatientDropdown() {
-      const inp = document.getElementById('tx-patient-search');
-      const dd = document.getElementById('tx-patient-dropdown');
-      if (!inp || !dd) return;
-      const q = inp.value.trim().toLowerCase();
-      const qClean = q.replace(/[\(\)\-\s]/g, '');
-
-      const matches = currentPatients.filter(p => {
-        if (!q) return true;
-        const hkidMasked = String(p.HKID_Masked || '').toLowerCase();
-        const hkidClean = hkidMasked.replace(/[\*\(\)\-\s]/g, '');
-        const hay = [
-          p.Patient_ID, p.English_Name, p.Chinese_Name, p.Preferred_Name,
-          p.Phone_WhatsApp, p.Email, hkidMasked
-        ].join(' ').toLowerCase();
-        return hay.includes(q) || (qClean && hkidClean.includes(qClean));
-      }).slice(0, 10);
-
-      if (!matches.length) {
-        dd.innerHTML = `<div class="px-3.5 py-2.5 text-xs text-slate-400">找不到符合「${escapeHtml(q)}」嘅病人</div>`;
-        dd.classList.remove('hidden');
-        return;
-      }
-
-      dd.innerHTML = matches.map(p => {
-        const disp = formatPatientDisplayName(p);
-        return `
-          <div onclick="selectTxPatientById('${escapeHtml(p.Patient_ID)}')"
-            class="px-3.5 py-2 hover:bg-sky-50 cursor-pointer border-b border-slate-50 last:border-b-0">
-            <div class="text-xs font-bold brand-text">${escapeHtml(disp)} <span class="font-normal text-slate-400">${escapeHtml(p.Patient_ID)}</span></div>
-            <div class="text-[11px] text-slate-500">${escapeHtml(p.Phone_WhatsApp || '')}${p.HKID_Masked ? ` · ${escapeHtml(p.HKID_Masked)}` : ''}</div>
-          </div>
-        `;
-      }).join('');
-      dd.classList.remove('hidden');
-    }
-
-    function selectTxPatientById(patientId) {
-      const p = currentPatients.find(item => item.Patient_ID === patientId);
-      if (p) {
-        setTxSelectedPatient(p);
-        document.getElementById('tx-patient-dropdown').classList.add('hidden');
-      }
-    }
-
-    function openTxModalForCurrentPatient() {
-      const p = currentPatientDetail && currentPatientDetail.patient ? currentPatientDetail.patient : null;
-      openTxModal({ patient: p });
-    }
-
-    function openTxModal(opts) {
-      const o = opts || {};
+    function openPaymentModal(patientName = "陳大文") {
+      document.getElementById("pay-patient-name").value = patientName;
+      document.getElementById("pay-amount").value = 680;
       renderPricingButtons();
-      document.getElementById('modal-tx-title').textContent = 'Record Payment';
-      document.getElementById('tx-mode').value = 'create';
-      document.getElementById('tx-edit-id').value = '';
-      document.getElementById('tx-date').value = o.dateStr || fmtHKDate(new Date());
-      document.getElementById('tx-appt-date').value = o.apptDate || '';
-      document.getElementById('tx-appt-start').value = o.apptStartTime || '';
-      document.getElementById('tx-appt-end').value = o.apptEndTime || '';
-      document.getElementById('tx-main-ev-id').value = o.mainEventId || '';
-      document.getElementById('tx-nap-ev-id').value = o.napEventId || '';
-
-      const p = o.patient || null;
-      document.getElementById('tx-patient-search-wrap').classList.remove('hidden');
-      document.getElementById('tx-patient-search').value = '';
-      setTxSelectedPatient(p);
-
-      const defaultDx = (p && (p.Medical_Notes || p.Injury_Location)) ? (p.Medical_Notes || p.Injury_Location) : '';
-      document.getElementById('tx-dx').value = o.dx !== undefined ? o.dx : defaultDx;
-      document.getElementById('tx-extra-notes').value = o.extraNotes || '';
-      document.getElementById('tx-extra-amount').value = o.extraAmount !== undefined ? String(o.extraAmount) : '0';
-      document.getElementById('tx-notes').value = o.notes || '';
-
-      txUseNap = o.useNap !== undefined ? Boolean(o.useNap) : true;
-      txUseSw = Boolean(o.hasShockwave);
-      txUseCoach = false;
-      txManualPriceMode = false;
-      syncTxFlagButtons();
       recalcTxPreview();
-
-      document.getElementById('modal-tx').classList.remove('hidden');
-      document.getElementById('modal-tx').classList.add('flex');
+      document.getElementById("modal-payment").style.display = "flex";
     }
-
-    function openEditTxModal(txId) {
-      let tx = currentTransactions.find(t => t.Tx_ID === txId);
-      if (!tx && currentPatientDetail && Array.isArray(currentPatientDetail.transactions)) {
-        tx = currentPatientDetail.transactions.find(t => t.Tx_ID === txId);
-      }
-      if (!tx) {
-        showToast('找不到該筆單據資料');
-        return;
-      }
-
-      renderPricingButtons();
-      document.getElementById('modal-tx-title').textContent = `編輯單據 · ${tx.Tx_ID}`;
-      document.getElementById('tx-mode').value = 'edit';
-      document.getElementById('tx-edit-id').value = tx.Tx_ID;
-      document.getElementById('tx-date').value = tx.Date || fmtHKDate(new Date());
-      document.getElementById('tx-appt-date').value = tx.Appointment_Date || tx.Date || '';
-      document.getElementById('tx-appt-start').value = '';
-      document.getElementById('tx-appt-end').value = '';
-      document.getElementById('tx-main-ev-id').value = '';
-      document.getElementById('tx-nap-ev-id').value = '';
-
-      const p = currentPatients.find(item => item.Patient_ID === tx.Patient_ID) || {
-        Patient_ID: tx.Patient_ID,
-        English_Name: tx.Patient_Name,
-        Chinese_Name: ''
-      };
-      document.getElementById('tx-patient-search-wrap').classList.remove('hidden');
-      setTxSelectedPatient(p);
-
-      const notesRaw = String(tx.Notes || '');
-      const mDx = notesRaw.match(/Dx:\s*([^|]+)/i);
-      document.getElementById('tx-dx').value = mDx ? mDx[1].trim() : ((p && p.Medical_Notes) || '');
-      document.getElementById('tx-extra-notes').value = tx.Extra_Items_Notes || '';
-      document.getElementById('tx-extra-amount').value = String(Number(tx.Extra_Items_Amount || 0));
-      document.getElementById('tx-notes').value = notesRaw
-        .replace(/Appt:\s*[^|]+\|?/i, '')
-        .replace(/Dx:\s*[^|]+\|?/i, '')
-        .replace(/Extra(?::\s*[^|]+)?\(\+\$?\d+\)\|?/i, '')
-        .replace(/Shockwave Cost \(-\$50\)\|?/i, '')
-        .trim();
-
-      document.getElementById('tx-service-name').value = tx.Service_Type || 'Physiotherapy consultation and treatment';
-      document.getElementById('tx-orig-fee').value = Number(tx.Original_Fee || 900);
-      const discAmt = Number(tx.Discount || 0);
-      document.getElementById('tx-discount-val').value = String(discAmt);
-      const discSel = document.getElementById('tx-discount-select');
-      const matchedOpt = Array.from(discSel.options).find(o => Number(o.value) === discAmt);
-      if (matchedOpt) {
-        discSel.value = matchedOpt.value;
-        document.getElementById('tx-discount-label').value = matchedOpt.getAttribute('data-label') || '';
-      }
-
-      document.getElementById('tx-patient-price').value = Number(tx.Net_Fee || 0);
-      if (tx.Payment_Method) document.getElementById('tx-method').value = tx.Payment_Method;
-
-      txUseNap = Number(tx.NAP_Rent || 0) > 0 || tx.Use_NAP === 'Yes';
-      txUseSw = tx.Shockwave === 'S' || Number(tx.Shockwave_Cost || 0) > 0;
-      txUseCoach = Number(tx.Coach_Fee || 0) > 0 || tx.Use_Coach === 'Yes';
-      txManualPriceMode = true;
-      syncTxFlagButtons();
-      recalcTxPreview();
-
-      document.getElementById('modal-tx').classList.remove('hidden');
-      document.getElementById('modal-tx').classList.add('flex');
+    function closePaymentModal() {
+      document.getElementById("modal-payment").style.display = "none";
     }
-
-    function closeTxModal() {
-      document.getElementById('modal-tx').classList.add('hidden');
-      document.getElementById('modal-tx').classList.remove('flex');
-    }
-
-    document.addEventListener('click', function (e) {
-      const btn = e.target.closest('#form-tx button[type="submit"]');
-      if (btn) {
-        lastSubmitterGenPdf = btn.getAttribute('data-gen-pdf') === '1';
-      }
-    }, true);
-
-    async function submitTransaction(e) {
+    function handlePaymentSubmit(e) {
       e.preventDefault();
-      const mode = document.getElementById('tx-mode').value || 'create';
-      const editTxId = document.getElementById('tx-edit-id').value.trim();
-      const patientId = document.getElementById('tx-patient-id').value.trim();
-      if (!patientId) {
-        showToast('請先從搜尋下拉選單點選一位病人');
-        return;
-      }
-      const pObj = selectedTxPatient || currentPatients.find(item => item.Patient_ID === patientId);
-      const patientName = formatPatientDisplayName(pObj) || patientId;
-
-      const generatePdf = lastSubmitterGenPdf;
-      const origFee = Number(document.getElementById('tx-orig-fee').value || 900);
-      const discount = Number(document.getElementById('tx-discount-val').value || 0);
-      const extraAmount = Math.max(0, Number(document.getElementById('tx-extra-amount').value || 0));
-      const extraNotes = document.getElementById('tx-extra-notes').value.trim();
-      const patientPrice = Number(document.getElementById('tx-patient-price').value || 0);
-      const discLabel = document.getElementById('tx-discount-label').value || '';
-      const baseNotes = document.getElementById('tx-notes').value.trim();
-      const combinedNotes = [discLabel ? `${discLabel} (-$${discount})` : '', baseNotes].filter(Boolean).join(' | ');
-      const linkedMainEvId = document.getElementById('tx-main-ev-id').value.trim();
-
-      const payloadData = {
-        Patient_ID: patientId,
-        Patient_Name: patientName,
-        Date: document.getElementById('tx-date').value,
-        Appointment_Date: document.getElementById('tx-appt-date').value || document.getElementById('tx-date').value,
-        Service_Type: document.getElementById('tx-service-name').value,
-        Original_Fee: origFee,
-        Discount: discount,
-        Extra_Items_Amount: extraAmount,
-        Extra_Items_Notes: extraNotes,
-        Patient_Price: patientPrice,
-        Payment_Method: document.getElementById('tx-method').value,
-        Use_NAP: txUseNap ? 'Yes' : 'No',
-        Use_Coach: txUseCoach ? 'Yes' : 'No',
-        Shockwave: txUseSw ? 'S' : '',
-        Dx: document.getElementById('tx-dx').value.trim(),
-        Notes: combinedNotes,
-        Appt_Date: document.getElementById('tx-appt-date').value,
-        Appt_Start_Time: document.getElementById('tx-appt-start').value,
-        Appt_End_Time: document.getElementById('tx-appt-end').value,
-        Main_Event_Id: linkedMainEvId,
-        NAP_Event_Id: document.getElementById('tx-nap-ev-id').value
-      };
-
-      if (mode === 'edit' && editTxId) {
-        payloadData.Tx_ID = editTxId;
-      }
-
-      setLoading(true, generatePdf ? '儲存單據並產生 PDF 收據...' : '儲存收費紀錄...');
-      try {
-        const res = await apiPost({
-          action: (mode === 'edit' && editTxId) ? 'update_transaction' : 'save_transaction',
-          data: payloadData,
-          generatePdf: generatePdf
-        });
-
-        // 真正成功入單後，先標記對應預約為單一綠色 ✅
-        if (linkedMainEvId) {
-          try {
-            const arrRes = await apiPost({ action: 'mark_timetable_arrived', eventId: linkedMainEvId });
-            const targetItem = ttItems.find(it => it.source === 'main' && it.eventId === linkedMainEvId);
-            if (targetItem) {
-              const cleanTitle = String(targetItem.title || '').replace(/^(?:✅|✓|\s)+/g, '').trim();
-              targetItem.title = (arrRes && arrRes.title) ? arrRes.title : ('✅ ' + cleanTitle);
-            }
-          } catch (arrErr) {}
-        }
-
-        closeTxModal();
-        showToast(generatePdf ? `已儲存 ${res.txId} 並產生 PDF 收據` : `已儲存 ${res.txId}`);
-        if (generatePdf && res.pdfBase64) {
-          openPdfFromBase64(res.pdfBase64, res.fileName || (res.txId + '.pdf'));
-        } else if (generatePdf && res.receiptUrl) {
-          window.open(res.receiptUrl, '_blank');
-        }
-        if (currentPatientId) await openPatientDetail(currentPatientId);
-        if (!document.getElementById('section-accounting').classList.contains('hidden')) {
-          await loadAccounting();
-        }
-        if (!document.getElementById('section-timetable').classList.contains('hidden')) {
-          await loadTimetable();
-        }
-      } catch (err) {
-        showToast(err.message);
-      } finally {
-        setLoading(false);
-      }
+      const amount = parseFloat(document.getElementById("pay-amount").value) || 0;
+      const patientName = document.getElementById("pay-patient-name").value;
+      const methodName = document.getElementById("pay-selected-method").value;
+      const pm = pricingConfig.paymentMethods.find(m => m.name === methodName) || { name: methodName, feeRate: 0 };
+      const rate = Number(pm.feeRate) || 0;
+      const fee = Math.round((amount * (rate / 100)) * 100) / 100;
+      const net = Math.round((amount - fee) * 100) / 100;
+      const today = new Date().toISOString().split("T")[0];
+      transactions.push({ id: Date.now(), date: today, patientName, amount, method: methodName, feeRate: rate, fee, net });
+      closePaymentModal();
+      if (currentTab === "accounting") renderAccounting();
     }
-
-    function openPdfFromBase64(base64Str, fileName) {
-      const byteCharacters = atob(base64Str);
-      const byteNumbers = new Array(byteCharacters.length);
-      for (let i = 0; i < byteCharacters.length; i++) {
-        byteNumbers[i] = byteCharacters.charCodeAt(i);
-      }
-      const byteArray = new Uint8Array(byteNumbers);
-      const blob = new Blob([byteArray], { type: 'application/pdf' });
-      const blobUrl = URL.createObjectURL(blob);
-      const win = window.open(blobUrl, '_blank');
-      if (!win) {
-        const a = document.createElement('a');
-        a.href = blobUrl;
-        a.download = fileName || 'receipt.pdf';
-        a.click();
-      }
-      setTimeout(() => URL.revokeObjectURL(blobUrl), 60000);
+    function renderAccounting() {
+      const thead = document.getElementById("tableHead");
+      const tbody = document.getElementById("tableBody");
+      thead.innerHTML = '<tr><th>日期</th><th>病人</th><th>付款方式</th><th>應收 (Gross)</th><th>手續費 (Fee)</th><th>診所淨額 (Net)</th></tr>';
+      tbody.innerHTML = transactions.map(t => `
+        <tr>
+          <td>${t.date}</td>
+          <td>${t.patientName}</td>
+          <td>${t.method} (${t.feeRate}%)</td>
+          <td>$${t.amount.toFixed(2)}</td>
+          <td style="color:var(--danger);">-$${t.fee.toFixed(2)}</td>
+          <td style="color:var(--status-published);font-weight:600;">$${t.net.toFixed(2)}</td>
+        </tr>`
+      ).join("");
     }
-
-    async function openReceiptPdf(txId) {
-      setLoading(true, '開啟 PDF 收據...');
-      try {
-        const res = await apiPost({ action: 'get_receipt_pdf', txId });
-        if (res.pdfBase64) {
-          openPdfFromBase64(res.pdfBase64, res.fileName || (txId + '.pdf'));
-        } else if (res.receiptUrl) {
-          window.open(res.receiptUrl, '_blank');
-        }
-      } catch (err) {
-        showToast(err.message);
-      } finally {
-        setLoading(false);
-      }
+    function renderPatients() {
+      const thead = document.getElementById("tableHead");
+      const tbody = document.getElementById("tableBody");
+      thead.innerHTML = '<tr><th>姓名</th><th>電話</th><th>最近就診</th><th>操作</th></tr>';
+      tbody.innerHTML = `
+        <tr><td>陳大文</td><td>+852 9123 4567</td><td>2025-05-10</td><td><button class="btn btn-secondary" onclick="openPaymentModal('陳大文')">結帳</button></td></tr>
+        <tr><td>李小明</td><td>+852 9876 5432</td><td>2025-05-10</td><td><button class="btn btn-secondary" onclick="openPaymentModal('李小明')">結帳</button></td></tr>`;
     }
-
-    async function generateReceipt(txId) {
-      setLoading(true, '產生 PDF 收據...');
-      try {
-        const res = await apiPost({ action: 'generate_receipt_pdf', txId });
-        showToast('已產生 PDF 收據');
-        if (res.pdfBase64) {
-          openPdfFromBase64(res.pdfBase64, res.fileName || (txId + '.pdf'));
-        } else if (res.receiptUrl) {
-          window.open(res.receiptUrl, '_blank');
-        }
-        if (currentPatientId) await openPatientDetail(currentPatientId);
-        if (!document.getElementById('section-accounting').classList.contains('hidden')) {
-          await loadAccounting();
-        }
-      } catch (err) {
-        showToast(err.message);
-      } finally {
-        setLoading(false);
-      }
-    }
-
-    function setAccountingToday() {
-      const today = fmtHKDate(new Date());
-      document.getElementById('acc-start').value = today;
-      document.getElementById('acc-end').value = today;
-      loadAccounting();
-    }
-
-    function setAccountingThisMonth() {
-      const now = new Date();
-      const y = now.getFullYear();
-      const m = String(now.getMonth() + 1).padStart(2, '0');
-      const lastDay = new Date(y, now.getMonth() + 1, 0).getDate();
-      document.getElementById('acc-start').value = `${y}-${m}-01`;
-      document.getElementById('acc-end').value = `${y}-${m}-${String(lastDay).padStart(2, '0')}`;
-    }
-
-    async function loadAccounting() {
-      const startDate = document.getElementById('acc-start').value;
-      const endDate = document.getElementById('acc-end').value;
-      setLoading(true, '載入會計紀錄...');
-      try {
-        const res = await apiPost({ action: 'get_transactions', startDate, endDate });
-        currentTransactions = res.transactions || [];
-        const t = res.totals || { count: 0, revenue: 0, napRent: 0, coachFee: 0, netIncome: 0 };
-
-        document.getElementById('sum-count').textContent = t.count;
-        document.getElementById('sum-rev').textContent = `$${Number(t.revenue || 0).toLocaleString()}`;
-        document.getElementById('sum-nap').textContent = `$${Number(t.napRent || 0).toLocaleString()}`;
-        document.getElementById('sum-coach').textContent = `$${Number(t.coachFee || 0).toLocaleString()}`;
-        document.getElementById('sum-net').textContent = `$${Number(t.netIncome || 0).toLocaleString()}`;
-
-        const tbody = document.getElementById('acc-tbody');
-        if (!currentTransactions.length) {
-          tbody.innerHTML = '<tr><td colspan="11" class="py-8 text-center text-slate-400">No transactions in selected period</td></tr>';
-          return;
-        }
-        tbody.innerHTML = currentTransactions.map(tx => `
-          <tr class="hover:bg-sky-50/60 transition">
-            <td class="py-3 px-3 whitespace-nowrap">${escapeHtml(tx.Date)}</td>
-            <td class="py-3 px-3 font-mono text-xs whitespace-nowrap">${escapeHtml(tx.Tx_ID)}</td>
-            <td class="py-3 px-3 font-semibold brand-text">${escapeHtml(tx.Patient_Name)}</td>
-            <td class="py-3 px-3 text-slate-600 max-w-[200px] truncate">${escapeHtml(tx.Service_Type)}</td>
-            <td class="py-3 px-3 text-right font-semibold">$${Number(tx.Net_Fee || 0).toLocaleString()}</td>
-            <td class="py-3 px-3 text-right text-amber-700">$${Number(tx.NAP_Rent || 0).toLocaleString()}</td>
-            <td class="py-3 px-3 text-right text-orange-700">$${Number(tx.Coach_Fee || 0).toLocaleString()}</td>
-            <td class="py-3 px-3 text-center font-bold text-sky-700">${escapeHtml(tx.Shockwave || '-')}</td>
-            <td class="py-3 px-3 text-right font-bold text-emerald-700">$${Number(tx.Net_Income || 0).toLocaleString()}</td>
-            <td class="py-3 px-3 text-center whitespace-nowrap">
-              ${tx.Receipt_URL
-                ? `<button onclick="openReceiptPdf('${escapeHtml(tx.Tx_ID)}')" class="brand-sky-text hover:underline font-semibold text-xs cursor-pointer">📄 開啟</button>`
-                : `<button onclick="generateReceipt('${escapeHtml(tx.Tx_ID)}')" class="brand-sky-text hover:underline font-semibold text-xs cursor-pointer">📄 生成</button>`}
-            </td>
-            <td class="py-3 px-3 text-center space-x-2 whitespace-nowrap">
-              <button onclick="openEditTxModal('${escapeHtml(tx.Tx_ID)}')" class="text-slate-600 hover:underline text-xs font-semibold cursor-pointer">編輯</button>
-              <button onclick="deleteTransaction('${escapeHtml(tx.Tx_ID)}')" class="text-red-500 hover:underline text-xs font-semibold cursor-pointer">刪除</button>
-            </td>
-          </tr>
-        `).join('');
-      } catch (err) {
-        showToast(err.message);
-      } finally {
-        setLoading(false);
-      }
-    }
-
-    async function deleteTransaction(txId) {
-      if (!confirm(`確定要刪除單據 ${txId} 嗎？`)) return;
-      setLoading(true, '正在刪除單據...');
-      try {
-        await apiPost({ action: 'delete_transaction', txId });
-        showToast('已刪除單據');
-        await loadAccounting();
-        if (currentPatientId) await openPatientDetail(currentPatientId);
-      } catch (err) {
-        showToast(err.message);
-      } finally {
-        setLoading(false);
-      }
-    }
-
-    function exportAccountingCsv() {
-      if (!currentTransactions.length) {
-        showToast('沒有可匯出嘅紀錄');
-        return;
-      }
-      const headers = ['Date', 'Receipt_No', 'Patient_ID', 'Patient_Name', 'Service', 'Net_Fee', 'NAP_Rent', 'Coach_Fee', 'Shockwave', 'Net_Income', 'Payment_Method', 'Notes'];
-      const esc = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
-      const lines = [headers.map(esc).join(',')];
-      currentTransactions.forEach(t => {
-        lines.push([
-          t.Date, t.Tx_ID, t.Patient_ID, t.Patient_Name, t.Service_Type,
-          t.Net_Fee, t.NAP_Rent, t.Coach_Fee, t.Shockwave, t.Net_Income,
-          t.Payment_Method, t.Notes
-        ].map(esc).join(','));
-      });
-      const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `TLFC_Accounting_${document.getElementById('acc-start').value || 'export'}.csv`;
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(url), 10000);
-    }
-
     function openPricingConfigModal() {
-      const cfg = pricingConfig || DEFAULT_PRICING;
-      document.getElementById('cfg-services-list').innerHTML = (cfg.services || []).map(s =>
-        `<div class="flex gap-2 cfg-svc-row">
-          <input type="text" value="${escapeHtml(s.name)}" placeholder="服務名稱" class="flex-1 px-3 py-1.5 border border-slate-300 rounded-xl text-xs cfg-svc-name" />
-          <input type="number" value="${Number(s.price || 0)}" placeholder="正價" class="w-28 px-3 py-1.5 border border-slate-300 rounded-xl text-xs cfg-svc-price" />
-          <button type="button" onclick="this.parentElement.remove()" class="px-2.5 py-1 text-red-500 hover:bg-red-50 rounded-lg text-xs font-bold cursor-pointer">✕</button>
-        </div>`
-      ).join('');
-
-      document.getElementById('cfg-discounts-list').innerHTML = (cfg.discounts || []).map(d =>
-        `<div class="flex gap-2 cfg-disc-row">
-          <input type="text" value="${escapeHtml(d.name)}" placeholder="折扣名稱" class="flex-1 px-3 py-1.5 border border-slate-300 rounded-xl text-xs cfg-disc-name" />
-          <input type="number" value="${Number(d.amount || 0)}" placeholder="扣減金額" class="w-28 px-3 py-1.5 border border-slate-300 rounded-xl text-xs cfg-disc-amt" />
-          <button type="button" onclick="this.parentElement.remove()" class="px-2.5 py-1 text-red-500 hover:bg-red-50 rounded-lg text-xs font-bold cursor-pointer">✕</button>
-        </div>`
-      ).join('');
-
-      document.getElementById('cfg-payments-list').innerHTML = (cfg.paymentMethods || []).map(pm =>
-        `<div class="flex gap-2 cfg-pm-row">
-          <input type="text" value="${escapeHtml(pm)}" placeholder="付款方式" class="flex-1 px-3 py-1.5 border border-slate-300 rounded-xl text-xs cfg-pm-name" />
-          <button type="button" onclick="this.parentElement.remove()" class="px-2.5 py-1 text-red-500 hover:bg-red-50 rounded-lg text-xs font-bold cursor-pointer">✕</button>
-        </div>`
-      ).join('');
-
-      document.getElementById('modal-pricing').classList.remove('hidden');
-      document.getElementById('modal-pricing').classList.add('flex');
+      normalizePaymentMethods();
+      const container = document.getElementById("pricing-pm-container");
+      container.innerHTML = "";
+      pricingConfig.paymentMethods.forEach(pm => {
+        addPricingPaymentRow(pm.name, pm.feeRate);
+      });
+      document.getElementById("modal-pricing-config").style.display = "flex";
     }
-
+    function addPricingPaymentRow(name = "", feeRate = 0) {
+      const container = document.getElementById("pricing-pm-container");
+      const row = document.createElement("div");
+      row.className = "pm-row";
+      row.innerHTML = `
+        <input type="text" placeholder="方式名稱 (e.g. VISA)" value="${name}" class="pm-name">
+        <input type="number" step="0.01" placeholder="手續費率 %" value="${feeRate}" class="pm-rate">
+        <button type="button" class="btn btn-danger" style="padding:4px 8px;" onclick="this.parentElement.remove()">✕</button>
+      `;
+      container.appendChild(row);
+    }
+    function savePricingConfigFromModal() {
+      const rows = document.querySelectorAll("#pricing-pm-container .pm-row");
+      const updatedMethods = [];
+      rows.forEach(r => {
+        const name = r.querySelector(".pm-name").value.trim();
+        const feeRate = parseFloat(r.querySelector(".pm-rate").value) || 0;
+        if (name) updatedMethods.push({ name, feeRate });
+      });
+      pricingConfig.paymentMethods = updatedMethods;
+      localStorage.setItem("clinic_pricing_config", JSON.stringify(pricingConfig));
+      closePricingConfigModal();
+      if (currentTab === "accounting") renderAccounting();
+    }
     function closePricingConfigModal() {
-      document.getElementById('modal-pricing').classList.add('hidden');
-      document.getElementById('modal-pricing').classList.remove('flex');
+      document.getElementById("modal-pricing-config").style.display = "none";
     }
-
-    function addPricingServiceRow() {
-      const div = document.createElement('div');
-      div.className = 'flex gap-2 cfg-svc-row';
-      div.innerHTML = `<input type="text" placeholder="服務名稱" class="flex-1 px-3 py-1.5 border border-slate-300 rounded-xl text-xs cfg-svc-name" />
-        <input type="number" value="900" placeholder="正價" class="w-28 px-3 py-1.5 border border-slate-300 rounded-xl text-xs cfg-svc-price" />
-        <button type="button" onclick="this.parentElement.remove()" class="px-2.5 py-1 text-red-500 hover:bg-red-50 rounded-lg text-xs font-bold cursor-pointer">✕</button>`;
-      document.getElementById('cfg-services-list').appendChild(div);
-    }
-
-    function addPricingDiscountRow() {
-      const div = document.createElement('div');
-      div.className = 'flex gap-2 cfg-disc-row';
-      div.innerHTML = `<input type="text" placeholder="折扣名稱" class="flex-1 px-3 py-1.5 border border-slate-300 rounded-xl text-xs cfg-disc-name" />
-        <input type="number" value="100" placeholder="扣減金額" class="w-28 px-3 py-1.5 border border-slate-300 rounded-xl text-xs cfg-disc-amt" />
-        <button type="button" onclick="this.parentElement.remove()" class="px-2.5 py-1 text-red-500 hover:bg-red-50 rounded-lg text-xs font-bold cursor-pointer">✕</button>`;
-      document.getElementById('cfg-discounts-list').appendChild(div);
-    }
-
-    function addPricingPaymentRow() {
-      const div = document.createElement('div');
-      div.className = 'flex gap-2 cfg-pm-row';
-      div.innerHTML = `<input type="text" placeholder="付款方式" class="flex-1 px-3 py-1.5 border border-slate-300 rounded-xl text-xs cfg-pm-name" />
-        <button type="button" onclick="this.parentElement.remove()" class="px-2.5 py-1 text-red-500 hover:bg-red-50 rounded-lg text-xs font-bold cursor-pointer">✕</button>`;
-      document.getElementById('cfg-payments-list').appendChild(div);
-    }
-
-    async function savePricingConfigFromModal() {
-      const services = [];
-      document.querySelectorAll('#cfg-services-list .cfg-svc-row').forEach(row => {
-        const name = row.querySelector('.cfg-svc-name').value.trim();
-        const price = Number(row.querySelector('.cfg-svc-price').value || 0);
-        if (name) services.push({ name, price });
-      });
-      const discounts = [];
-      document.querySelectorAll('#cfg-discounts-list .cfg-disc-row').forEach(row => {
-        const name = row.querySelector('.cfg-disc-name').value.trim();
-        const amount = Number(row.querySelector('.cfg-disc-amt').value || 0);
-        if (name) discounts.push({ name, amount });
-      });
-      const paymentMethods = [];
-      document.querySelectorAll('#cfg-payments-list .cfg-pm-row').forEach(row => {
-        const pm = row.querySelector('.cfg-pm-name').value.trim();
-        if (pm) paymentMethods.push(pm);
-      });
-
-      const newCfg = {
-        services: services.length ? services : DEFAULT_PRICING.services,
-        discounts: discounts,
-        paymentMethods: paymentMethods.length ? paymentMethods : DEFAULT_PRICING.paymentMethods
-      };
-
-      setLoading(true, '儲存價目設定...');
-      try {
-        await apiPost({ action: 'save_pricing_config', config: newCfg });
-        pricingConfig = newCfg;
-        try {
-          const cachedRaw = sessionStorage.getItem(BOOT_CACHE_KEY);
-          if (cachedRaw) {
-            const c = JSON.parse(cachedRaw);
-            c.pricingConfig = newCfg;
-            sessionStorage.setItem(BOOT_CACHE_KEY, JSON.stringify(c));
-          }
-        } catch (e) {}
-        closePricingConfigModal();
-        showToast('已儲存價目設定');
-      } catch (err) {
-        showToast(err.message);
-      } finally {
-        setLoading(false);
-      }
-    }
-
-    function getBasePageUrl_() {
-      return window.location.origin + window.location.pathname;
-    }
-
-    function copyFormLink(type) {
-      const base = getBasePageUrl_();
-      const url = type === 'teledoc' ? `${base}?form=teledoc` : `${base}?form=intake`;
-      navigator.clipboard.writeText(url).then(() => showToast('已複製表單連結'));
-    }
-
-    async function generatePrefillLink() {
-      if (!currentPatientId) return;
-      setLoading(true, '產生預填連結...');
-      try {
-        const res = await apiPost({ action: 'create_prefill_link', patientId: currentPatientId });
-        const base = getBasePageUrl_();
-        const url = `${base}?form=teledoc&token=${encodeURIComponent(res.token)}`;
-        await navigator.clipboard.writeText(url);
-        showToast('已複製舊客預填視像醫生連結');
-      } catch (err) {
-        showToast(err.message);
-      } finally {
-        setLoading(false);
-      }
-    }
-
-    function copyElementText(elId) {
-      const el = document.getElementById(elId);
-      if (!el) return;
-      navigator.clipboard.writeText(el.innerText || el.textContent || '').then(() => showToast('已複製訊息'));
-    }
+    renderTimetable();
   </script>
 </body>
 </html>
+
