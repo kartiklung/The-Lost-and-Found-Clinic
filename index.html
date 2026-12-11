@@ -1,1174 +1,740 @@
+
 <!DOCTYPE html>
 <html lang="zh-HK">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-  <title>悠也治療中心 The Lost and Found Clinic｜網上預約</title>
-  <meta name="description" content="痛症復康｜頌缽治療｜筋膜放鬆 — 香港九龍荔枝角青山道495號誠信中心5樓501室">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>悠也治療中心 The Lost and Found Clinic｜網上預約</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=Noto+Sans+TC:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --primary-subtle: #eff6ff;
+            --surface-bg: #f8fafc;
+            --card-bg: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+            --border-active: #93c5fd;
+            --radius-md: 10px;
+            --radius-lg: 16px;
+            --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.07), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+            --font-family: 'Plus Jakarta Sans', 'Noto Sans TC', system-ui, -apple-system, sans-serif;
+        }
 
-  <link rel="icon" type="image/jpeg" href="https://kartiklung.github.io/The-Lost-and-Found-Clinic/small%20logo.jpeg">
-  <link rel="shortcut icon" type="image/jpeg" href="https://kartiklung.github.io/The-Lost-and-Found-Clinic/small%20logo.jpeg">
-  <link rel="apple-touch-icon" href="https://kartiklung.github.io/The-Lost-and-Found-Clinic/small%20logo.jpeg">
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
 
-  <meta property="og:type" content="website">
-  <meta property="og:site_name" content="悠也治療中心 The Lost and Found Clinic">
-  <meta property="og:title" content="悠也治療中心 The Lost and Found Clinic｜網上預約">
-  <meta property="og:description" content="痛症復康｜頌缽治療｜筋膜放鬆。透過了解你的身體，從身心靈方面減輕你的痛症程度。">
-  <meta property="og:url" content="https://kartiklung.github.io/The-Lost-and-Found-Clinic/">
-  <meta property="og:image" content="https://kartiklung.github.io/The-Lost-and-Found-Clinic/small%20logo.jpeg">
-  <meta property="og:image:secure_url" content="https://kartiklung.github.io/The-Lost-and-Found-Clinic/small%20logo.jpeg">
-  <meta property="og:image:type" content="image/jpeg">
-  <meta property="og:image:alt" content="悠也治療中心 The Lost and Found Clinic">
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="悠也治療中心 The Lost and Found Clinic｜網上預約">
-  <meta name="twitter:description" content="痛症復康｜頌缽治療｜筋膜放鬆">
-  <meta name="twitter:image" content="https://kartiklung.github.io/The-Lost-and-Found-Clinic/small%20logo.jpeg">
+        body {
+            font-family: var(--font-family);
+            background-color: var(--surface-bg);
+            color: var(--text-main);
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
+        }
 
-  <link rel="preconnect" href="https://script.google.com">
-  <link rel="preconnect" href="https://script.googleusercontent.com">
-  <style>
-    :root {
-      --primary: #0f766e;
-      --primary-hover: #115e59;
-      --primary-soft: #f0fdfa;
-      --brand-blue: #1e3a8a;
-      --brand-light-blue: #5b8ec4;
-      --whatsapp: #16a34a;
-      --whatsapp-hover: #15803d;
-      --instagram: #be185d;
-      --instagram-soft: #fdf2f8;
-      --danger: #dc2626;
-      --bg: #f1f5f9;
-      --card: #ffffff;
-      --text: #0f172a;
-      --text-secondary: #334155;
-      --muted: #64748b;
-      --border: #cbd5e1;
-    }
-    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang HK", "Microsoft JhengHei", sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); padding: 20px 14px; line-height: 1.65; -webkit-font-smoothing: antialiased; }
-    .wrapper { max-width: 920px; margin: 0 auto; }
+        .navbar {
+            background-color: var(--card-bg);
+            border-bottom: 1px solid var(--border-color);
+            padding: 1rem 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
 
-    .header-card, .form-card {
-      background: var(--card); border-radius: 18px; padding: 24px;
-      border: 1px solid var(--border); box-shadow: 0 4px 18px rgba(15, 23, 42, 0.05); margin-bottom: 16px;
-    }
-    .header-card { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 14px; }
-    .brand-block { display: flex; flex-direction: column; align-items: center; gap: 10px; width: 100%; }
-    .brand-home-link { display: inline-block; text-decoration: none; cursor: pointer; }
-    .brand-logo { height: 84px; max-height: 96px; width: auto; max-width: 100%; object-fit: contain; margin: 0 auto; display: block; border-radius: 12px; }
-    @media (max-width: 600px) { .brand-logo { height: 68px; } }
-    .brand-fallback { display: none; flex-direction: column; align-items: center; line-height: 1.25; }
-    .brand-fallback-cn { font-size: 28px; font-weight: 800; color: var(--brand-blue); letter-spacing: 2px; }
-    .brand-fallback-en { font-size: 12px; font-weight: 700; color: var(--brand-light-blue); letter-spacing: 1.4px; margin-top: 3px; }
+        .navbar-container {
+            max-width: 1080px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
 
-    .clinic-info-box { width: 100%; max-width: 680px; padding-top: 10px; border-top: 1px solid #e2e8f0; display: flex; flex-direction: column; gap: 6px; }
-    .clinic-services { font-size: 15.5px; font-weight: 800; color: var(--brand-blue); letter-spacing: 0.8px; margin: 2px 0; }
-    .clinic-verse { font-size: 13.5px; color: var(--text-secondary); line-height: 1.6; margin: 3px 0; }
-    .clinic-mission { font-size: 14px; color: var(--text); font-weight: 600; line-height: 1.6; margin: 2px 0; }
-    .clinic-address { font-size: 13px; color: #475569; line-height: 1.6; margin: 4px 0 0; }
-    .subtitle { font-size: 13.5px; font-weight: 600; color: #475569; margin: 4px 0 0; }
+        .brand-logo {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--primary);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
 
-    .action-btn-row { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 4px; }
-    .wa-btn, .ig-btn, .manage-btn, .cal-add-btn {
-      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-      padding: 11px 16px; border-radius: 10px; text-decoration: none; font-weight: 700;
-      font-size: 13.5px; white-space: nowrap; cursor: pointer; transition: all 0.15s;
-    }
-    .wa-btn { background: var(--whatsapp); color: #ffffff; border: none; padding: 11px 18px; }
-    .wa-btn:hover { background: var(--whatsapp-hover); }
-    .ig-btn { background: var(--instagram-soft); color: var(--instagram); border: 1.5px solid #f9a8d4; padding: 11px 14px; }
-    .ig-btn:hover { background: #fce7f3; }
-    .manage-btn { background: #ffffff; color: var(--primary); border: 1.5px solid var(--primary); }
-    .manage-btn:hover { background: var(--primary-soft); }
-    .cal-add-btn { background: #ccfbf1; color: #115e59; border: 1.5px solid #5eead4; font-weight: 800; padding: 10px 15px; }
-    .cal-add-btn:hover { background: #99f6e4; }
-    .cal-add-btn.secondary { background: #ffffff; color: var(--primary); border-color: #99f6e4; font-weight: 700; }
+        .main-container {
+            max-width: 1080px;
+            margin: 2rem auto;
+            padding: 0 1.5rem;
+            display: grid;
+            grid-template-columns: 1fr 340px;
+            gap: 2rem;
+        }
 
-    .scheduler-card {
-      background: var(--card); border-radius: 18px; border: 1px solid var(--border);
-      box-shadow: 0 4px 18px rgba(15, 23, 42, 0.05); display: grid; grid-template-columns: 1.15fr 1fr; overflow: hidden; margin-bottom: 16px;
-    }
-    @media (max-width: 740px) { .scheduler-card { grid-template-columns: 1fr; } }
-    .calendar-pane { padding: 22px; border-right: 1px solid #e2e8f0; }
-    @media (max-width: 740px) { .calendar-pane { border-right: none; border-bottom: 1px solid #e2e8f0; } }
-    .cal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
-    .cal-month-title { font-size: 16.5px; font-weight: 800; color: var(--text); }
-    .cal-nav-btn { width: 34px; height: 34px; border-radius: 8px; border: 1px solid var(--border); background: #fff; font-size: 16px; font-weight: 700; cursor: pointer; color: var(--text); }
-    .cal-nav-btn:hover:not(:disabled) { background: var(--primary-soft); border-color: var(--primary); color: var(--primary); }
-    .cal-nav-btn:disabled { opacity: 0.35; cursor: not-allowed; }
-    .cal-weekdays, .cal-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; }
-    .cal-weekday { font-size: 12px; font-weight: 700; color: var(--muted); padding: 6px 0; }
-    .day-btn { height: 40px; border: none; border-radius: 10px; background: transparent; font-size: 14.5px; font-weight: 700; color: var(--text); cursor: pointer; transition: all 0.12s; }
-    .day-btn:hover:not(:disabled) { background: var(--primary-soft); color: var(--primary); }
-    .day-btn.today-ring { box-shadow: inset 0 0 0 1.5px var(--primary); }
-    .day-btn.selected { background: var(--primary) !important; color: #fff !important; }
-    .day-btn:disabled { color: #cbd5e1; cursor: not-allowed; font-weight: 400; pointer-events: none; }
+        @media (max-width: 860px) {
+            .main-container {
+                grid-template-columns: 1fr;
+            }
+        }
 
-    .slots-pane { padding: 22px; display: flex; flex-direction: column; }
-    .slots-pane-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 8px; }
-    .slots-pane-title { font-size: 15.5px; font-weight: 800; color: var(--text); margin: 0; }
-    .slots-service-tag { display: inline-block; background: #eff6ff; border: 1px solid #bfdbfe; color: var(--brand-blue); font-size: 13px; font-weight: 700; padding: 5px 11px; border-radius: 8px; margin-bottom: 12px; align-self: flex-start; }
-    .sync-badge { font-size: 11px; color: var(--muted); white-space: nowrap; }
-    .slots-list { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; max-height: 310px; overflow-y: auto; padding-right: 4px; }
-    .slot-btn { padding: 10px 8px; border: 1.5px solid var(--border); border-radius: 9px; background: #fff; color: var(--text); font-size: 14px; font-weight: 700; cursor: pointer; transition: all 0.12s; text-align: center; }
-    .slot-btn:hover { border-color: var(--primary); background: var(--primary-soft); color: var(--primary); }
-    .slot-btn.selected { background: var(--primary); color: #fff; border-color: var(--primary); }
-    .empty-box { padding: 24px 14px; text-align: center; color: var(--muted); font-size: 13.5px; background: #f8fafc; border-radius: 10px; line-height: 1.65; margin-top: 6px; }
+        .progress-bar-container {
+            grid-column: 1 / -1;
+            display: flex;
+            justify-content: space-between;
+            position: relative;
+            margin-bottom: 1rem;
+        }
 
-    .form-header-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
-    .saved-badge-row { display: flex; align-items: center; gap: 8px; background: var(--primary-soft); border: 1px solid #99f6e4; color: var(--primary); padding: 7px 12px; border-radius: 8px; font-size: 13px; font-weight: 600; margin-bottom: 14px; }
-    .clear-saved-btn { margin-left: auto; background: #ffffff; border: 1px solid #99f6e4; color: #0f766e; border-radius: 6px; padding: 3px 9px; font-size: 12px; font-weight: 700; cursor: pointer; }
-    .clear-saved-btn:hover { background: #ccfbf1; }
-    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    @media (max-width: 600px) { .form-grid { grid-template-columns: 1fr; } }
-    .form-group { margin-bottom: 14px; }
-    .form-group label.field-label { display: block; font-size: 13.5px; font-weight: 700; margin-bottom: 6px; color: var(--text-secondary); }
-    .radio-group { display: flex; gap: 12px; flex-wrap: wrap; }
-    .radio-option { display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; border: 1.5px solid var(--border); border-radius: 10px; background: #fff; cursor: pointer; font-size: 14.5px; font-weight: 700; color: var(--text); transition: all 0.12s; }
-    .radio-option:hover { border-color: var(--primary); background: var(--primary-soft); }
-    .radio-option input[type="radio"] { accent-color: var(--primary); width: 16px; height: 16px; margin: 0; cursor: pointer; }
-    input[type="text"], input[type="tel"], input[type="email"], select {
-      width: 100%; padding: 11px 13px; border: 1.5px solid var(--border); border-radius: 10px;
-      font-size: 15px; color: var(--text); background: #fff; outline: none;
-    }
-    input:focus, select:focus { border-color: var(--primary); }
-    .submit-btn {
-      width: 100%; padding: 13px; border: none; border-radius: 10px; background: var(--primary); color: #fff;
-      font-size: 16px; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 10px; transition: background 0.15s;
-    }
-    .submit-btn:hover:not(:disabled) { background: var(--primary-hover); }
-    .submit-btn:disabled { background: #64748b; cursor: not-allowed; }
+        .progress-step {
+            flex: 1;
+            text-align: center;
+            position: relative;
+        }
 
-    .btn-spinner { width: 18px; height: 18px; border: 2.5px solid rgba(255, 255, 255, 0.35); border-top-color: #ffffff; border-radius: 50%; animation: spin 0.75s linear infinite; display: inline-block; }
-    .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.48); backdrop-filter: blur(3px);
-      display: flex; align-items: center; justify-content: center; z-index: 9999; padding: 16px;
-    }
-    .loading-overlay {
-      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); backdrop-filter: blur(3px);
-      display: flex; align-items: center; justify-content: center; z-index: 10050; padding: 16px;
-    }
-    .loading-modal { background: #ffffff; border-radius: 20px; overflow: hidden; max-width: 365px; width: 100%; text-align: center; box-shadow: 0 18px 44px rgba(15, 23, 42, 0.22); border: 1px solid var(--border); }
-    .loading-top-bar { height: 6px; background: linear-gradient(90deg, #1e3a8a 0%, #0f766e 50%, #16a34a 100%); }
-    .loading-body { padding: 26px 28px 28px; background: linear-gradient(180deg, #f0fdfa 0%, #ffffff 45%); }
-    .manage-modal { background: #ffffff; border-radius: 18px; padding: 24px; max-width: 480px; width: 100%; max-height: 88vh; overflow-y: auto; box-shadow: 0 18px 44px rgba(15, 23, 42, 0.22); border: 1px solid var(--border); }
-    .modal-spinner { width: 50px; height: 50px; border: 4px solid #ccfbf1; border-top-color: var(--primary); border-right-color: var(--brand-blue); border-radius: 50%; animation: spin 0.85s linear infinite; margin: 0 auto 14px; }
-    .loading-pill { display: inline-block; background: #ffffff; border: 1px solid #99f6e4; color: var(--primary); font-size: 12px; font-weight: 700; padding: 3px 11px; border-radius: 999px; margin-bottom: 12px; }
-    .loading-title { font-size: 16px; font-weight: 700; color: var(--text); line-height: 1.65; margin: 0 0 14px; }
-    .loading-quote { font-size: 13px; color: var(--text-secondary); line-height: 1.6; margin: 0 0 14px; padding: 9px 12px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; font-weight: 600; }
-    .loading-sub { font-size: 14.5px; color: #0f766e; line-height: 1.65; margin: 0; font-weight: 700; }
-    @keyframes spin { to { transform: rotate(360deg); } }
+        .progress-step::before {
+            content: '';
+            position: absolute;
+            top: 14px;
+            left: -50%;
+            width: 100%;
+            height: 2px;
+            background-color: var(--border-color);
+            z-index: 1;
+        }
 
-    .booking-item-card { background: #f8fafc; border: 1.5px solid var(--border); border-radius: 12px; padding: 14px 16px; margin-top: 12px; }
-    .booking-item-actions { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
-    .btn-sm-primary { padding: 8px 14px; border-radius: 8px; border: none; background: var(--primary); color: #fff; font-size: 13px; font-weight: 700; cursor: pointer; }
-    .btn-sm-danger { padding: 8px 14px; border-radius: 8px; border: 1px solid #fecaca; background: #fef2f2; color: var(--danger); font-size: 13px; font-weight: 700; cursor: pointer; }
-    .btn-sm-danger:hover { background: #fee2e2; }
-    .reschedule-panel { margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--border); }
+        .progress-step:first-child::before {
+            display: none;
+        }
 
-    .mini-cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; margin-top: 6px; }
-    .mini-day-btn { height: 34px; border: none; border-radius: 8px; background: transparent; font-size: 13px; font-weight: 700; color: var(--text); cursor: pointer; }
-    .mini-day-btn:hover:not(:disabled) { background: var(--primary-soft); color: var(--primary); }
-    .mini-day-btn.selected { background: var(--primary) !important; color: #fff !important; }
-    .mini-day-btn:disabled { color: #cbd5e1; cursor: not-allowed; pointer-events: none; font-weight: 400; }
+        .progress-step.active::before,
+        .progress-step.completed::before {
+            background-color: var(--primary);
+        }
 
-    .error-banner { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; padding: 11px 14px; border-radius: 10px; font-size: 14px; font-weight: 600; margin-bottom: 12px; display: none; }
-    .success-banner { background: #f0fdf4; color: #166534; border: 1px solid #bbf7d0; padding: 11px 14px; border-radius: 10px; font-size: 13.5px; font-weight: 600; margin-top: 12px; }
-    .summary-box { background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 15px 18px; margin: 14px 0; line-height: 1.9; font-size: 14.5px; }
-    .info-tip-box { background: #f0fdfa; border: 1px solid #99f6e4; color: #0f766e; border-radius: 10px; padding: 10px 14px; font-size: 13px; line-height: 1.65; margin-bottom: 12px; }
-    .door-tip-box { background: #fffbeb; border: 1px solid #fcd34d; color: #78350f; border-radius: 10px; padding: 11px 14px; font-size: 13px; line-height: 1.65; margin-bottom: 12px; }
-    .policy-tip-box { background: #f8fafc; border: 1px solid var(--border); color: var(--text-secondary); border-radius: 10px; padding: 11px 14px; font-size: 13px; line-height: 1.7; margin-bottom: 16px; }
-    .hidden { display: none !important; }
-  </style>
+        .step-indicator {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background-color: var(--card-bg);
+            border: 2px solid var(--border-color);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.875rem;
+            font-weight: 600;
+            position: relative;
+            z-index: 2;
+            color: var(--text-muted);
+        }
+
+        .progress-step.active .step-indicator {
+            border-color: var(--primary);
+            background-color: var(--primary);
+            color: #ffffff;
+        }
+
+        .progress-step.completed .step-indicator {
+            border-color: var(--primary);
+            background-color: var(--primary-subtle);
+            color: var(--primary);
+        }
+
+        .step-label {
+            display: block;
+            margin-top: 0.5rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .progress-step.active .step-label {
+            color: var(--primary);
+        }
+
+        .card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 1.75rem;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .section-header {
+            margin-bottom: 1.5rem;
+        }
+
+        .section-header h2 {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .section-header p {
+            font-size: 0.875rem;
+            color: var(--text-muted);
+            margin-top: 0.25rem;
+        }
+
+        .service-selection-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1rem;
+        }
+
+        .service-option-card {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1.25rem;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            transition: all 0.2s ease-in-out;
+        }
+
+        .service-option-card:hover {
+            border-color: var(--border-active);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .service-option-card.selected {
+            border-color: var(--primary);
+            background-color: var(--primary-subtle);
+        }
+
+        .service-details h3 {
+            font-size: 1rem;
+            font-weight: 600;
+        }
+
+        .service-details p {
+            font-size: 0.8125rem;
+            color: var(--text-muted);
+            margin-top: 0.25rem;
+        }
+
+        .service-price {
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .datetime-wrapper {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.5rem;
+        }
+
+        .date-input-group label {
+            display: block;
+            font-size: 0.875rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .date-input-group input[type="date"] {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            font-family: inherit;
+            font-size: 0.95rem;
+            color: var(--text-main);
+            outline: none;
+        }
+
+        .date-input-group input[type="date"]:focus {
+            border-color: var(--primary);
+        }
+
+        .time-slots-container label {
+            display: block;
+            font-size: 0.875rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .time-slots-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
+            gap: 0.75rem;
+        }
+
+        .time-slot-btn {
+            border: 1px solid var(--border-color);
+            background: #ffffff;
+            border-radius: var(--radius-md);
+            padding: 0.625rem 0.5rem;
+            font-family: inherit;
+            font-size: 0.8125rem;
+            font-weight: 500;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.15s ease-in-out;
+        }
+
+        .time-slot-btn:hover:not(:disabled) {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .time-slot-btn.selected {
+            background-color: var(--primary);
+            color: #ffffff;
+            border-color: var(--primary);
+        }
+
+        .time-slot-btn:disabled {
+            background-color: #f1f5f9;
+            color: #cbd5e1;
+            cursor: not-allowed;
+            border-color: #e2e8f0;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .form-full {
+            grid-column: 1 / -1;
+        }
+
+        .form-field {
+            display: flex;
+            flex-direction: column;
+            gap: 0.375rem;
+        }
+
+        .form-field label {
+            font-size: 0.8125rem;
+            font-weight: 600;
+        }
+
+        .form-field input,
+        .form-field textarea {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            font-family: inherit;
+            font-size: 0.875rem;
+            outline: none;
+            transition: border 0.2s ease;
+        }
+
+        .form-field textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .form-field input:focus,
+        .form-field textarea:focus {
+            border-color: var(--primary);
+        }
+
+        .summary-card {
+            align-self: start;
+        }
+
+        .summary-card h3 {
+            font-size: 1.125rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .summary-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.875rem;
+            font-size: 0.875rem;
+        }
+
+        .summary-item span:first-child {
+            color: var(--text-muted);
+        }
+
+        .summary-item span:last-child {
+            font-weight: 600;
+            text-align: right;
+        }
+
+        .summary-total {
+            border-top: 1px solid var(--border-color);
+            padding-top: 1rem;
+            margin-top: 1rem;
+            display: flex;
+            justify-content: space-between;
+            font-size: 1.05rem;
+            font-weight: 700;
+        }
+
+        .action-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 2rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            font-size: 0.875rem;
+            font-weight: 600;
+            border-radius: var(--radius-md);
+            border: 1px solid transparent;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-outline {
+            border-color: var(--border-color);
+            background-color: transparent;
+            color: var(--text-muted);
+        }
+
+        .btn-outline:hover:not(:disabled) {
+            background-color: #f1f5f9;
+            color: var(--text-main);
+        }
+
+        .btn-primary {
+            background-color: var(--primary);
+            color: #ffffff;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background-color: var(--primary-hover);
+        }
+
+        .btn:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        .booking-complete {
+            text-align: center;
+            padding: 3rem 1rem;
+        }
+
+        .booking-complete .icon-check {
+            width: 56px;
+            height: 56px;
+            background-color: #dcfce7;
+            color: #15803d;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1.25rem;
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+
+        footer {
+            text-align: center;
+            padding: 2rem 1.5rem;
+            color: var(--text-muted);
+            font-size: 0.875rem;
+            border-top: 1px solid var(--border-color);
+            margin-top: 3rem;
+            background-color: var(--card-bg);
+        }
+    </style>
 </head>
 <body>
-  <div id="loadingOverlay" class="loading-overlay hidden" role="status" aria-live="polite">
-    <div class="loading-modal">
-      <div class="loading-top-bar"></div>
-      <div class="loading-body">
-        <div class="modal-spinner"></div>
-        <div class="loading-pill">🌿 系統處理中</div>
-        <p id="loadingTitleText" class="loading-title">正在為你安排預約<br>安排好會寄出確認電郵</p>
-        <p id="loadingQuoteText" class="loading-quote"></p>
-        <p id="loadingSubText" class="loading-sub">等多一陣<br>唔好走左去呀!!!!!!!!!!!!</p>
-      </div>
-    </div>
-  </div>
 
-  <div id="manageModalBackdrop" class="modal-backdrop hidden" onclick="if(event.target===this) closeManageModal()">
-    <div class="manage-modal">
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
-        <h3 style="margin:0;font-size:17px;">更改／取消預約</h3>
-        <button type="button" onclick="closeManageModal()" style="border:none;background:transparent;font-size:20px;cursor:pointer;color:var(--muted);">✕</button>
-      </div>
-      <p style="font-size:13px;color:var(--muted);margin:0 0 12px;line-height:1.55;">
-        請輸入你預約時填寫嘅 8 位香港手提電話號碼，以查詢現有預約：
-      </p>
-      <div style="display:flex;gap:8px;">
-        <input type="tel" id="managePhoneInput" placeholder="例如：91234567" maxlength="14" onkeydown="if(event.key==='Enter') lookupBookings()">
-        <button type="button" id="manageLookupBtn" class="btn-sm-primary" style="white-space:nowrap;padding:0 16px;" onclick="lookupBookings()">查詢預約</button>
-      </div>
-      <div id="manageFeedback"></div>
-      <div id="manageResultsList"></div>
-    </div>
-  </div>
-
-  <div class="wrapper">
-    <div id="fullHeaderCard" class="header-card">
-      <div class="brand-block">
-        <a class="brand-home-link" href="https://kartiklung.github.io/The-Lost-and-Found-Clinic/" title="返回預約主頁">
-          <img
-            class="brand-logo"
-            src="https://kartiklung.github.io/The-Lost-and-Found-Clinic/big%20logo.jpeg"
-            alt="悠也治療中心"
-            onerror="this.style.display='none'; document.getElementById('brandFallback').style.display='flex';"
-          >
-          <div id="brandFallback" class="brand-fallback">
-            <span class="brand-fallback-cn">悠也治療中心</span>
-            <span class="brand-fallback-en">THE LOST AND FOUND CLINIC</span>
-          </div>
-        </a>
-
-        <div id="fullClinicInfoBox" class="clinic-info-box">
-          <div class="clinic-services">痛症復康｜頌缽治療｜筋膜放鬆</div>
-          <div id="fullClinicVerse" class="clinic-verse">
-            "A cheerful heart is good medicine" Proverbs 17:22<br>
-            「喜樂的心乃是良藥」箴言 17:22
-          </div>
-          <div id="fullClinicMission" class="clinic-mission">
-            我希望可以透過了解你的身體<br>
-            從身心靈方面減輕你的痛症程度
-          </div>
-          <div class="clinic-address">
-            診所地址：香港九龍荔枝角青山道495號誠信中心5樓501室<br>
-            Address: Room 501, 5/F, Sing Shun Centre, 495 Castle Peak Rd, Lai Chi Kok
-          </div>
+    <header class="navbar">
+        <div class="navbar-container">
+            <a href="#" class="brand-logo">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                    <line x1="16" y1="2" x2="16" y2="6"></line>
+                    <line x1="8" y1="2" x2="8" y2="6"></line>
+                    <line x1="3" y1="10" x2="21" y2="10"></line>
+                </svg>
+                <span>悠也治療中心 The Lost and Found Clinic</span>
+            </a>
+            <span style="font-size: 0.875rem; color: var(--text-muted);">網上預約系統</span>
         </div>
-
-        <p id="fullHoursSubtitle" class="subtitle">
-          營業時間：星期一至星期五 11:00 – 23:00
-        </p>
-      </div>
-
-      <div id="fullHeaderActions" class="action-btn-row">
-        <a class="ig-btn" href="https://www.instagram.com/physio.kartik/" target="_blank" rel="noopener">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
-          <span>IG @physio.kartik · 睇我IG</span>
-        </a>
-        <a class="wa-btn" href="https://api.whatsapp.com/message/MV4NL6TZBOX7P1?autoload=1&app_absent=0" target="_blank" rel="noopener">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M12.031 2c-5.516 0-9.969 4.453-9.969 9.969 0 1.763.461 3.483 1.336 5.001L2 22l5.156-1.353a9.927 9.927 0 0 0 4.875 1.249h.004c5.515 0 9.969-4.454 9.969-9.969 0-2.664-1.038-5.169-2.922-7.053A9.913 9.913 0 0 0 12.031 2zm5.822 14.122c-.244.687-1.418 1.312-1.953 1.396-.508.078-1.15.111-1.855-.113-.427-.136-.976-.318-1.681-.623-2.957-1.277-4.889-4.26-5.037-4.457-.148-.197-1.203-1.601-1.203-3.055 0-1.454.762-2.169 1.033-2.465.271-.295.591-.369.788-.369.197 0 .394.002.566.01.182.008.425-.069.665.507.246.591.837 2.043.91 2.191.074.148.123.32.025.517-.099.197-.148.32-.295.492-.148.172-.312.385-.445.517-.148.148-.302.308-.13.603.172.295.765 1.262 1.643 2.044 1.129 1.006 2.081 1.318 2.376 1.466.295.148.468.123.64-.074.172-.197.739-.861.936-1.157.197-.295.394-.246.665-.148.271.099 1.723.812 2.018.96.295.148.492.221.566.345.074.123.074.714-.17 1.401z"/></svg>
-          <span>有問題想問？撳呢度 WhatsApp 我</span>
-        </a>
-        <button type="button" class="manage-btn" onclick="openManageModal()">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="M9 16l2 2 4-4"/></svg>
-          <span>更改／取消預約</span>
-        </button>
-      </div>
-    </div>
-
-    <div id="mainBookingArea">
-      <div class="scheduler-card">
-        <div class="calendar-pane">
-          <div class="cal-header">
-            <button type="button" id="prevMonthBtn" class="cal-nav-btn" onclick="changeMonth(-1)">‹</button>
-            <div id="calMonthTitle" class="cal-month-title">載入中...</div>
-            <button type="button" id="nextMonthBtn" class="cal-nav-btn" onclick="changeMonth(1)">›</button>
-          </div>
-          <div class="cal-weekdays">
-            <div class="cal-weekday">星期日</div>
-            <div class="cal-weekday">星期一</div>
-            <div class="cal-weekday">星期二</div>
-            <div class="cal-weekday">星期三</div>
-            <div class="cal-weekday">星期四</div>
-            <div class="cal-weekday">星期五</div>
-            <div class="cal-weekday">星期六</div>
-          </div>
-          <div id="calDays" class="cal-days"></div>
-        </div>
-
-        <div class="slots-pane">
-          <div class="slots-pane-header">
-            <div id="slotsDateHeading" class="slots-pane-title">請選擇日期</div>
-            <span id="syncBadge" class="sync-badge"></span>
-          </div>
-          <div class="slots-service-tag">我的項目：找回身體平衡之旅（1 小時）</div>
-          <div id="slotsContainer" class="slots-list">
-            <div class="empty-box" style="grid-column: 1 / -1;">正在載入可預約時間...</div>
-          </div>
-        </div>
-      </div>
-
-      <div id="detailsCard" class="form-card hidden">
-        <div id="errorBanner" class="error-banner"></div>
-        <div class="form-header-row">
-          <h3 style="margin:0;font-size:16.5px;">
-            確認預約資料（<span id="selectedSummaryText"></span>）
-          </h3>
-        </div>
-
-        <div id="savedProfileBar" class="saved-badge-row hidden">
-          <span id="savedBadgeText">已自動保留你填寫嘅聯絡資料</span>
-          <button type="button" class="clear-saved-btn" onclick="clearSavedProfile()">改用其他資料</button>
-        </div>
-
-        <div class="form-group">
-          <label class="field-label">你可以叫我 Kartik 或者龍仔，請問我可以點稱呼你？ *</label>
-          <input type="text" id="clientName" autocomplete="name" placeholder="請輸入你的稱呼或全名">
-        </div>
-
-        <div class="form-grid">
-          <div class="form-group">
-            <label class="field-label">香港手提電話（8位數字，WhatsApp 聯絡用） *</label>
-            <input type="tel" id="clientPhone" autocomplete="tel" placeholder="例如：91234567" maxlength="14">
-          </div>
-          <div class="form-group">
-            <label class="field-label">電郵地址 *</label>
-            <input type="email" id="clientEmail" autocomplete="email" placeholder="example@email.com">
-          </div>
-        </div>
-
-        <div class="form-group">
-          <label class="field-label">請問你是第一次見我嗎？ *</label>
-          <div class="radio-group">
-            <label class="radio-option">
-              <input type="radio" name="firstVisit" value="yes">
-              <span>是</span>
-            </label>
-            <label class="radio-option">
-              <input type="radio" name="firstVisit" value="no">
-              <span>不是</span>
-            </label>
-          </div>
-        </div>
-
-        <button id="submitBtn" type="button" class="submit-btn" onclick="handleSubmit()">確認預約</button>
-      </div>
-    </div>
-    <div id="successCard" class="form-card hidden">
-      <div style="text-align:center;padding-bottom:14px;border-bottom:1px solid #e2e8f0;">
-        <a class="brand-home-link" href="https://kartiklung.github.io/The-Lost-and-Found-Clinic/" title="返回預約主頁">
-          <img
-            class="brand-logo"
-            style="height:72px;"
-            src="https://kartiklung.github.io/The-Lost-and-Found-Clinic/big%20logo.jpeg"
-            alt="悠也治療中心"
-            onerror="this.style.display='none';"
-          >
-        </a>
-        <div class="clinic-services" style="margin-top:8px;">痛症復康｜頌缽治療｜筋膜放鬆</div>
-        <div class="clinic-address" style="margin-top:4px;">
-          香港九龍荔枝角青山道495號誠信中心5樓501室<br>
-          Address: Room 501, 5/F, Sing Shun Centre, 495 Castle Peak Rd, Lai Chi Kok
-        </div>
-      </div>
-
-      <h2 style="margin:16px 0 10px;font-size:18.5px;">✅ 預約已確認！</h2>
-      <div id="emailSentNotice" class="info-tip-box"></div>
-      <div id="summaryBox" class="summary-box"></div>
-
-      <div class="action-btn-row" style="justify-content:center;margin-bottom:14px;">
-        <a id="googleCalBtn" class="cal-add-btn" href="#" target="_blank" rel="noopener">
-          加入 Google 日曆（1日前提醒）
-        </a>
-        <a id="icsCalBtn" class="cal-add-btn secondary" href="#" download="booking.ics">
-          加入 Apple / Outlook 日曆
-        </a>
-      </div>
-
-      <div class="door-tip-box">
-        <strong>門面提示：</strong>去到 501 室時，鋪頭門面顯示為 「NAP Not A Pain」<br>
-        （唔係「悠也治療中心」招牌），請放心按鈴。
-      </div>
-
-      <div class="policy-tip-box">
-        <strong>診前須知及改期政策：</strong><br>
-        • 建議著寬鬆衫褲方便評估及治療。<br>
-        • 如需更改或取消預約，請盡早透過系統或 WhatsApp 通知，方便安排。
-      </div>
-
-      <div class="action-btn-row" style="justify-content:center;">
-        <a class="ig-btn" href="https://www.instagram.com/physio.kartik/" target="_blank" rel="noopener">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
-          <span>IG @physio.kartik · 睇我IG</span>
-        </a>
-        <a class="wa-btn" href="https://api.whatsapp.com/message/MV4NL6TZBOX7P1?autoload=1&app_absent=0" target="_blank" rel="noopener">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M12.031 2c-5.516 0-9.969 4.453-9.969 9.969 0 1.763.461 3.483 1.336 5.001L2 22l5.156-1.353a9.927 9.927 0 0 0 4.875 1.249h.004c5.515 0 9.969-4.454 9.969-9.969 0-2.664-1.038-5.169-2.922-7.053A9.913 9.913 0 0 0 12.031 2zm5.822 14.122c-.244.687-1.418 1.312-1.953 1.396-.508.078-1.15.111-1.855-.113-.427-.136-.976-.318-1.681-.623-2.957-1.277-4.889-4.26-5.037-4.457-.148-.197-1.203-1.601-1.203-3.055 0-1.454.762-2.169 1.033-2.465.271-.295.591-.369.788-.369.197 0 .394.002.566.01.182.008.425-.069.665.507.246.591.837 2.043.91 2.191.074.148.123.32.025.517-.099.197-.148.32-.295.492-.148.172-.312.385-.445.517-.148.148-.302.308-.13.603.172.295.765 1.262 1.643 2.044 1.129 1.006 2.081 1.318 2.376 1.466.295.148.468.123.64-.074.172-.197.739-.861.936-1.157.197-.295.394-.246.665-.148.271.099 1.723.812 2.018.96.295.148.492.221.566.345.074.123.074.714-.17 1.401z"/></svg>
-          <span>有問題想問？撳呢度 WhatsApp 我</span>
-        </a>
-        <button type="button" class="manage-btn" onclick="openManageModal()">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="M9 16l2 2 4-4"/></svg>
-          <span>更改／取消預約</span>
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <script>
-    const API_URL = 'https://script.google.com/macros/s/AKfycbxi4qTn-0YPNow1OGl4teFYxa2CZOitSKs-AcbFNIZbdTZDUwzlI98EqLhCftjD9GiOtA/exec';
-    const CLIENT_PROFILE_KEY = 'NAP_CLINIC_CLIENT_PROFILE_V2';
-    const LOOKUP_CACHE_PREFIX = 'NAP_LOOKUP_CACHE_V1_';
-
-    const PHYSIO_ENCOURAGEMENT_QUOTES = [
-      '多謝你願意花時間，好好照顧自己嘅身體。',
-      '痛症係身體嘅訊號，我哋一步一步陪你處理。',
-      '休息同修復，同努力一樣咁重要。',
-      '搵返身體應有嘅節奏，慢慢嚟，唔使急。',
-      '每一次處理痛症，都係為將來行得更遠做準備。',
-      '身體比你想像中更有復原力，我哋一齊幫佢一把。',
-      '唔好習慣忍痛，你值得輕鬆啲嘅日常。',
-      '照顧好自己，先有力量去照顧你在乎嘅人。',
-      '今日踏出一步，已經比昨日更靠近無痛生活。',
-      '每個關節同肌肉都想順暢咁郁，畀啲耐性佢。',
-      '物理治療唔係硬頂，而係搵啱方法令身體鬆返。',
-      '你嘅身體一直好努力撐住你，而家輪到我哋幫佢。',
-      '細細步嘅進步，累積起嚟就係好大嘅改變。',
-      '唔使怕問問題，了解自己嘅痛先可以真正改善。',
-      '放鬆緊張嘅地方，生活好多時都會輕省啲。',
-      '康復係一段旅程，唔需要一日就去到終點。',
-      '搵啱發力同保護方法，郁得安心先最緊要。',
-      '你肯嚟處理，本身就已經係好叻嘅決定。',
-      '俾身體一個機會重新適應，好快會見到轉變。',
-      '唔好睇輕日常姿勢同伸展，佢哋決定咗長遠舒服度。',
-      '痛楚唔代表你唔夠堅強，只係身體需要支援。',
-      '我哋一齊搵出根源，而唔係淨係止一時之痛。',
-      '每次練習同調整，都係幫自己儲緊健康本錢。',
-      '無論工作定運動，身體順暢先可以走得更耐。',
-      '接受專業評估同指導，係對自己最負責任嘅做法。',
-      '今日比琴日鬆咗少少，已經好值得肯定。',
-      '唔使同人比較進度，你嘅身體有自己嘅時間表。',
-      '由細微動作開始修正，動作自然會越嚟越順。',
-      '好好呼吸，畀肌肉放低防備，治療會更有效。',
-      '你嘅目標唔止係唔痛，仲係可以放心做返鍾意嘅事。',
-      '有專業方向陪住你，處理痛症會少好多迷惘。',
-      '每一次復診，都係幫身體校準返啱嘅軌道。',
-      '錫住自己雙腳、腰背同膊頭，佢哋陪你行好多路。',
-      '改變未必轟烈，但堅持落去一定會有回報。',
-      '而家就由呢一次預約開始，幫身體重新叉電。'
-    ];
-
-    function normalizePhone8Frontend(rawPhone) {
-      let digits = String(rawPhone || '').replace(/\D/g, '');
-      if (digits.startsWith('852') && digits.length === 11) {
-        digits = digits.slice(3);
-      }
-      return /^[456789]\d{7}$/.test(digits) ? digits : '';
-    }
-
-    function getMonthlyPhysioQuote(rotateOnEveryLoad = true) {
-      const now = new Date();
-      const monthIndex = now.getFullYear() * 12 + now.getMonth();
-      const total = PHYSIO_ENCOURAGEMENT_QUOTES.length;
-      const baseOffset = (monthIndex * 7) % total;
-
-      if (!rotateOnEveryLoad) {
-        return PHYSIO_ENCOURAGEMENT_QUOTES[(baseOffset + now.getDate()) % total];
-      }
-
-      const stepKey = 'TLFC_BOOKING_QUOTE_STEP_' + monthIndex;
-      let step = 0;
-      try {
-        step = (parseInt(sessionStorage.getItem(stepKey) || '0', 10) + 1) % total;
-        sessionStorage.setItem(stepKey, String(step));
-      } catch (e) {
-        step = Math.floor(Math.random() * total);
-      }
-      return PHYSIO_ENCOURAGEMENT_QUOTES[(baseOffset + step) % total];
-    }
-
-    const OPEN_DAYS = [1, 2, 3, 4, 5];
-    let minDateStr = null;
-    let maxDateStr = null;
-    let viewYear = null;
-    let viewMonth = null;
-    let availabilityMap = {};
-    let monthSlotsCache = {};
-    let availableDatesCache = null;
-    let rescheduleMonthCursor = null;
-    let selectedReschedDateByIdx = {};
-    let selectedDateStr = null;
-    let selectedMinutes = null;
-    let selectedRangeLabel = null;
-    let lastBookedPhone = '';
-
-    window.addEventListener('DOMContentLoaded', () => {
-      const now = new Date();
-      minDateStr = toYMD(now.getFullYear(), now.getMonth(), now.getDate());
-      const maxD = new Date(now.getFullYear(), now.getMonth() + 2, 0);
-      maxDateStr = toYMD(maxD.getFullYear(), maxD.getMonth(), maxD.getDate());
-
-      viewYear = now.getFullYear();
-      viewMonth = now.getMonth();
-      rescheduleMonthCursor = { year: now.getFullYear(), month: now.getMonth() };
-
-      bindAutoSaveDraftListeners();
-      restoreClientProfile();
-      renderCalendarSkeleton();
-      loadMonthBundle(viewYear, viewMonth, null);
-
-      const urlParams = new URLSearchParams(window.location.search);
-      if (urlParams.get('manage') === '1') {
-        openManageModal(urlParams.get('phone') || '');
-      }
-    });
-
-    function bindAutoSaveDraftListeners() {
-      ['clientName', 'clientPhone', 'clientEmail'].forEach(id => {
-        const el = document.getElementById(id);
-        if (!el) return;
-        el.addEventListener('input', () => saveClientDraft(false));
-        el.addEventListener('change', () => saveClientDraft(false));
-      });
-      document.querySelectorAll('input[name="firstVisit"]').forEach(radio => {
-        radio.addEventListener('change', () => saveClientDraft(false));
-      });
-      window.addEventListener('pagehide', () => saveClientDraft(false));
-      document.addEventListener('visibilitychange', () => {
-        if (document.visibilityState === 'hidden') saveClientDraft(false);
-      });
-    }
-
-    function saveClientDraft(isCompletedBooking) {
-      try {
-        const name = (document.getElementById('clientName').value || '').trim();
-        const phone = (document.getElementById('clientPhone').value || '').trim();
-        const email = (document.getElementById('clientEmail').value || '').trim();
-        const checkedRadio = document.querySelector('input[name="firstVisit"]:checked');
-        const firstVisit = checkedRadio ? checkedRadio.value : '';
-        if (!name && !phone && !email && !firstVisit) return;
-
-        let prevCompleted = false;
-        try { prevCompleted = Boolean(JSON.parse(localStorage.getItem(CLIENT_PROFILE_KEY) || '{}').completedBooking); } catch (e) {}
-
-        localStorage.setItem(CLIENT_PROFILE_KEY, JSON.stringify({
-          name, phone, email, firstVisit,
-          completedBooking: isCompletedBooking || prevCompleted,
-          updatedAt: Date.now()
-        }));
-      } catch (e) {}
-    }
-
-    function restoreClientProfile() {
-      try {
-        const raw = localStorage.getItem(CLIENT_PROFILE_KEY);
-        if (!raw) return;
-        const profile = JSON.parse(raw);
-        if (!profile || (!profile.name && !profile.phone && !profile.email && !profile.firstVisit)) return;
-
-        if (profile.name) document.getElementById('clientName').value = profile.name;
-        if (profile.phone) {
-          document.getElementById('clientPhone').value = profile.phone;
-          lastBookedPhone = profile.phone;
-        }
-        if (profile.email) document.getElementById('clientEmail').value = profile.email;
-
-        if (profile.completedBooking) {
-          const noRadio = document.querySelector('input[name="firstVisit"][value="no"]');
-          if (noRadio) noRadio.checked = true;
-          document.getElementById('savedBadgeText').textContent = '已自動填寫你上次儲存嘅聯絡資料';
-        } else {
-          if (profile.firstVisit === 'yes' || profile.firstVisit === 'no') {
-            const targetRadio = document.querySelector(`input[name="firstVisit"][value="${profile.firstVisit}"]`);
-            if (targetRadio) targetRadio.checked = true;
-          }
-          document.getElementById('savedBadgeText').textContent = '已自動還原你剛才填寫嘅資料';
-        }
-        document.getElementById('savedProfileBar').classList.remove('hidden');
-      } catch (e) {}
-    }
-
-    function clearSavedProfile() {
-      try { localStorage.removeItem(CLIENT_PROFILE_KEY); } catch (e) {}
-      document.getElementById('clientName').value = '';
-      document.getElementById('clientPhone').value = '';
-      document.getElementById('clientEmail').value = '';
-      document.querySelectorAll('input[name="firstVisit"]').forEach(r => { r.checked = false; });
-      document.getElementById('savedProfileBar').classList.add('hidden');
-      document.getElementById('clientName').focus();
-    }
-
-    function parseYMD(str) {
-      const [y, m, d] = str.split('-').map(Number);
-      return new Date(y, m - 1, d);
-    }
-
-    function formatDateWithWeekdayJS(str) {
-      const d = parseYMD(str);
-      const weekdays = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
-      return `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日（${weekdays[d.getDay()]}）`;
-    }
-
-    function toYMD(year, monthIndex, day) {
-      return `${year}-${String(monthIndex + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-    }
-
-    function changeMonth(delta) {
-      const d = new Date(viewYear, viewMonth + delta, 1);
-      viewYear = d.getFullYear();
-      viewMonth = d.getMonth();
-      renderCalendarSkeleton();
-      loadMonthBundle(viewYear, viewMonth, null);
-    }
-
-    function renderCalendarSkeleton() {
-      const minDate = parseYMD(minDateStr);
-      const maxDate = parseYMD(maxDateStr);
-      document.getElementById('calMonthTitle').textContent = `${viewYear} 年 ${viewMonth + 1} 月`;
-
-      const minMonthFirst = new Date(minDate.getFullYear(), minDate.getMonth(), 1);
-      const maxMonthFirst = new Date(maxDate.getFullYear(), maxDate.getMonth(), 1);
-      const curMonthFirst = new Date(viewYear, viewMonth, 1);
-
-      document.getElementById('prevMonthBtn').disabled = curMonthFirst <= minMonthFirst;
-      document.getElementById('nextMonthBtn').disabled = curMonthFirst >= maxMonthFirst;
-
-      const grid = document.getElementById('calDays');
-      grid.innerHTML = '';
-
-      const firstDayOfWeek = new Date(viewYear, viewMonth, 1).getDay();
-      const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
-
-      for (let i = 0; i < firstDayOfWeek; i++) grid.appendChild(document.createElement('div'));
-
-      for (let day = 1; day <= daysInMonth; day++) {
-        const dateObj = new Date(viewYear, viewMonth, day);
-        const ymd = toYMD(viewYear, viewMonth, day);
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'day-btn';
-        btn.textContent = day;
-        btn.dataset.ymd = ymd;
-
-        if (ymd === minDateStr) btn.classList.add('today-ring');
-        if (ymd === selectedDateStr) btn.classList.add('selected');
-
-        const inRange = dateObj >= minDate && dateObj <= maxDate && OPEN_DAYS.includes(dateObj.getDay());
-        btn.disabled = !inRange;
-        if (inRange) btn.onclick = () => selectDate(ymd);
-        grid.appendChild(btn);
-      }
-    }
-
-    function applyAvailabilityToCalendar() {
-      document.querySelectorAll('#calDays .day-btn').forEach(btn => {
-        const ymd = btn.dataset.ymd;
-        if (!ymd) return;
-        const hasSlots = Boolean(availabilityMap[ymd]);
-        btn.disabled = !hasSlots;
-        btn.classList.toggle('selected', ymd === selectedDateStr && hasSlots);
-        btn.onclick = hasSlots ? () => selectDate(ymd) : null;
-      });
-    }
-
-    function getLocalBundleKey(year, monthIndex) {
-      return `NAP_BOOKING_BUNDLE_V3_${year}_${monthIndex}`;
-    }
-
-    function clearAllLocalBundleCaches() {
-      try {
-        const now = new Date();
-        localStorage.removeItem(getLocalBundleKey(now.getFullYear(), now.getMonth()));
-        const nextM = new Date(now.getFullYear(), now.getMonth() + 1, 1);
-        localStorage.removeItem(getLocalBundleKey(nextM.getFullYear(), nextM.getMonth()));
-        localStorage.removeItem(getLocalBundleKey(viewYear, viewMonth));
-      } catch (e) {}
-    }
-
-    function applyBundleData(bundle, year, monthIndex, preferredDate) {
-      availabilityMap = (bundle && bundle.availability) || {};
-      monthSlotsCache = (bundle && bundle.daySlotsMap) || {};
-
-      const availableDates = Object.keys(availabilityMap).sort().filter(d => availabilityMap[d]);
-      const activeDate = (preferredDate && availabilityMap[preferredDate])
-        ? preferredDate
-        : ((bundle && bundle.activeDate && availabilityMap[bundle.activeDate])
-            ? bundle.activeDate
-            : (availableDates[0] || null));
-
-      selectedDateStr = activeDate;
-      selectedMinutes = null;
-      selectedRangeLabel = null;
-      document.getElementById('detailsCard').classList.add('hidden');
-      applyAvailabilityToCalendar();
-
-      if (!activeDate) {
-        document.getElementById('slotsDateHeading').textContent = `${year} 年 ${monthIndex + 1} 月`;
-        document.getElementById('slotsContainer').innerHTML =
-          '<div class="empty-box" style="grid-column: 1 / -1;">本月已冇可預約時段，請切換月份或直接 WhatsApp 查詢。</div>';
-        return;
-      }
-
-      const slots = Array.isArray(monthSlotsCache[activeDate]) ? monthSlotsCache[activeDate] : ((bundle && bundle.slots) || []);
-      renderSlotsForDate(activeDate, slots);
-    }
-
-    async function loadMonthBundle(year, monthIndex, preferredDate) {
-      const storageKey = getLocalBundleKey(year, monthIndex);
-      let hadLocalCache = false;
-
-      try {
-        const saved = localStorage.getItem(storageKey);
-        if (saved) {
-          const parsed = JSON.parse(saved);
-          if (parsed && parsed.availability) {
-            hadLocalCache = true;
-            applyBundleData(parsed, year, monthIndex, preferredDate);
-            document.getElementById('syncBadge').textContent = '更新時段中...';
-          }
-        }
-      } catch (e) {}
-
-      if (!hadLocalCache) {
-        document.getElementById('slotsContainer').innerHTML = '<div class="empty-box" style="grid-column: 1 / -1;">正在載入可預約時間...</div>';
-      }
-
-      try {
-        const qs = new URLSearchParams({ action: 'bundle', year: String(year), month: String(monthIndex) });
-        if (preferredDate) qs.set('preferredDate', preferredDate);
-
-        const resp = await fetch(`${API_URL}?${qs.toString()}`);
-        const bundle = await resp.json();
-        document.getElementById('syncBadge').textContent = '';
-
-        if (bundle && bundle.ok) {
-          try { localStorage.setItem(storageKey, JSON.stringify(bundle)); } catch (e) {}
-          if (selectedMinutes === null) applyBundleData(bundle, year, monthIndex, selectedDateStr || preferredDate);
-        }
-      } catch (e) {
-        document.getElementById('syncBadge').textContent = '';
-        if (!hadLocalCache) {
-          document.getElementById('slotsContainer').innerHTML = '<div class="empty-box" style="grid-column: 1 / -1;">載入失敗，請重新整理頁面。</div>';
-        }
-      }
-    }
-
-    function renderSlotsForDate(ymd, slots) {
-      document.getElementById('slotsDateHeading').textContent = `${formatDateWithWeekdayJS(ymd)} 可預約時間`;
-      const container = document.getElementById('slotsContainer');
-      container.innerHTML = '';
-
-      if (!slots || slots.length === 0) {
-        availabilityMap[ymd] = false;
-        applyAvailabilityToCalendar();
-        container.innerHTML = '<div class="empty-box" style="grid-column: 1 / -1;">當日已冇可預約時段，請揀其他日期或直接 WhatsApp 查詢。</div>';
-        return;
-      }
-
-      slots.forEach(slot => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'slot-btn';
-        btn.textContent = slot.display;
-        btn.title = `預約 1 小時（${slot.rangeDisplay}）`;
-        btn.onclick = () => selectSlot(btn, slot.minutes, slot.rangeDisplay);
-        container.appendChild(btn);
-      });
-    }
-
-    async function selectDate(ymd) {
-      if (!availabilityMap[ymd]) return;
-      selectedDateStr = ymd;
-      selectedMinutes = null;
-      selectedRangeLabel = null;
-      document.getElementById('detailsCard').classList.add('hidden');
-      hideError();
-      applyAvailabilityToCalendar();
-
-      if (Array.isArray(monthSlotsCache[ymd])) {
-        renderSlotsForDate(ymd, monthSlotsCache[ymd]);
-        return;
-      }
-
-      document.getElementById('slotsDateHeading').textContent = `${formatDateWithWeekdayJS(ymd)} 可預約時間`;
-      const container = document.getElementById('slotsContainer');
-      container.innerHTML = '<div class="empty-box" style="grid-column: 1 / -1;">正在查詢可用時段...</div>';
-
-      try {
-        const resp = await fetch(`${API_URL}?${new URLSearchParams({ action: 'slots', date: ymd }).toString()}`);
-        const res = await resp.json();
-        if (!res || !res.ok) {
-          container.innerHTML = `<div class="empty-box" style="grid-column: 1 / -1;">${escapeHtml((res && res.message) || '載入失敗')}</div>`;
-          return;
-        }
-        monthSlotsCache[ymd] = res.slots || [];
-        renderSlotsForDate(ymd, res.slots || []);
-      } catch (e) {
-        container.innerHTML = '<div class="empty-box" style="grid-column: 1 / -1;">載入時段失敗，請重新整理頁面。</div>';
-      }
-    }
-
-    function selectSlot(btnEl, minutes, rangeLabel) {
-      document.querySelectorAll('.slots-list .slot-btn').forEach(b => b.classList.remove('selected'));
-      btnEl.classList.add('selected');
-      selectedMinutes = minutes;
-      selectedRangeLabel = rangeLabel;
-      document.getElementById('selectedSummaryText').textContent = `${formatDateWithWeekdayJS(selectedDateStr)} ${rangeLabel}（1 小時）`;
-      restoreClientProfile();
-      document.getElementById('detailsCard').classList.remove('hidden');
-      hideError();
-    }
-
-    function setSubmittingLoading(isLoading, customTitleHtml, customSubHtml) {
-      const btn = document.getElementById('submitBtn');
-      const overlay = document.getElementById('loadingOverlay');
-      const quoteEl = document.getElementById('loadingQuoteText');
-      document.getElementById('loadingTitleText').innerHTML = customTitleHtml || '正在為你安排預約<br>安排好會寄出確認電郵';
-      document.getElementById('loadingSubText').innerHTML = customSubHtml || '等多一陣<br>唔好走左去呀!!!!!!!!!!!!';
-
-      if (isLoading) {
-        if (quoteEl) quoteEl.textContent = getMonthlyPhysioQuote(true);
-        if (btn) {
-          btn.disabled = true;
-          btn.innerHTML = '<span class="btn-spinner"></span><span>正在處理預約，請稍候...</span>';
-        }
-        overlay.classList.remove('hidden');
-      } else {
-        if (btn) {
-          btn.disabled = false;
-          btn.textContent = '確認預約';
-        }
-        overlay.classList.add('hidden');
-      }
-    }
-
-    async function handleSubmit() {
-      hideError();
-      const name = document.getElementById('clientName').value.trim();
-      const rawPhone = document.getElementById('clientPhone').value.trim();
-      const phone = normalizePhone8Frontend(rawPhone);
-      const email = document.getElementById('clientEmail').value.trim();
-      const firstVisitEl = document.querySelector('input[name="firstVisit"]:checked');
-      const firstVisit = firstVisitEl ? firstVisitEl.value : '';
-
-      saveClientDraft(false);
-
-      if (!selectedDateStr || selectedMinutes === null) { showError('請先選擇預約日期及時間。'); return; }
-      if (!name) { showError('請輸入你嘅稱呼或姓名。'); return; }
-      if (!phone) { showError('請輸入有效嘅 8 位香港手提電話號碼。'); return; }
-      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showError('請輸入有效嘅電郵地址。'); return; }
-      if (!firstVisit) { showError('請選擇「請問你係第一次見我嗎？」（是／不是）。'); return; }
-
-      document.getElementById('clientPhone').value = phone;
-      setSubmittingLoading(true);
-
-      try {
-        const resp = await fetch(API_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ action: 'book', date: selectedDateStr, minutes: selectedMinutes, name, phone, email, firstVisit })
-        });
-        const res = await resp.json();
-        setSubmittingLoading(false);
-
-        clearAllLocalBundleCaches();
-        availableDatesCache = null;
-
-        if (!res.ok) {
-          showError(res.message);
-          loadMonthBundle(viewYear, viewMonth, selectedDateStr);
-          return;
-        }
-
-        lastBookedPhone = phone;
-        saveClientDraft(true);
-        showSuccess(res.booking);
-      } catch (e) {
-        setSubmittingLoading(false);
-        showError('系統連線逾時，請重新確認或直接 WhatsApp 聯絡我們。');
-      }
-    }
-
-    function showSuccess(b) {
-      document.getElementById('fullHeaderCard').classList.add('hidden');
-      document.getElementById('mainBookingArea').classList.add('hidden');
-      document.getElementById('emailSentNotice').innerHTML =
-        `確認電郵已發送至 <strong>${escapeHtml(b.email)}</strong>，如未收到請檢查垃圾郵件箱（Spam / Junk）。`;
-      document.getElementById('summaryBox').innerHTML = `
-        <strong>稱呼：</strong>${escapeHtml(b.name)}<br>
-        <strong>電話：</strong>${escapeHtml(b.phone)}<br>
-        <strong>電郵：</strong>${escapeHtml(b.email)}<br>
-        <strong>日期：</strong>${escapeHtml(b.dateDisplay || formatDateWithWeekdayJS(b.date))}<br>
-        <strong>時間：</strong>${escapeHtml(b.bookingTime)}<br>
-        <strong>項目：</strong>${escapeHtml(b.typeLabel)}<br>
-        <strong>第一次見面：</strong>${escapeHtml(b.firstVisitLabel)}
-      `;
-      if (b.googleCalUrl) document.getElementById('googleCalBtn').href = b.googleCalUrl;
-      if (b.icsDataUri) document.getElementById('icsCalBtn').href = b.icsDataUri;
-      document.getElementById('successCard').classList.remove('hidden');
-    }
-
-    function openManageModal(prefillPhone) {
-      const input = document.getElementById('managePhoneInput');
-      const phoneToUse = prefillPhone || lastBookedPhone || document.getElementById('clientPhone').value.trim();
-      if (phoneToUse) input.value = normalizePhone8Frontend(phoneToUse) || phoneToUse;
-      document.getElementById('manageFeedback').innerHTML = '';
-      document.getElementById('manageResultsList').innerHTML = '';
-      document.getElementById('manageModalBackdrop').classList.remove('hidden');
-      if (normalizePhone8Frontend(input.value)) lookupBookings();
-    }
-
-    function closeManageModal() {
-      document.getElementById('manageModalBackdrop').classList.add('hidden');
-    }
-
-    function renderBookingsList(bookings, listEl) {
-      if (!bookings || bookings.length === 0) {
-        listEl.innerHTML = '<div class="empty-box">找不到此電話號碼嘅未來預約紀錄。</div>';
-        return;
-      }
-
-      listEl.innerHTML = bookings.map((b, idx) => `
-        <div class="booking-item-card" id="bkCard_${idx}">
-          <div style="font-weight:800;font-size:15px;color:#0f172a;">日期：${escapeHtml(b.dateCN)}</div>
-          <div style="font-weight:700;color:var(--primary);margin-top:2px;">時間：${escapeHtml(b.timeDisplay)}</div>
-          <div style="font-size:13.5px;color:var(--muted);margin-top:3px;">稱呼：${escapeHtml(b.name)}</div>
-          <div class="booking-item-actions">
-            <button type="button" class="btn-sm-primary" onclick="toggleRescheduleBox(${idx})">更改日期／時間</button>
-            <button type="button" class="btn-sm-danger" onclick="confirmCancelBooking('${escapeHtml(b.eventId)}', '${escapeHtml(b.phone)}')">取消預約</button>
-          </div>
-          <div id="reschedBox_${idx}" class="reschedule-panel hidden">
-            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
-              <button type="button" class="cal-nav-btn" onclick="shiftRescheduleMonth(${idx}, -1)">‹</button>
-              <span id="miniCalMonth_${idx}" style="font-weight:700;font-size:14px;"></span>
-              <button type="button" class="cal-nav-btn" onclick="shiftRescheduleMonth(${idx}, 1)">›</button>
+    </header>
+
+    <div class="main-container">
+
+        <!-- 進度指示器 -->
+        <div class="progress-bar-container">
+            <div class="progress-step active" id="indicator-1">
+                <div class="step-indicator">1</div>
+                <span class="step-label">選擇服務</span>
             </div>
-            <div class="cal-weekdays">
-              <div class="cal-weekday">日</div><div class="cal-weekday">一</div><div class="cal-weekday">二</div>
-              <div class="cal-weekday">三</div><div class="cal-weekday">四</div><div class="cal-weekday">五</div><div class="cal-weekday">六</div>
+            <div class="progress-step" id="indicator-2">
+                <div class="step-indicator">2</div>
+                <span class="step-label">日期與時間</span>
             </div>
-            <div id="miniCalDays_${idx}" class="mini-cal-grid"></div>
-
-            <label style="display:block;font-size:13px;font-weight:700;margin:10px 0 5px;">選擇新時間（1 小時）：</label>
-            <select id="reschedSlot_${idx}">
-              <option value="">請先點選上方有位日期</option>
-            </select>
-            <button type="button" class="submit-btn" style="margin-top:12px;padding:10px;font-size:14.5px;" onclick="submitReschedule(${idx}, '${escapeHtml(b.eventId)}', '${escapeHtml(b.phone)}')">確認更改時間</button>
-          </div>
+            <div class="progress-step" id="indicator-3">
+                <div class="step-indicator">3</div>
+                <span class="step-label">預約資料</span>
+            </div>
         </div>
-      `).join('');
-    }
 
-    async function lookupBookings() {
-      const rawPhone = document.getElementById('managePhoneInput').value.trim();
-      const phone = normalizePhone8Frontend(rawPhone);
-      const feedback = document.getElementById('manageFeedback');
-      const listEl = document.getElementById('manageResultsList');
-      const btn = document.getElementById('manageLookupBtn');
+        <!-- 預約步驟面版 -->
+        <main>
+            <!-- 步驟 1: 服務項目選擇 -->
+            <section class="card" id="step-panel-1">
+                <div class="section-header">
+                    <h2>選擇服務項目</h2>
+                    <p>請挑選最切合您當前身心需求的諮詢或療程。</p>
+                </div>
+                <div class="service-selection-grid">
+                    <div class="service-option-card" onclick="selectService(this, '催眠治療 (首次諮詢及療程)', 1200, '90 分鐘')">
+                        <div class="service-details">
+                            <h3>催眠治療 (首次諮詢及療程)</h3>
+                            <p>90 分鐘 &bull; 深入潛意識探索，處理情緒創傷、睡眠障礙與身心療癒</p>
+                        </div>
+                        <div class="service-price">HK$1,200</div>
+                    </div>
+                    <div class="service-option-card" onclick="selectService(this, '心理諮詢及輔導', 900, '60 分鐘')">
+                        <div class="service-details">
+                            <h3>心理諮詢及輔導</h3>
+                            <p>60 分鐘 &bull; 個人情緒疏導、人際關係諮商與深度自我探索</p>
+                        </div>
+                        <div class="service-price">HK$900</div>
+                    </div>
+                    <div class="service-option-card" onclick="selectService(this, '頌缽聲音療癒', 800, '60 分鐘')">
+                        <div class="service-details">
+                            <h3>頌缽聲音療癒</h3>
+                            <p>60 分鐘 &bull; 頻率共振深層放鬆，平衡脈輪能量，釋放深層疲勞與壓力</p>
+                        </div>
+                        <div class="service-price">HK$800</div>
+                    </div>
+                </div>
+            </section>
 
-      if (!phone) {
-        feedback.innerHTML = '<div class="error-banner" style="display:block;margin-top:10px;">請輸入有效嘅 8 位香港手提電話號碼。</div>';
-        return;
-      }
+            <!-- 步驟 2: 日期與時段選擇 -->
+            <section class="card" id="step-panel-2" style="display: none;">
+                <div class="section-header">
+                    <h2>選擇日期及預約時間</h2>
+                    <p>請選擇您期望到訪的日期與預約時段。</p>
+                </div>
+                <div class="datetime-wrapper">
+                    <div class="date-input-group">
+                        <label for="booking-date">預約日期</label>
+                        <input type="date" id="booking-date" onchange="handleDateSelect(this.value)">
+                    </div>
+                    <div class="time-slots-container">
+                        <label>可選時段</label>
+                        <div class="time-slots-grid" id="slots-grid">
+                            <button type="button" class="time-slot-btn" onclick="selectSlot(this, '10:00 AM')">10:00 AM</button>
+                            <button type="button" class="time-slot-btn" onclick="selectSlot(this, '11:30 AM')">11:30 AM</button>
+                            <button type="button" class="time-slot-btn" onclick="selectSlot(this, '02:00 PM')">02:00 PM</button>
+                            <button type="button" class="time-slot-btn" onclick="selectSlot(this, '03:30 PM')">03:30 PM</button>
+                            <button type="button" class="time-slot-btn" disabled>05:00 PM</button>
+                            <button type="button" class="time-slot-btn" onclick="selectSlot(this, '06:30 PM')">06:30 PM</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
 
-      document.getElementById('managePhoneInput').value = phone;
-      feedback.innerHTML = '';
-      const cacheKey = LOOKUP_CACHE_PREFIX + phone;
-      let hadCache = false;
-      try {
-        const cachedRaw = sessionStorage.getItem(cacheKey);
-        if (cachedRaw) {
-          const cachedObj = JSON.parse(cachedRaw);
-          if (cachedObj && Array.isArray(cachedObj.bookings)) {
-            hadCache = true;
-            renderBookingsList(cachedObj.bookings, listEl);
-          }
-        }
-      } catch (e) {}
+            <!-- 步驟 3: 填寫資料 -->
+            <section class="card" id="step-panel-3" style="display: none;">
+                <div class="section-header">
+                    <h2>填寫預約者資料</h2>
+                    <p>請提供您的真實聯絡方式，以便接收確認短訊與預約詳情。</p>
+                </div>
+                <form id="details-form" onsubmit="event.preventDefault();" class="form-grid">
+                    <div class="form-field">
+                        <label for="first-name">名字 *</label>
+                        <input type="text" id="first-name" required placeholder="陳" oninput="updateDetails()">
+                    </div>
+                    <div class="form-field">
+                        <label for="last-name">姓氏 *</label>
+                        <input type="text" id="last-name" required placeholder="大文" oninput="updateDetails()">
+                    </div>
+                    <div class="form-field form-full">
+                        <label for="email-address">電郵地址 *</label>
+                        <input type="email" id="email-address" required placeholder="yourname@example.com" oninput="updateDetails()">
+                    </div>
+                    <div class="form-field form-full">
+                        <label for="phone-number">聯絡電話</label>
+                        <input type="tel" id="phone-number" placeholder="+852 9000 0000">
+                    </div>
+                    <div class="form-field form-full">
+                        <label for="booking-notes">備註或期望諮詢的主題</label>
+                        <textarea id="booking-notes" placeholder="請簡述您希望探討的議題或特殊需求..."></textarea>
+                    </div>
+                </form>
+            </section>
 
-      if (!hadCache) listEl.innerHTML = '<div class="empty-box">正在查詢你嘅預約紀錄...</div>';
+            <!-- 預約完成確認 -->
+            <section class="card booking-complete" id="step-panel-complete" style="display: none;">
+                <div class="icon-check">&#10003;</div>
+                <h2>預約已順利確認！</h2>
+                <p style="color: var(--text-muted); margin-top: 0.5rem;">
+                    我們已將預約確認電郵及行事曆邀請發送至您的電子郵件地址，期待與您相聚。</p>
+            </section>
 
-      btn.disabled = true;
-      btn.textContent = '查詢中...';
+            <!-- 流程操作按鈕 -->
+            <div class="action-buttons" id="nav-actions">
+                <button type="button" class="btn btn-outline" id="prev-btn" onclick="previousStep()" disabled>上一步</button>
+                <button type="button" class="btn btn-primary" id="next-btn" onclick="nextStep()" disabled>下一步</button>
+            </div>
+        </main>
 
-      try {
-        const resp = await fetch(`${API_URL}?${new URLSearchParams({ action: 'lookup', phone }).toString()}`);
-        const res = await resp.json();
-        btn.disabled = false;
-        btn.textContent = '查詢預約';
+        <!-- 右側預約摘要邊欄 -->
+        <aside class="card summary-card">
+            <h3>預約摘要</h3>
+            <div class="summary-item">
+                <span>服務項目：</span>
+                <span id="summary-service">未選擇</span>
+            </div>
+            <div class="summary-item">
+                <span>服務時長：</span>
+                <span id="summary-duration">—</span>
+            </div>
+            <div class="summary-item">
+                <span>預約日期：</span>
+                <span id="summary-date">—</span>
+            </div>
+            <div class="summary-item">
+                <span>預約時段：</span>
+                <span id="summary-slot">—</span>
+            </div>
+            <div class="summary-total">
+                <span>總費用：</span>
+                <span id="summary-total">HK$0.00</span>
+            </div>
+        </aside>
 
-        if (!res || !res.ok) {
-          if (!hadCache) listEl.innerHTML = '';
-          feedback.innerHTML = `<div class="error-banner" style="display:block;margin-top:10px;">${escapeHtml((res && res.message) || '查詢失敗')}</div>`;
-          return;
-        }
+    </div>
 
-        try { sessionStorage.setItem(cacheKey, JSON.stringify(res)); } catch (e) {}
-        renderBookingsList(res.bookings || [], listEl);
-      } catch (e) {
-        btn.disabled = false;
-        btn.textContent = '查詢預約';
-        if (!hadCache) listEl.innerHTML = '';
-        feedback.innerHTML = '<div class="error-banner" style="display:block;margin-top:10px;">查詢逾時，請稍後再試。</div>';
-      }
-    }
+    <footer>
+        <p>九龍荔枝角青山道495號誠信中心5樓501室 | Tel: +852 9017 3990</p>
+    </footer>
 
-    async function toggleRescheduleBox(idx) {
-      const box = document.getElementById(`reschedBox_${idx}`);
-      if (!box) return;
-      const willOpen = box.classList.contains('hidden');
-      box.classList.toggle('hidden');
-      if (!willOpen) return;
+    <!-- 前端邏輯 Script -->
+    <script>
+        const state = {
+            currentStep: 1,
+            selectedService: null,
+            serviceCost: 0,
+            serviceDuration: null,
+            selectedDate: null,
+            selectedSlot: null,
+            contactName: ''
+        };
 
-      const now = new Date();
-      rescheduleMonthCursor = { year: now.getFullYear(), month: now.getMonth() };
-
-      if (!availableDatesCache) {
-        document.getElementById(`miniCalDays_${idx}`).innerHTML =
-          '<div class="empty-box" style="grid-column:1/-1;padding:12px;">載入可預約月曆中...</div>';
-        try {
-          const resp = await fetch(`${API_URL}?${new URLSearchParams({ action: 'available_dates' }).toString()}`);
-          const res = await resp.json();
-          availableDatesCache = (res && res.ok && Array.isArray(res.dates)) ? res.dates : [];
-        } catch (e) {
-          availableDatesCache = [];
-        }
-      }
-      renderMiniRescheduleCalendar(idx);
-    }
-
-    function shiftRescheduleMonth(idx, delta) {
-      const d = new Date(rescheduleMonthCursor.year, rescheduleMonthCursor.month + delta, 1);
-      rescheduleMonthCursor = { year: d.getFullYear(), month: d.getMonth() };
-      renderMiniRescheduleCalendar(idx);
-    }
-
-    function renderMiniRescheduleCalendar(idx) {
-      const y = rescheduleMonthCursor.year;
-      const m = rescheduleMonthCursor.month;
-      document.getElementById(`miniCalMonth_${idx}`).textContent = `${y} 年 ${m + 1} 月`;
-
-      const availByYmd = {};
-      (availableDatesCache || []).forEach(item => { availByYmd[item.date] = item; });
-
-      const grid = document.getElementById(`miniCalDays_${idx}`);
-      grid.innerHTML = '';
-
-      const firstDay = new Date(y, m, 1).getDay();
-      const daysInMonth = new Date(y, m + 1, 0).getDate();
-
-      for (let i = 0; i < firstDay; i++) grid.appendChild(document.createElement('div'));
-
-      for (let day = 1; day <= daysInMonth; day++) {
-        const ymd = toYMD(y, m, day);
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'mini-day-btn';
-        btn.textContent = day;
-        const hasAvail = Boolean(availByYmd[ymd]);
-        btn.disabled = !hasAvail;
-        if (selectedReschedDateByIdx[idx] === ymd && hasAvail) btn.classList.add('selected');
-        if (hasAvail) btn.onclick = () => pickMiniRescheduleDate(idx, ymd);
-        grid.appendChild(btn);
-      }
-
-      if (selectedReschedDateByIdx[idx] && availByYmd[selectedReschedDateByIdx[idx]]) {
-        populateRescheduleSlotsForYmd(idx, selectedReschedDateByIdx[idx]);
-      }
-    }
-
-    function pickMiniRescheduleDate(idx, ymd) {
-      selectedReschedDateByIdx[idx] = ymd;
-      renderMiniRescheduleCalendar(idx);
-      populateRescheduleSlotsForYmd(idx, ymd);
-    }
-
-    function populateRescheduleSlotsForYmd(idx, ymd) {
-      const slotSelect = document.getElementById(`reschedSlot_${idx}`);
-      const found = (availableDatesCache || []).find(d => d.date === ymd);
-      if (found && Array.isArray(found.slots) && found.slots.length > 0) {
-        slotSelect.innerHTML = found.slots.map(s => `<option value="${s.minutes}">${escapeHtml(s.rangeDisplay)}</option>`).join('');
-      } else {
-        slotSelect.innerHTML = '<option value="">當日已冇可用時段</option>';
-      }
-    }
-
-    async function submitReschedule(idx, eventId, phone) {
-      const newDate = selectedReschedDateByIdx[idx] || '';
-      const newMinutes = document.getElementById(`reschedSlot_${idx}`).value;
-      const feedback = document.getElementById('manageFeedback');
-
-      if (!newDate || newMinutes === '') {
-        feedback.innerHTML = '<div class="error-banner" style="display:block;margin-top:10px;">請先點選新日期及選擇新時間。</div>';
-        return;
-      }
-
-      setSubmittingLoading(true, '正在為你更改預約時間<br>安排好會即時寄出確認電郵', '等多一陣<br>唔好走左去呀!!!!!!!!!!!!');
-      try {
-        const resp = await fetch(API_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ action: 'reschedule', eventId, phone, newDate, newMinutes: Number(newMinutes) })
+        document.addEventListener('DOMContentLoaded', () => {
+            const dateInput = document.getElementById('booking-date');
+            const tomorrow = new Date();
+            tomorrow.setDate(tomorrow.getDate() + 1);
+            dateInput.min = tomorrow.toISOString().split('T')[0];
         });
-        const res = await resp.json();
-        setSubmittingLoading(false);
 
-        if (!res.ok) {
-          feedback.innerHTML = `<div class="error-banner" style="display:block;margin-top:10px;">${escapeHtml(res.message)}</div>`;
-          return;
+        function selectService(element, serviceName, cost, duration) {
+            document.querySelectorAll('.service-option-card').forEach(el => el.classList.remove('selected'));
+            element.classList.add('selected');
+
+            state.selectedService = serviceName;
+            state.serviceCost = cost;
+            state.serviceDuration = duration;
+
+            document.getElementById('summary-service').innerText = serviceName;
+            document.getElementById('summary-duration').innerText = duration;
+            document.getElementById('summary-total').innerText = 'HK$' + cost.toFixed(2);
+
+            validateCurrentStep();
         }
 
-        clearAllLocalBundleCaches();
-        try { sessionStorage.removeItem(LOOKUP_CACHE_PREFIX + normalizePhone8Frontend(phone)); } catch (e) {}
-        availableDatesCache = null;
-        loadMonthBundle(viewYear, viewMonth, selectedDateStr);
-        feedback.innerHTML = `<div class="success-banner">${escapeHtml(res.message)}</div>`;
-        lookupBookings();
-      } catch (e) {
-        setSubmittingLoading(false);
-        feedback.innerHTML = '<div class="error-banner" style="display:block;margin-top:10px;">更改時間時發生錯誤，請稍後再試或直接 WhatsApp 聯絡我們。</div>';
-      }
-    }
-
-    async function confirmCancelBooking(eventId, phone) {
-      if (!confirm('確定要取消此項預約嗎？')) return;
-      const feedback = document.getElementById('manageFeedback');
-
-      setSubmittingLoading(true, '正在為你取消預約<br>完成後會即時寄出取消確認電郵', '等多一陣<br>唔好走左去呀!!!!!!!!!!!!');
-      try {
-        const resp = await fetch(API_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ action: 'cancel', eventId, phone })
-        });
-        const res = await resp.json();
-        setSubmittingLoading(false);
-
-        if (!res.ok) {
-          feedback.innerHTML = `<div class="error-banner" style="display:block;margin-top:10px;">${escapeHtml(res.message)}</div>`;
-          return;
+        function handleDateSelect(val) {
+            state.selectedDate = val;
+            document.getElementById('summary-date').innerText = val ? val : '—';
+            validateCurrentStep();
         }
 
-        clearAllLocalBundleCaches();
-        try { sessionStorage.removeItem(LOOKUP_CACHE_PREFIX + normalizePhone8Frontend(phone)); } catch (e) {}
-        availableDatesCache = null;
-        loadMonthBundle(viewYear, viewMonth, selectedDateStr);
-        feedback.innerHTML = `<div class="success-banner">${escapeHtml(res.message)}</div>`;
-        lookupBookings();
-      } catch (e) {
-        setSubmittingLoading(false);
-        feedback.innerHTML = '<div class="error-banner" style="display:block;margin-top:10px;">取消預約時發生錯誤，請稍後再試或直接 WhatsApp 聯絡我們。</div>';
-      }
-    }
+        function selectSlot(element, slot) {
+            document.querySelectorAll('.time-slot-btn').forEach(el => el.classList.remove('selected'));
+            element.classList.add('selected');
 
-    function showError(msg) {
-      const el = document.getElementById('errorBanner');
-      el.textContent = msg;
-      el.style.display = 'block';
-    }
+            state.selectedSlot = slot;
+            document.getElementById('summary-slot').innerText = slot;
+            validateCurrentStep();
+        }
 
-    function hideError() {
-      document.getElementById('errorBanner').style.display = 'none';
-    }
+        function updateDetails() {
+            validateCurrentStep();
+        }
 
-    function escapeHtml(str) {
-      return String(str || '').replace(/[&<>"']/g, s => ({
-        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-      }[s]));
-    }
-  </script>
-  <footer style="text-align: center; padding: 20px; font-size: 12px; color: #666; border-top: 1px solid #eee; margin-top: 40px;">
-    <p><strong>EMMANUEL REHABILITATION CLINIC LIMITED</strong> (Operating as The Lost and Found Clinic 悠也治療中心)</p>
-    <p>九龍荔枝角青山道495號誠信中心5樓501室 | Tel: +852 5506 3343</p>
-  </footer>
+        function validateCurrentStep() {
+            const nextBtn = document.getElementById('next-btn');
+
+            if (state.currentStep === 1) {
+                nextBtn.disabled = !state.selectedService;
+            } else if (state.currentStep === 2) {
+                nextBtn.disabled = !(state.selectedDate && state.selectedSlot);
+            } else if (state.currentStep === 3) {
+                const fName = document.getElementById('first-name').value.trim();
+                const lName = document.getElementById('last-name').value.trim();
+                const email = document.getElementById('email-address').value.trim();
+                const isValidEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+
+                nextBtn.disabled = !(fName && lName && isValidEmail);
+            }
+        }
+
+        function updateStepUI() {
+            for (let i = 1; i <= 3; i++) {
+                const panel = document.getElementById(`step-panel-${i}`);
+                const indicator = document.getElementById(`indicator-${i}`);
+                if (panel) panel.style.display = (i === state.currentStep) ? 'block' : 'none';
+
+                if (indicator) {
+                    indicator.classList.remove('active', 'completed');
+                    if (i === state.currentStep) {
+                        indicator.classList.add('active');
+                    } else if (i < state.currentStep) {
+                        indicator.classList.add('completed');
+                    }
+                }
+            }
+
+            const prevBtn = document.getElementById('prev-btn');
+            const nextBtn = document.getElementById('next-btn');
+
+            prevBtn.disabled = (state.currentStep === 1);
+            nextBtn.innerText = (state.currentStep === 3) ? '確認預約' : '下一步';
+            validateCurrentStep();
+        }
+
+        function nextStep() {
+            if (state.currentStep < 3) {
+                state.currentStep++;
+                updateStepUI();
+            } else if (state.currentStep === 3) {
+                document.getElementById('step-panel-3').style.display = 'none';
+                document.getElementById('step-panel-complete').style.display = 'block';
+                document.getElementById('nav-actions').style.display = 'none';
+                document.getElementById('indicator-3').classList.remove('active');
+                document.getElementById('indicator-3').classList.add('completed');
+            }
+        }
+
+        function previousStep() {
+            if (state.currentStep > 1) {
+                state.currentStep--;
+                updateStepUI();
+            }
+        }
+    </script>
 </body>
 </html>
+
