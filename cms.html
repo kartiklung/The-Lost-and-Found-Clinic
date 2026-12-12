@@ -397,7 +397,7 @@
               ⬇ Export CSV
             </button>
           </div>
-          <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 mt-5">
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 mt-5">
             <div class="bg-sky-50/70 border border-sky-100 rounded-xl p-3.5">
               <div class="text-xs text-slate-500">Sessions</div>
               <div id="sum-count" class="text-xl font-bold brand-text mt-0.5">0</div>
@@ -414,7 +414,11 @@
               <div class="text-xs text-orange-800">Coach Fee</div>
               <div id="sum-coach" class="text-xl font-bold text-orange-700 mt-0.5">$0</div>
             </div>
-            <div class="bg-emerald-50/80 border border-emerald-200/80 rounded-xl p-3.5 col-span-2 sm:col-span-1">
+            <div class="bg-rose-50/80 border border-rose-200/80 rounded-xl p-3.5">
+              <div class="text-xs text-rose-800">Payment Fee</div>
+              <div id="sum-pm-fee" class="text-xl font-bold text-rose-700 mt-0.5">$0</div>
+            </div>
+            <div class="bg-emerald-50/80 border border-emerald-200/80 rounded-xl p-3.5">
               <div class="text-xs text-emerald-800">Net Income</div>
               <div id="sum-net" class="text-xl font-bold text-emerald-700 mt-0.5">$0</div>
             </div>
@@ -433,6 +437,7 @@
                   <th class="py-3 px-3 text-right">NAP Rent</th>
                   <th class="py-3 px-3 text-right">Coach</th>
                   <th class="py-3 px-3 text-center">SW</th>
+                  <th class="py-3 px-3 text-right">Payment Fee</th>
                   <th class="py-3 px-3 text-right">Net Income</th>
                   <th class="py-3 px-3 text-center">Receipt PDF</th>
                   <th class="py-3 px-3 text-center">Action</th>
@@ -764,10 +769,7 @@
             <div class="text-[11px] text-slate-500">正價 − 折扣 + 客付 Exercise (+$150) + Extra 金額（亦可手動輸入實收）</div>
           </div>
         </div>
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1">
-          <button type="button" id="btn-toggle-nap" onclick="toggleTxFlag('nap')" class="opt-btn opt-btn-sky py-2 px-2 rounded-xl text-xs text-center cursor-pointer active">
-            🏥 NAP 租場
-          </button>
+        <div class="grid grid-cols-3 gap-2 pt-1">
           <button type="button" id="btn-toggle-ex" onclick="toggleTxFlag('ex')" class="opt-btn opt-btn-sky py-2 px-2 rounded-xl text-xs text-center cursor-pointer">
             🏃‍♂️ 客付 Exercise (+$150)
           </button>
@@ -2689,7 +2691,8 @@
     }
 
     function syncTxFlagButtons() {
-      document.getElementById('btn-toggle-nap').classList.toggle('active', txUseNap);
+      const napBtn = document.getElementById('btn-toggle-nap');
+      if (napBtn) napBtn.classList.toggle('active', txUseNap);
       document.getElementById('btn-toggle-ex').classList.toggle('active', txHasExercise);
       document.getElementById('btn-toggle-sw').classList.toggle('active', txUseSw);
       document.getElementById('btn-toggle-coach').classList.toggle('active', txUseCoach);
@@ -3086,16 +3089,18 @@
       try {
         const res = await apiPost({ action: 'get_transactions', startDate, endDate });
         currentTransactions = res.transactions || [];
-        const t = res.totals || { count: 0, revenue: 0, napRent: 0, coachFee: 0, netIncome: 0 };
+        const t = res.totals || { count: 0, revenue: 0, napRent: 0, coachFee: 0, paymentFee: 0, netIncome: 0 };
         document.getElementById('sum-count').textContent = t.count;
         document.getElementById('sum-rev').textContent = `$${Number(t.revenue || 0).toLocaleString()}`;
         document.getElementById('sum-nap').textContent = `$${Number(t.napRent || 0).toLocaleString()}`;
         document.getElementById('sum-coach').textContent = `$${Number(t.coachFee || 0).toLocaleString()}`;
+        const pmFeeSumEl = document.getElementById('sum-pm-fee');
+        if (pmFeeSumEl) pmFeeSumEl.textContent = `$${Number(t.paymentFee || 0).toLocaleString()}`;
         document.getElementById('sum-net').textContent = `$${Number(t.netIncome || 0).toLocaleString()}`;
 
         const tbody = document.getElementById('acc-tbody');
         if (!currentTransactions.length) {
-          tbody.innerHTML = '<tr><td colspan="11" class="py-8 text-center text-slate-400">No transactions in selected period</td></tr>';
+          tbody.innerHTML = '<tr><td colspan="12" class="py-8 text-center text-slate-400">No transactions in selected period</td></tr>';
           return;
         }
         tbody.innerHTML = currentTransactions.map(tx => `
@@ -3108,6 +3113,7 @@
             <td class="py-3 px-3 text-right text-amber-700">$${Number(tx.NAP_Rent || 0).toLocaleString()}</td>
             <td class="py-3 px-3 text-right text-orange-700">$${Number(tx.Coach_Fee || 0).toLocaleString()}</td>
             <td class="py-3 px-3 text-center font-bold text-sky-700">${escapeHtml(tx.Shockwave || '-')}</td>
+            <td class="py-3 px-3 text-right text-rose-600">${Number(tx.Payment_Fee_Amount || 0) > 0 ? '$' + Number(tx.Payment_Fee_Amount).toLocaleString() : '$0'}</td>
             <td class="py-3 px-3 text-right font-bold text-emerald-700">$${Number(tx.Net_Income || 0).toLocaleString()}</td>
             <td class="py-3 px-3 text-center whitespace-nowrap">
               ${tx.Receipt_URL
