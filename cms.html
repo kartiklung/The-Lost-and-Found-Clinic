@@ -695,6 +695,7 @@
           </div>
           <div class="flex flex-wrap gap-2">
             <button type="button" onclick="closeTimetableModal()" class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 rounded-xl text-xs font-semibold cursor-pointer">Cancel</button>
+            <button type="button" id="tt-btn-add-note" onclick="openAddNoteFromTimetableModal()" class="hidden px-3.5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold cursor-pointer shadow-xs">📝 Add Notes</button>
             <button type="button" id="tt-btn-arrive-pay" onclick="arriveAndOpenPaymentFromModal()" class="hidden px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold cursor-pointer shadow-xs">✅ Arrive &amp; 付款</button>
             <button type="submit" class="px-4 py-2 brand-bg brand-bg-hover text-white rounded-xl text-xs font-bold cursor-pointer">Save</button>
           </div>
@@ -865,6 +866,10 @@
         <button type="button" onclick="closeClinicalNoteModal()" class="text-slate-400 hover:text-slate-700 text-2xl leading-none cursor-pointer">&times;</button>
       </div>
 
+      <div id="cn-followup-banner" class="hidden bg-sky-50 border border-sky-200 rounded-xl px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-sky-900">
+        <span id="cn-followup-banner-text" class="font-semibold">📋 覆診自動帶入上次病歷，可直接修改</span>
+        <button type="button" onclick="clearClinicalNoteToBlank()" class="px-2.5 py-1 bg-white border border-sky-300 hover:bg-sky-100 text-[#163a70] rounded-lg text-[11px] font-bold cursor-pointer">清空當新症填</button>
+      </div>
       <form id="form-clinical-note" onsubmit="submitClinicalNote(event)" class="space-y-4 text-sm">
         <input type="hidden" id="cn-id" value="" />
         <input type="hidden" id="cn-existing-chart-url" value="" />
@@ -2134,6 +2139,10 @@
           const widthCss = `calc(${100 / item.totalCols}% - 4px)`;
           const bg = ev.calendarColor || ttCalendarColors[ev.source] || '#0284c7';
           const encId = encodeURIComponent(ev.eventId);
+          const matchedP = resolvePatientForTimetableItem_(ev);
+          const titleInnerHtml = matchedP
+            ? `<span onclick="event.stopPropagation(); jumpToPatientFileFromTimetable('${escapeHtml(matchedP.Patient_ID)}')" class="underline decoration-white/75 hover:text-sky-100 cursor-pointer" title="直接開啟 ${escapeHtml(formatPatientDisplayName(matchedP))} 病人檔案">${escapeHtml(ev.title)}</span>`
+            : `${escapeHtml(ev.title)}`;
           bodyHtml += `<div draggable="true"
             style="top:${topPx}px;height:${heightPx}px;left:${leftCss};width:${widthCss};background-color:${bg};color:#ffffff;"
             class="tt-event-card"
@@ -2141,7 +2150,7 @@
             ondragstart="onTtEventDragStart(event, '${escapeHtml(ev.source)}','${encId}')"
             ondragend="onTtEventDragEnd(event)"
             onclick="event.stopPropagation(); openEditTimetableEventById('${escapeHtml(ev.source)}',decodeURIComponent('${encId}'))">
-            <div class="font-bold truncate">${escapeHtml(ev.title)}</div>
+            <div class="font-bold truncate">${titleInnerHtml}</div>
             <div class="text-[10px] opacity-90 truncate">${escapeHtml(ev.startTime)}–${escapeHtml(ev.endTime)}</div>
           </div>`;
         });
@@ -2521,6 +2530,7 @@
       document.getElementById('tt-notify-client').checked = false;
       document.getElementById('tt-paid-summary-box').classList.add('hidden');
       document.getElementById('tt-btn-delete').classList.add('hidden');
+      document.getElementById('tt-btn-add-note').classList.add('hidden');
       document.getElementById('tt-btn-arrive-pay').classList.add('hidden');
 
       document.getElementById('modal-tt-event').classList.remove('hidden');
@@ -2556,7 +2566,7 @@
           const card = document.getElementById('tt-selected-patient-card');
           const info = document.getElementById('tt-selected-patient-info');
           if (card && info) {
-            info.innerHTML = `<strong>${escapeHtml(formatPatientDisplayName(matched))}</strong> (${escapeHtml(matched.Patient_ID)})`;
+            info.innerHTML = `<button type="button" onclick="closeTimetableModal(); jumpToPatientFileFromTimetable('${escapeHtml(matched.Patient_ID)}')" class="font-bold brand-text underline hover:text-[#009fe3] cursor-pointer">${escapeHtml(formatPatientDisplayName(matched))} (${escapeHtml(matched.Patient_ID)}) — 開啟病人檔案 →</button>`;
             card.classList.remove('hidden');
           }
         }
@@ -2591,6 +2601,10 @@
       document.getElementById('tt-btn-delete').classList.remove('hidden');
       const isPaidEvent = item.source === 'main' && /^(?:✅|✓)/.test(String(item.title || '').trim());
       const paidBox = document.getElementById('tt-paid-summary-box');
+      const addNoteBtn = document.getElementById('tt-btn-add-note');
+      if (addNoteBtn) {
+        addNoteBtn.classList.toggle('hidden', item.source !== 'main');
+      }
       const arriveBtn = document.getElementById('tt-btn-arrive-pay');
       if (arriveBtn) {
         arriveBtn.classList.toggle('hidden', item.source !== 'main');
@@ -2767,6 +2781,63 @@
       } finally {
         setLoading(false);
       }
+    }
+
+    function resolvePatientForTimetableItem_(item) {
+      if (!item || !Array.isArray(currentPatients) || !currentPatients.length) return null;
+      if (item.patientId) {
+        const byId = currentPatients.find(p => p.Patient_ID === item.patientId);
+        if (byId) return byId;
+      }
+      if (item.phone) {
+        const pClean = String(item.phone).replace(/\D/g, '').slice(-8);
+        if (pClean.length === 8) {
+          const byPhone = currentPatients.find(p => String(p.Phone_WhatsApp || '').replace(/\D/g, '').endsWith(pClean));
+          if (byPhone) return byPhone;
+        }
+      }
+      const rawT = String(item.title || '').replace(/^(?:✅|✓|\s)+/g, '').trim().toLowerCase();
+      if (rawT) {
+        const byName = currentPatients.find(p => {
+          const cands = [p.Preferred_Name, p.English_Name, p.Chinese_Name].filter(Boolean).map(s => s.toLowerCase());
+          return cands.some(c => c === rawT || c.includes(rawT) || rawT.includes(c));
+        });
+        if (byName) return byName;
+      }
+      return null;
+    }
+
+    async function jumpToPatientFileFromTimetable(patientId) {
+      if (!patientId) return;
+      switchMainSection('patients', { skipInitialLoad: true });
+      await openPatientDetail(patientId);
+    }
+
+    async function openAddNoteFromTimetableModal() {
+      const evId = document.getElementById('tt-ev-id').value.trim();
+      const source = document.getElementById('tt-ev-orig-source').value || 'main';
+      const item = ttItems.find(it => it.source === source && it.eventId === evId);
+      let matched = selectedTtPatient || (item ? resolvePatientForTimetableItem_(item) : null);
+      if (!matched || !matched.Patient_ID) {
+        showToast('此預約未配對病人檔案，請先於上方搜尋並揀選病人');
+        return;
+      }
+      const visitDate = (item && item.date) || document.getElementById('tt-ev-date').value || fmtHKDate(new Date());
+      closeTimetableModal();
+      setLoading(true, '載入病人資料及舊病歷...');
+      try {
+        if (currentPatientId !== matched.Patient_ID || !currentPatientDetail) {
+          const res = await apiPost({ action: 'get_patient', patientId: matched.Patient_ID });
+          currentPatientId = matched.Patient_ID;
+          currentPatientDetail = res;
+        }
+      } catch (err) {
+        setLoading(false);
+        showToast(err.message);
+        return;
+      }
+      setLoading(false);
+      openClinicalNoteModal('', visitDate);
     }
 
     function arriveAndOpenPaymentFromModal() {
@@ -3861,7 +3932,24 @@
       renderBodyChartCanvas_();
     }
 
-    async function openClinicalNoteModal(noteId) {
+    function clearClinicalNoteToBlank() {
+      const p = currentPatientDetail && currentPatientDetail.patient;
+      document.getElementById('cn-followup-banner').classList.add('hidden');
+      document.getElementById('cn-region').value = 'Shoulder';
+      document.getElementById('cn-dx').value = (p && (p.Injury_Location || p.Medical_Notes)) || '';
+      document.getElementById('cn-s').value = '';
+      document.getElementById('cn-o').value = '';
+      document.getElementById('cn-a').value = '';
+      document.getElementById('cn-p').value = '';
+      document.getElementById('cn-existing-chart-url').value = '';
+      bcStrokes = [];
+      bcBgImageObj = null;
+      bcHasNewDrawing = false;
+      onCnRegionChange();
+      renderBodyChartCanvas_();
+    }
+
+    async function openClinicalNoteModal(noteId, presetDate) {
       if (!currentPatientId || !currentPatientDetail) {
         showToast('請先開啟一位病人檔案');
         return;
@@ -3874,11 +3962,16 @@
       if (noteId && Array.isArray(currentPatientDetail.notes)) {
         existing = currentPatientDetail.notes.find(n => n.Note_ID === noteId) || null;
       }
+      const latestPrev = (!existing && Array.isArray(currentPatientDetail.notes) && currentPatientDetail.notes.length > 0)
+        ? currentPatientDetail.notes[0]
+        : null;
 
       bcStrokes = [];
       bcBgImageObj = null;
       bcHasNewDrawing = false;
       setBodyChartTool('#ef4444');
+      const fuBanner = document.getElementById('cn-followup-banner');
+      if (fuBanner) fuBanner.classList.add('hidden');
 
       if (existing) {
         document.getElementById('modal-cn-title').textContent = `🩺 編輯臨床病歷 · ${existing.Note_ID}`;
@@ -3910,10 +4003,48 @@
             }
           } catch (e) {}
         }
+      } else if (latestPrev) {
+        // 覆診：100% 複製上一次病歷內容（包括 Special Tests 及 Body Chart）
+        document.getElementById('modal-cn-title').textContent = '🩺 新增覆診病歷 (已帶入上次 SOAP)';
+        document.getElementById('cn-id').value = '';
+        document.getElementById('cn-date').value = presetDate || fmtHKDate(new Date());
+        document.getElementById('cn-region').value = latestPrev.Body_Region || 'General / Other';
+        document.getElementById('cn-dx').value = latestPrev.Diagnosis_Tags || '';
+        document.getElementById('cn-s').value = latestPrev.Subjective || '';
+        document.getElementById('cn-o').value = latestPrev.Objective || '';
+        document.getElementById('cn-a').value = latestPrev.Assessment || '';
+        document.getElementById('cn-p').value = latestPrev.Plan || '';
+        document.getElementById('cn-existing-chart-url').value = '';
+
+        let parsedSt = [];
+        try { if (latestPrev.Special_Tests_JSON) parsedSt = JSON.parse(latestPrev.Special_Tests_JSON); } catch (e) {}
+        onCnRegionChange(parsedSt);
+
+        if (fuBanner) {
+          document.getElementById('cn-followup-banner-text').textContent =
+            `📋 已 100% 複製上次病歷（${latestPrev.Visit_Date || ''} · ${latestPrev.Body_Region || ''}），直接修改再儲存即可`;
+          fuBanner.classList.remove('hidden');
+        }
+
+        renderBodyChartCanvas_();
+        if (latestPrev.Body_Chart_URL) {
+          try {
+            const imgRes = await apiPost({ action: 'get_body_chart_image', fileUrl: latestPrev.Body_Chart_URL });
+            if (imgRes && imgRes.dataUri) {
+              const img = new Image();
+              img.onload = () => {
+                bcBgImageObj = img;
+                bcHasNewDrawing = true; // 儲存時自動另存獨立新檔，不會覆蓋舊病歷圖
+                renderBodyChartCanvas_();
+              };
+              img.src = imgRes.dataUri;
+            }
+          } catch (e) {}
+        }
       } else {
         document.getElementById('modal-cn-title').textContent = '🩺 新增臨床病歷 (SOAP + Body Chart)';
         document.getElementById('cn-id').value = '';
-        document.getElementById('cn-date').value = fmtHKDate(new Date());
+        document.getElementById('cn-date').value = presetDate || fmtHKDate(new Date());
         document.getElementById('cn-region').value = 'Shoulder';
         document.getElementById('cn-dx').value = (p && (p.Injury_Location || p.Medical_Notes)) || '';
         document.getElementById('cn-s').value = '';
