@@ -733,9 +733,12 @@
           <label class="block text-xs font-semibold text-slate-600 mb-1.5">服務項目 (Service)</label>
           <div id="tx-service-buttons" class="flex flex-wrap gap-2"></div>
           <input type="hidden" id="tx-service-name" value="Physiotherapy consultation and treatment" />
-          <input type="hidden" id="tx-orig-fee" value="900" />
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">原價 (Original Fee $)</label>
+            <input id="tx-orig-fee" type="number" step="1" min="0" value="900" oninput="onOrigFeeChange()" class="w-full px-3 py-2 border border-slate-300 rounded-xl bg-white text-sm font-semibold" />
+          </div>
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">折扣優惠 (Discount)</label>
             <select id="tx-discount-select" onchange="onDiscountDropdownChange()" class="w-full px-3 py-2 border border-slate-300 rounded-xl bg-white text-sm"></select>
@@ -756,17 +759,8 @@
             </div>
             <div>
               <label class="block text-[11px] font-medium text-slate-600 mb-1">Extra 金額 ($)</label>
-              <input id="tx-extra-amount" type="number" step="1" min="0" value="0" oninput="recalcTxPreview()" class="w-full px-3 py-1.5 border border-slate-300 rounded-xl bg-white text-xs font-semibold" />
+              <input id="tx-extra-amount" type="number" step="1" min="0" value="0" oninput="onExtraAmountChange()" class="w-full px-3 py-1.5 border border-slate-300 rounded-xl bg-white text-xs font-semibold" />
             </div>
-          </div>
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">客人實付總額 (Patient Price $)</label>
-            <input id="tx-patient-price" type="number" step="1" min="0" oninput="onPatientPriceManualChange()" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-bold brand-text" />
-          </div>
-          <div class="flex flex-col justify-end">
-            <div class="text-[11px] text-slate-500">正價 − 折扣 + 客付 Exercise (+$150) + Extra 金額（亦可手動輸入實收）</div>
           </div>
         </div>
         <div class="grid grid-cols-3 gap-2 pt-1">
@@ -779,6 +773,15 @@
           <button type="button" id="btn-toggle-coach" onclick="toggleTxFlag('coach')" class="opt-btn opt-btn-sky py-2 px-2 rounded-xl text-xs text-center cursor-pointer">
             🏋️ 教練費 (-$120)
           </button>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">客人實付總額 (Patient Price $)</label>
+            <input id="tx-patient-price" type="number" step="1" min="0" oninput="onPatientPriceManualChange()" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-bold brand-text" />
+          </div>
+          <div class="flex flex-col justify-end">
+            <div class="text-[11px] text-slate-500">原價 − 折扣 + 客付 Exercise (+$150) + Extra 金額（亦可手動輸入實收）</div>
+          </div>
         </div>
         <div class="bg-sky-50/70 border border-sky-200 rounded-xl p-3.5 text-xs space-y-1.5">
           <div class="flex justify-between"><span>客人實收 (Net Fee)：</span><span id="prev-net" class="font-bold brand-text">$900</span></div>
@@ -2696,6 +2699,16 @@
       document.getElementById('btn-toggle-ex').classList.toggle('active', txHasExercise);
       document.getElementById('btn-toggle-sw').classList.toggle('active', txUseSw);
       document.getElementById('btn-toggle-coach').classList.toggle('active', txUseCoach);
+    }
+
+    function onOrigFeeChange() {
+      txManualPriceMode = false;
+      recalcTxPreview();
+    }
+
+    function onExtraAmountChange() {
+      txManualPriceMode = false;
+      recalcTxPreview();
     }
 
     function onPatientPriceManualChange() {
