@@ -152,7 +152,7 @@
     <div class="max-w-2xl mx-auto space-y-5">
       <div class="brand-card rounded-2xl p-6 text-center space-y-2">
         <img id="pf-logo" src="https://kartiklung.github.io/The-Lost-and-Found-Clinic/big%20logo.jpeg" alt="悠也治療中心 The Lost and Found Clinic" class="h-20 mx-auto object-contain" />
-        <h1 id="pf-title" class="text-2xl sm:text-3xl font-extrabold brand-text tracking-tight">新朋友問卷</h1>
+        <h1 id="pf-title" class="text-2xl sm:text-3xl font-extrabold text-sky-600 underline decoration-sky-400 decoration-2 underline-offset-8 tracking-tight">新朋友問卷</h1>
         <p id="pf-subtitle" class="hidden text-xs text-slate-500"></p>
       </div>
 
@@ -167,10 +167,14 @@
 
         <!-- 視像醫生專屬：首選時間 -->
         <div id="pf-teledoc-slot-section" class="hidden bg-teal-50/60 border border-teal-200 rounded-xl p-4 space-y-3">
-          <div class="font-bold text-teal-900 text-sm">🩺 視像醫生預約首選時間</div>
-          <div class="text-xs text-teal-800 leading-relaxed">
-            診症時間：星期一至六 09:00–13:30、15:45–21:00（星期日及公眾假期休息）。<br />
-            所選時段只屬首選時間，最終需待與醫生確認後作實，確認後會再發送視像連結及付款詳情。
+          <div class="font-bold text-teal-900 text-sm">🩺 視像醫生資訊及首選預約時間</div>
+          <div class="bg-white/85 border border-teal-200 rounded-xl p-3.5 text-xs text-slate-700 space-y-1.5 leading-relaxed">
+            <div class="flex flex-wrap gap-x-4 gap-y-1">
+              <span>💰 <strong>基本視像醫生收費：</strong><span class="text-teal-800 font-bold">$400</span></span>
+              <span>📄 <strong>需要填 Claim form：</strong><span class="text-teal-800 font-bold">+$300</span></span>
+            </div>
+            <div>🕒 <strong>營業時間：</strong>星期一至六 09:00–13:30、15:45–21:00（星期日及公眾假期休息）</div>
+            <div class="text-[11px] text-slate-500 pt-0.5">※ 所選時段只屬首選時間，最終需待與醫生確認後作實，確認後會再發送視像連結及付款詳情。</div>
           </div>
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
             <div>
@@ -213,7 +217,7 @@
             <div>
               <label class="block text-xs font-semibold text-slate-600 mb-1">稱謂 (Title) *</label>
               <select id="pf-title-sel" required class="w-full px-3 py-2 border border-slate-300 rounded-xl bg-white">
-                <option value="">-- 請選擇 --</option>
+                <option value="">必填：請選擇</option>
                 <option value="Mr">Mr</option>
                 <option value="Ms">Ms</option>
                 <option value="Mrs">Mrs</option>
@@ -223,11 +227,13 @@
             </div>
             <div>
               <label class="block text-xs font-semibold text-slate-600 mb-1">英文全名 (English Name) *</label>
-              <input id="pf-en" type="text" required placeholder="e.g. Chan Tai Man" class="w-full px-3 py-2 border border-slate-300 rounded-xl" />
+              <input id="pf-en" type="text" required placeholder="必填：只限英文 (e.g. Chan Tai Man)" class="w-full px-3 py-2 border border-slate-300 rounded-xl" />
+              <div id="pf-en-hint" class="hidden text-[11px] font-semibold text-red-600 mt-1"></div>
             </div>
             <div>
               <label class="block text-xs font-semibold text-slate-600 mb-1">中文姓名 (Chinese Name)</label>
-              <input id="pf-zh" type="text" placeholder="例如：陳大文" class="w-full px-3 py-2 border border-slate-300 rounded-xl" />
+              <input id="pf-zh" type="text" placeholder="只限中文（選填，例如：陳大文）" class="w-full px-3 py-2 border border-slate-300 rounded-xl" />
+              <div id="pf-zh-hint" class="hidden text-[11px] font-semibold text-red-600 mt-1"></div>
             </div>
           </div>
 
@@ -244,7 +250,7 @@
             <div>
               <label class="block text-xs font-semibold text-slate-600 mb-1">性別 (Gender) *</label>
               <select id="pf-gender" required class="w-full px-3 py-2 border border-slate-300 rounded-xl bg-white">
-                <option value="">-- 請選擇 --</option>
+                <option value="">必填：請選擇</option>
                 <option value="男">男</option>
                 <option value="女">女</option>
               </select>
@@ -254,13 +260,14 @@
               <div class="flex items-center gap-1.5">
                 <input id="pf-hkid-p1" type="text" maxlength="1" required placeholder="A" autocomplete="off"
                   class="w-11 px-2 py-2 border border-slate-300 rounded-xl uppercase text-center font-mono font-bold" />
-                <input id="pf-hkid-p2" type="text" maxlength="6" inputmode="numeric" required placeholder="123456" autocomplete="off"
+                <input id="pf-hkid-p2" type="text" maxlength="6" inputmode="numeric" required placeholder="必填6位" autocomplete="off"
                   class="flex-1 min-w-0 px-2.5 py-2 border border-slate-300 rounded-xl text-center font-mono font-bold tracking-wider" />
                 <span class="text-slate-500 font-bold">(</span>
                 <input id="pf-hkid-p3" type="text" maxlength="1" required placeholder="7" autocomplete="off"
                   class="w-10 px-2 py-2 border border-slate-300 rounded-xl uppercase text-center font-mono font-bold" />
                 <span class="text-slate-500 font-bold">)</span>
               </div>
+              <div id="pf-hkid-hint" class="hidden text-[11px] font-semibold text-red-600 mt-1"></div>
               <input type="hidden" id="pf-hkid" value="" />
             </div>
           </div>
@@ -268,11 +275,12 @@
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label class="block text-xs font-semibold text-slate-600 mb-1">聯絡電話 (WhatsApp) *</label>
-              <input id="pf-phone" type="tel" inputmode="numeric" required placeholder="只輸入數字，例如 91234567" class="w-full px-3 py-2 border border-slate-300 rounded-xl" />
+              <input id="pf-phone" type="tel" maxlength="8" inputmode="numeric" required placeholder="必填：8位數字 (例如 91234567)" class="w-full px-3 py-2 border border-slate-300 rounded-xl" />
+              <div id="pf-phone-hint" class="hidden text-[11px] font-semibold text-red-600 mt-1"></div>
             </div>
             <div>
               <label class="block text-xs font-semibold text-slate-600 mb-1">電郵地址 (Email) *</label>
-              <input id="pf-email" type="email" required placeholder="example@email.com" class="w-full px-3 py-2 border border-slate-300 rounded-xl" />
+              <input id="pf-email" type="email" required placeholder="必填：example@email.com" class="w-full px-3 py-2 border border-slate-300 rounded-xl" />
             </div>
           </div>
 
@@ -284,11 +292,12 @@
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label class="block text-xs font-semibold text-slate-600 mb-1">緊急聯絡人電話 *</label>
-              <input id="pf-ec-phone" type="tel" inputmode="numeric" required placeholder="只輸入數字" class="w-full px-3 py-2 border border-slate-300 rounded-xl" />
+              <input id="pf-ec-phone" type="tel" maxlength="8" inputmode="numeric" required placeholder="必填：8位數字" class="w-full px-3 py-2 border border-slate-300 rounded-xl" />
+              <div id="pf-ec-phone-hint" class="hidden text-[11px] font-semibold text-red-600 mt-1"></div>
             </div>
             <div>
               <label class="block text-xs font-semibold text-slate-600 mb-1">緊急聯絡人關係 *</label>
-              <input id="pf-ec-rel" type="text" required placeholder="例如：配偶 / 父母 / 朋友" class="w-full px-3 py-2 border border-slate-300 rounded-xl" />
+              <input id="pf-ec-rel" type="text" required placeholder="必填：例如配偶 / 父母 / 朋友" class="w-full px-3 py-2 border border-slate-300 rounded-xl" />
             </div>
           </div>
 
@@ -310,7 +319,7 @@
           <div id="pf-injury-section" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label class="block text-xs font-semibold text-slate-600 mb-1">傷患位置 (Injury Location) *</label>
-              <input id="pf-injury" type="text" required placeholder="例如：右腳踝扭傷 / 左肩痛" class="w-full px-3 py-2 border border-slate-300 rounded-xl" />
+              <input id="pf-injury" type="text" required placeholder="必填：例如右腳踝扭傷 / 左肩痛" class="w-full px-3 py-2 border border-slate-300 rounded-xl" />
             </div>
             <div id="pf-injury-date-wrap">
               <label class="block text-xs font-semibold text-slate-600 mb-1">受傷日子 (Injury Date) *</label>
@@ -334,7 +343,7 @@
               </div>
               <div id="pf-td-ins-wrap" class="hidden">
                 <label class="block text-xs font-semibold text-slate-600 mb-1">請列明保險公司 *</label>
-                <input id="pf-ins" type="text" placeholder="例如：AIA / Prudential / Bupa" class="w-full px-3 py-2 border border-slate-300 rounded-xl" />
+                <input id="pf-ins" type="text" placeholder="必填：例如 AIA / Prudential / Bupa" class="w-full px-3 py-2 border border-slate-300 rounded-xl" />
               </div>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -342,7 +351,7 @@
                 <label class="block text-xs font-semibold text-slate-600 mb-1">需不需要藥物？</label>
                 <select id="pf-need-med" class="w-full px-3 py-2 border border-slate-300 rounded-xl bg-white">
                   <option value="不需要">不需要</option>
-                  <option value="需要">需要</option>
+                  <option value="需要（由醫生報價）">需要（由醫生報價）</option>
                 </select>
               </div>
               <div>
@@ -371,7 +380,7 @@
               <div>
                 <label class="block text-xs font-bold text-amber-950 mb-1">體內有否心臟起搏器 (Pacemaker)？ *</label>
                 <select id="pf-pace" required class="w-full px-3 py-2 border-2 border-amber-300 rounded-xl bg-white font-semibold focus:border-amber-500 outline-none">
-                  <option value="">-- 請選擇 --</option>
+                  <option value="">必填：請選擇</option>
                   <option value="No">沒有 (No)</option>
                   <option value="Yes">有 (Yes)</option>
                 </select>
@@ -379,7 +388,7 @@
               <div>
                 <label class="block text-xs font-bold text-amber-950 mb-1">體內有否金屬植入物 (Metal Implants)？ *</label>
                 <select id="pf-metal" required class="w-full px-3 py-2 border-2 border-amber-300 rounded-xl bg-white font-semibold focus:border-amber-500 outline-none">
-                  <option value="">-- 請選擇 --</option>
+                  <option value="">必填：請選擇</option>
                   <option value="No">沒有 (No)</option>
                   <option value="Yes">有 (Yes)</option>
                 </select>
@@ -1794,10 +1803,8 @@
       try {
         await apiPost({ action: 'delete_patient', patientId });
         showToast('已刪除病人檔案');
-        currentPatients = currentPatients.filter(p => p.Patient_ID !== patientId);
-        renderFollowupBanner(currentPatients);
-        renderPatientsTable(currentPatients);
         if (currentPatientId === patientId) showPatientList();
+        await refreshAllPatients();
       } catch (err) {
         showToast(err.message);
       } finally {
@@ -4550,12 +4557,24 @@
       if (!formEl || formEl.dataset.validatorsBound === '1') return;
       formEl.dataset.validatorsBound = '1';
 
+      const showFieldRedHint_ = (hintId, msg) => {
+        const el = document.getElementById(hintId);
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.remove('hidden');
+        clearTimeout(el._t);
+        el._t = setTimeout(() => el.classList.add('hidden'), 3200);
+      };
+
       // 英文全名：只能填英文、空格及常見英文標點
       const enInp = document.getElementById('pf-en');
       if (enInp) {
         enInp.addEventListener('input', () => {
           const cleaned = enInp.value.replace(/[^A-Za-z\s\-'.]/g, '');
-          if (enInp.value !== cleaned) enInp.value = cleaned;
+          if (enInp.value !== cleaned) {
+            enInp.value = cleaned;
+            showFieldRedHint_('pf-en-hint', '⚠️ 呢格只可以輸入英文字母');
+          }
         });
       }
 
@@ -4565,42 +4584,58 @@
         let zhComposing = false;
         const cleanZh = () => {
           const cleaned = zhInp.value.replace(/[^\u4e00-\u9fff\u3400-\u4dbf]/g, '');
-          if (zhInp.value !== cleaned) zhInp.value = cleaned;
+          if (zhInp.value !== cleaned) {
+            zhInp.value = cleaned;
+            showFieldRedHint_('pf-zh-hint', '⚠️ 呢格只可以輸入中文字');
+          }
         };
         zhInp.addEventListener('compositionstart', () => { zhComposing = true; });
         zhInp.addEventListener('compositionend', () => { zhComposing = false; cleanZh(); });
         zhInp.addEventListener('input', () => { if (!zhComposing) cleanZh(); });
       }
 
-      // 聯絡電話 & 緊急聯絡人電話：只能打數字
+      // 聯絡電話 & 緊急聯絡人電話：只能打數字，最多 8 位
       ['pf-phone', 'pf-ec-phone'].forEach(id => {
         const el = document.getElementById(id);
         if (!el) return;
         el.addEventListener('input', () => {
-          const cleaned = el.value.replace(/\D/g, '');
-          if (el.value !== cleaned) el.value = cleaned;
+          const raw = el.value;
+          const digits = raw.replace(/\D/g, '');
+          const sliced = digits.slice(0, 8);
+          if (raw !== digits) {
+            showFieldRedHint_(id + '-hint', '⚠️ 只可以輸入數字（8位香港電話號碼）');
+          } else if (digits.length > 8) {
+            showFieldRedHint_(id + '-hint', '⚠️ 電話號碼最多只可輸入 8 位數字');
+          }
+          if (el.value !== sliced) el.value = sliced;
         });
       });
 
-      // 香港身份證 3 格自動跳格
+      // 香港身份證 3 格自動跳格 + 紅字提示
       const h1 = document.getElementById('pf-hkid-p1');
       const h2 = document.getElementById('pf-hkid-p2');
       const h3 = document.getElementById('pf-hkid-p3');
       if (h1 && h2 && h3) {
         h1.addEventListener('input', () => {
-          const v = h1.value.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 1);
+          const raw = h1.value.toUpperCase();
+          const v = raw.replace(/[^A-Z]/g, '').slice(0, 1);
+          if (raw && raw !== v) showFieldRedHint_('pf-hkid-hint', '⚠️ 第1格只可以輸入1個英文字母 (A-Z)');
           h1.value = v;
           syncPfHkidHidden_();
           if (v.length === 1) h2.focus();
         });
         h2.addEventListener('input', () => {
-          const v = h2.value.replace(/\D/g, '').slice(0, 6);
+          const raw = h2.value;
+          const v = raw.replace(/\D/g, '').slice(0, 6);
+          if (raw && raw !== v) showFieldRedHint_('pf-hkid-hint', '⚠️ 中間格只可以輸入6位數字');
           h2.value = v;
           syncPfHkidHidden_();
           if (v.length === 6) h3.focus();
         });
         h3.addEventListener('input', () => {
-          const v = h3.value.toUpperCase().replace(/[^0-9A]/g, '').slice(0, 1);
+          const raw = h3.value.toUpperCase();
+          const v = raw.replace(/[^0-9A]/g, '').slice(0, 1);
+          if (raw && raw !== v) showFieldRedHint_('pf-hkid-hint', '⚠️ 括號格只可以輸入數字或字母 A');
           h3.value = v;
           syncPfHkidHidden_();
         });
