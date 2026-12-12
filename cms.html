@@ -214,7 +214,7 @@
         <div class="space-y-3">
           <div class="font-bold brand-text text-xs uppercase tracking-wider border-b border-slate-100 pb-1.5">個人資料 Personal Information</div>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div>
+            <div id="pf-title-wrap">
               <label class="block text-xs font-semibold text-slate-600 mb-1">稱謂 (Title) *</label>
               <select id="pf-title-sel" required class="w-full px-3 py-2 border border-slate-300 rounded-xl bg-white">
                 <option value="">必填：請選擇</option>
@@ -272,10 +272,10 @@
             </div>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div id="pf-contact-row" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label class="block text-xs font-semibold text-slate-600 mb-1">聯絡電話 (WhatsApp) *</label>
-              <input id="pf-phone" type="tel" maxlength="8" inputmode="numeric" required placeholder="必填：8位數字 (例如 91234567)" class="w-full px-3 py-2 border border-slate-300 rounded-xl" />
+              <input id="pf-phone" type="tel" inputmode="numeric" required placeholder="必填：8位數字 (例如 91234567)" class="w-full px-3 py-2 border border-slate-300 rounded-xl" />
               <div id="pf-phone-hint" class="hidden text-[11px] font-semibold text-red-600 mt-1"></div>
             </div>
             <div>
@@ -284,15 +284,15 @@
             </div>
           </div>
 
-          <div>
+          <div id="pf-address-wrap">
             <label id="pf-address-label" class="block text-xs font-semibold text-slate-600 mb-1">住址 (Address)</label>
             <input id="pf-address" type="text" placeholder="請填寫香港住址（選填）" class="w-full px-3 py-2 border border-slate-300 rounded-xl" />
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div id="pf-ec-row" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label class="block text-xs font-semibold text-slate-600 mb-1">緊急聯絡人電話 *</label>
-              <input id="pf-ec-phone" type="tel" maxlength="8" inputmode="numeric" required placeholder="必填：8位數字" class="w-full px-3 py-2 border border-slate-300 rounded-xl" />
+              <input id="pf-ec-phone" type="tel" inputmode="numeric" required placeholder="必填：8位數字" class="w-full px-3 py-2 border border-slate-300 rounded-xl" />
               <div id="pf-ec-phone-hint" class="hidden text-[11px] font-semibold text-red-600 mt-1"></div>
             </div>
             <div>
@@ -301,7 +301,7 @@
             </div>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div id="pf-pref-ref-row" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label class="block text-xs font-semibold text-slate-600 mb-1">慣稱／花名 (Preferred Name)</label>
               <input id="pf-pref" type="text" placeholder="我可以點稱呼你？" class="w-full px-3 py-2 border border-slate-300 rounded-xl" />
@@ -1511,14 +1511,27 @@
         }
       } catch (e) {}
 
+      // 先從快取即時畫出上次 Timetable，再與 get_bootstrap 並行同步，載入速度加快一倍
       try {
-        const boot = await apiPost({ action: 'get_bootstrap' });
-        try { sessionStorage.setItem(BOOT_CACHE_KEY, JSON.stringify(boot)); } catch (e) {}
-        applyBootstrapData(boot);
-      } catch (err) {
-        if (!restoredFromCache) showLoginView();
-      }
-      await loadTimetable();
+        const ttCached = sessionStorage.getItem('TLFC_CMS_TT_CACHE_V1');
+        if (ttCached) {
+          const parsedTt = JSON.parse(ttCached);
+          if (parsedTt && Array.isArray(parsedTt.items)) {
+            ttItems = parsedTt.items;
+            renderTimetableGrid_();
+          }
+        }
+      } catch (e) {}
+
+      await Promise.all([
+        apiPost({ action: 'get_bootstrap' }).then(boot => {
+          try { sessionStorage.setItem(BOOT_CACHE_KEY, JSON.stringify(boot)); } catch (e) {}
+          applyBootstrapData(boot);
+        }).catch(() => {
+          if (!restoredFromCache) showLoginView();
+        }),
+        loadTimetable()
+      ]);
     });
 
     function applyBootstrapData(boot) {
@@ -2285,6 +2298,7 @@
           endDate: range.endStr
         });
         ttItems = res.items || [];
+        try { sessionStorage.setItem('TLFC_CMS_TT_CACHE_V1', JSON.stringify({ items: ttItems })); } catch (e) {}
         if (res.calendarColors) ttCalendarColors = Object.assign({}, ttCalendarColors, res.calendarColors);
         const warnEl = document.getElementById('tt-warnings');
         if (warnEl) {
@@ -4471,6 +4485,16 @@
       document.getElementById('pf-intake-ins-wrap').classList.add('hidden');
       document.getElementById('pf-injury-section').classList.toggle('hidden', !isTd);
       document.getElementById('pf-injury').required = isTd;
+
+      // 視像醫生預約表格（新客及舊客通用）只保留指定 13 項欄位，隱藏非醫生所需欄位
+      ['pf-title-wrap', 'pf-contact-row', 'pf-address-wrap', 'pf-ec-row', 'pf-pref-ref-row', 'pf-safety-row'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.toggle('hidden', isTd);
+      });
+      ['pf-title-sel', 'pf-phone', 'pf-email', 'pf-ec-phone', 'pf-ec-rel', 'pf-pace', 'pf-metal'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.required = !isTd;
+      });
       const healthHeading = document.getElementById('pf-health-heading');
       if (healthHeading) {
         healthHeading.textContent = isTd ? '傷患及健康狀況 Injury & Health' : '健康與安全評估 Health & Safety';
@@ -4827,7 +4851,7 @@
         document.getElementById('pf-hkid-p1').focus();
         return;
       }
-      if (!paceVal || !metalVal) {
+      if (!isTd && (!paceVal || !metalVal)) {
         errEl.textContent = '請選擇體內有否心臟起搏器及金屬植入物（必填）。';
         errEl.classList.remove('hidden');
         return;
