@@ -122,6 +122,19 @@
     .tt-draft-resize-handle:hover {
       background: rgba(255, 255, 255, 0.35);
     }
+    .body-chart-canvas {
+      touch-action: none;
+      cursor: crosshair;
+      background: #ffffff;
+      border-radius: 12px;
+      border: 1.5px solid #cbd5e1;
+      max-width: 100%;
+      height: auto;
+      display: block;
+    }
+    .st-btn-nt { background: #f1f5f9; color: #64748b; border-color: #cbd5e1; }
+    .st-btn-neg { background: #ecfdf5; color: #047857; border-color: #6ee7b7; }
+    .st-btn-pos { background: #fef2f2; color: #b91c1c; border-color: #fca5a5; }
   </style>
 </head>
 <body class="min-h-screen">
@@ -838,6 +851,144 @@
           <button type="button" onclick="savePricingConfigFromModal()" class="px-5 py-2 brand-bg brand-bg-hover text-white rounded-xl font-semibold cursor-pointer">儲存設定</button>
         </div>
       </div>
+    </div>
+  </div>
+
+  <!-- ================= 臨床病歷 (Clinical Notes SOAP + Body Chart) 彈窗 ================= -->
+  <div id="modal-clinical-note" class="fixed inset-0 bg-slate-900/55 hidden items-center justify-center p-3 sm:p-4 z-50">
+    <div class="bg-white rounded-2xl max-w-5xl w-full p-5 sm:p-6 max-h-[94vh] overflow-y-auto space-y-4 border border-sky-100 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div>
+          <h3 id="modal-cn-title" class="text-lg font-bold brand-text">🩺 新增臨床病歷 (SOAP + Body Chart)</h3>
+          <div id="modal-cn-patient-label" class="text-xs text-slate-500 mt-0.5"></div>
+        </div>
+        <button type="button" onclick="closeClinicalNoteModal()" class="text-slate-400 hover:text-slate-700 text-2xl leading-none cursor-pointer">&times;</button>
+      </div>
+
+      <form id="form-clinical-note" onsubmit="submitClinicalNote(event)" class="space-y-4 text-sm">
+        <input type="hidden" id="cn-id" value="" />
+        <input type="hidden" id="cn-existing-chart-url" value="" />
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">就診日期 (Visit Date) *</label>
+            <input id="cn-date" type="date" required class="w-full px-3 py-2 border border-slate-300 rounded-xl bg-white" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">關節部位 (Body Region)</label>
+            <select id="cn-region" onchange="onCnRegionChange()" class="w-full px-3 py-2 border border-slate-300 rounded-xl bg-white font-semibold brand-text">
+              <option value="Cervical Spine">Cervical Spine (頸椎)</option>
+              <option value="Lumbar Spine & SIJ">Lumbar Spine &amp; SIJ (腰椎 / 骶髂關節)</option>
+              <option value="Shoulder">Shoulder (肩關節)</option>
+              <option value="Elbow / Wrist / Hand">Elbow / Wrist / Hand (手肘 / 手腕)</option>
+              <option value="Hip">Hip (髖關節)</option>
+              <option value="Knee">Knee (膝關節)</option>
+              <option value="Ankle & Foot">Ankle &amp; Foot (足踝)</option>
+              <option value="General / Other">General / Other (其他)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">診斷 / 標籤 (Diagnosis Tags)</label>
+            <input id="cn-dx" type="text" placeholder="例如：R ATFL sprain / Subacromial impingement" class="w-full px-3 py-2 border border-slate-300 rounded-xl" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+          <!-- 左側：SOAP 文字與 Special Tests -->
+          <div class="lg:col-span-7 space-y-4">
+            <!-- S: Subjective -->
+            <div class="bg-sky-50/40 border border-sky-100 rounded-xl p-3.5 space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="font-bold brand-text text-xs uppercase tracking-wider">S · Subjective Assessment</span>
+                <button type="button" onclick="applySubjectiveTemplate()" class="px-2.5 py-1 bg-white border border-sky-200 hover:bg-sky-50 text-[#163a70] rounded-lg text-[11px] font-semibold cursor-pointer">📋 套用通用 S 範本</button>
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
+                <span class="text-slate-500 font-semibold">Red Flags 快速標記：</span>
+                <button type="button" onclick="appendToTextarea('cn-s', 'Red Flags: NAD (No night pain, weight loss, B&B, saddle anaesthesia, 5Ds 3Ns)')" class="px-2 py-0.5 bg-emerald-50 text-emerald-800 border border-emerald-200 rounded-md hover:bg-emerald-100 cursor-pointer">✓ Red Flags NAD</button>
+                <button type="button" onclick="appendToTextarea('cn-s', 'VAS: /10 (Rest: /10, Activity: /10)')" class="px-2 py-0.5 bg-white text-slate-700 border border-slate-200 rounded-md hover:bg-slate-50 cursor-pointer">+ VAS 評分</button>
+                <button type="button" onclick="appendToTextarea('cn-s', '24h: AM stiffness (-), Night pain (-)')" class="px-2 py-0.5 bg-white text-slate-700 border border-slate-200 rounded-md hover:bg-slate-50 cursor-pointer">+ 24h Behaviour</button>
+              </div>
+              <textarea id="cn-s" rows="4" placeholder="C/O, HPI, MOI, VAS, Agg/Ease, 24h behaviour, Red flags, PMH..." class="w-full px-3 py-2 border border-slate-300 rounded-xl bg-white text-xs leading-relaxed"></textarea>
+            </div>
+
+            <!-- O: Objective + Special Tests -->
+            <div class="bg-sky-50/40 border border-sky-100 rounded-xl p-3.5 space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="font-bold brand-text text-xs uppercase tracking-wider">O · Objective Assessment &amp; Special Tests</span>
+                <button type="button" onclick="applyObjectiveTemplate()" class="px-2.5 py-1 bg-white border border-sky-200 hover:bg-sky-50 text-[#163a70] rounded-lg text-[11px] font-semibold cursor-pointer">📋 套用該關節 O 範本</button>
+              </div>
+              <textarea id="cn-o" rows="4" placeholder="Obs, AROM/PROM, MMT, Palpation, Neuro..." class="w-full px-3 py-2 border border-slate-300 rounded-xl bg-white text-xs leading-relaxed"></textarea>
+
+              <div class="pt-1">
+                <div class="text-[11px] font-bold text-slate-600 mb-1.5">Special Tests（點擊切換：NT → (-) → (+)）</div>
+                <div id="cn-special-tests-list" class="grid grid-cols-1 sm:grid-cols-2 gap-1.5"></div>
+              </div>
+            </div>
+
+            <!-- A & P -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1.5">
+                <label class="block font-bold brand-text text-xs uppercase tracking-wider">A · Assessment</label>
+                <textarea id="cn-a" rows="4" placeholder="Clinical impression, contributing factors, prognosis..." class="w-full px-3 py-2 border border-slate-300 rounded-xl bg-white text-xs leading-relaxed"></textarea>
+              </div>
+              <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1.5">
+                <label class="block font-bold brand-text text-xs uppercase tracking-wider">P · Plan &amp; Treatment</label>
+                <div class="flex flex-wrap gap-1 text-[10px]">
+                  <button type="button" onclick="appendToTextarea('cn-p', '• Manual Therapy (Mob/Manip)')" class="px-1.5 py-0.5 bg-white border border-slate-300 rounded hover:bg-sky-50 cursor-pointer">+ Manual</button>
+                  <button type="button" onclick="appendToTextarea('cn-p', '• Soft Tissue Release / Dry Needling')" class="px-1.5 py-0.5 bg-white border border-slate-300 rounded hover:bg-sky-50 cursor-pointer">+ STR/DN</button>
+                  <button type="button" onclick="appendToTextarea('cn-p', '• Shockwave Therapy')" class="px-1.5 py-0.5 bg-white border border-slate-300 rounded hover:bg-sky-50 cursor-pointer">+ SW</button>
+                  <button type="button" onclick="appendToTextarea('cn-p', '• Taping')" class="px-1.5 py-0.5 bg-white border border-slate-300 rounded hover:bg-sky-50 cursor-pointer">+ Tape</button>
+                  <button type="button" onclick="appendToTextarea('cn-p', '• Therapeutic Exercise & HEP')" class="px-1.5 py-0.5 bg-white border border-slate-300 rounded hover:bg-sky-50 cursor-pointer">+ Ex/HEP</button>
+                </div>
+                <textarea id="cn-p" rows="3" placeholder="Treatment given today, HEP, Follow-up plan..." class="w-full px-3 py-2 border border-slate-300 rounded-xl bg-white text-xs leading-relaxed"></textarea>
+              </div>
+            </div>
+          </div>
+
+          <!-- 右側：Body Chart 互動繪圖板 -->
+          <div class="lg:col-span-5 bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-bold brand-text text-xs uppercase tracking-wider">🧍 Body Chart（支援滑鼠 / 手寫筆）</span>
+              <div class="flex items-center gap-1">
+                <button type="button" onclick="undoBodyChartStroke()" class="px-2 py-1 bg-white border border-slate-300 hover:bg-slate-100 rounded-lg text-[11px] font-semibold cursor-pointer">↩ 上一步</button>
+                <button type="button" onclick="clearBodyChartCanvas()" class="px-2 py-1 bg-red-50 text-red-600 border border-red-200 hover:bg-red-100 rounded-lg text-[11px] font-semibold cursor-pointer">🗑️ 清空</button>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
+              <button type="button" id="bc-tool-red" onclick="setBodyChartTool('#ef4444', false)" class="px-2.5 py-1 rounded-lg border-2 border-red-500 bg-red-50 text-red-700 font-bold cursor-pointer">🔴 痛點</button>
+              <button type="button" id="bc-tool-blue" onclick="setBodyChartTool('#2563eb', false)" class="px-2.5 py-1 rounded-lg border border-slate-300 bg-white text-blue-700 font-semibold cursor-pointer">🔵 麻痺</button>
+              <button type="button" id="bc-tool-amber" onclick="setBodyChartTool('#f59e0b', false)" class="px-2.5 py-1 rounded-lg border border-slate-300 bg-white text-amber-700 font-semibold cursor-pointer">🟡 繃緊</button>
+              <select id="bc-brush-size" onchange="bcBrushSize = Number(this.value || 4)" class="ml-auto px-2 py-1 border border-slate-300 rounded-lg bg-white text-[11px]">
+                <option value="2.5">幼筆</option>
+                <option value="4" selected>中筆</option>
+                <option value="7">粗筆</option>
+              </select>
+            </div>
+
+            <div class="flex justify-center">
+              <canvas id="cn-body-canvas" width="440" height="460" class="body-chart-canvas shadow-2xs"></canvas>
+            </div>
+            <div class="text-[11px] text-slate-400 text-center">左：正面 (Anterior) ｜ 右：背面 (Posterior) — 儲存病歷時會自動存檔至 Drive</div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap justify-end gap-2 pt-3 border-t border-slate-100">
+          <button type="button" onclick="closeClinicalNoteModal()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 rounded-xl font-medium cursor-pointer">Cancel</button>
+          <button type="submit" class="px-5 py-2 brand-bg brand-bg-hover text-white rounded-xl font-semibold cursor-pointer shadow-xs">💾 儲存臨床病歷</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= Body Chart 檢視彈窗 ================= -->
+  <div id="modal-bc-viewer" class="fixed inset-0 bg-slate-900/70 hidden items-center justify-center p-4 z-50" onclick="if(event.target===this) closeBodyChartViewer()">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-4 space-y-3 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+        <span class="font-bold brand-text text-sm">🧍 Body Chart 紀錄</span>
+        <button type="button" onclick="closeBodyChartViewer()" class="text-slate-400 hover:text-slate-700 text-xl cursor-pointer">&times;</button>
+      </div>
+      <div id="bc-viewer-body" class="flex justify-center min-h-[240px] items-center text-xs text-slate-400">載入中...</div>
     </div>
   </div>
 
@@ -1558,17 +1709,54 @@
           box.innerHTML = '<div class="text-red-500">載入預約紀錄失敗</div>';
         });
       } else if (tab === 'notes') {
+        const headerBar = `
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div class="text-xs text-slate-500">共 ${(d.notes && d.notes.length) || 0} 筆臨床病歷紀錄</div>
+            <button type="button" onclick="openClinicalNoteModal()" class="px-3.5 py-1.5 brand-bg brand-bg-hover text-white rounded-xl text-xs font-semibold cursor-pointer shadow-xs">
+              + 新增臨床病歷 (SOAP + Body Chart)
+            </button>
+          </div>
+        `;
         if (!d.notes || !d.notes.length) {
-          box.innerHTML = '<div class="text-slate-400">No clinical notes yet.</div>';
+          box.innerHTML = headerBar + '<div class="text-slate-400 py-6 text-center bg-slate-50 rounded-xl border border-dashed border-slate-200">暫未有臨床病歷紀錄，撳右上角新增第一筆 SOAP 病歷。</div>';
           return;
         }
-        box.innerHTML = d.notes.map(n => `
-          <div class="border border-slate-200 rounded-xl p-4 mb-3">
-            <div class="font-semibold brand-text">${escapeHtml(n.Visit_Date)} · ${escapeHtml(n.Diagnosis_Tags || '')}</div>
-            <div class="text-xs text-slate-600 mt-1">Assessment: ${escapeHtml(n.Assessment || '')}</div>
-            <div class="text-xs text-slate-600 mt-1">Plan: ${escapeHtml(n.Plan || '')}</div>
-          </div>
-        `).join('');
+        box.innerHTML = headerBar + d.notes.map(n => {
+          let stHtml = '';
+          if (n.Special_Tests_JSON) {
+            try {
+              const stArr = JSON.parse(n.Special_Tests_JSON);
+              const tested = (Array.isArray(stArr) ? stArr : []).filter(t => t.result === '+' || t.result === '-');
+              if (tested.length) {
+                stHtml = `<div class="flex flex-wrap gap-1.5 mt-2">${tested.map(t => {
+                  const cls = t.result === '+' ? 'bg-red-50 text-red-700 border-red-200' : 'bg-emerald-50 text-emerald-700 border-emerald-200';
+                  return `<span class="px-2 py-0.5 rounded-md border text-[11px] font-semibold ${cls}">${escapeHtml(t.name)} (${t.result})${t.note ? ': ' + escapeHtml(t.note) : ''}</span>`;
+                }).join('')}</div>`;
+              }
+            } catch (e) {}
+          }
+          return `
+            <div class="border border-sky-100 bg-white rounded-xl p-4 mb-3 space-y-2 shadow-2xs">
+              <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="font-bold brand-text">${escapeHtml(n.Visit_Date || '')}</span>
+                  ${n.Body_Region ? `<span class="px-2 py-0.5 bg-sky-100 text-[#163a70] rounded-md text-[11px] font-bold">${escapeHtml(n.Body_Region)}</span>` : ''}
+                  ${n.Diagnosis_Tags ? `<span class="text-xs font-semibold text-slate-700">${escapeHtml(n.Diagnosis_Tags)}</span>` : ''}
+                </div>
+                <div class="flex items-center gap-2">
+                  ${n.Body_Chart_URL ? `<button type="button" onclick="viewSavedBodyChart('${escapeHtml(n.Body_Chart_URL)}')" class="px-2.5 py-1 bg-sky-50 text-[#163a70] border border-sky-200 hover:bg-sky-100 rounded-lg text-[11px] font-semibold cursor-pointer">🧍 查看 Body Chart</button>` : ''}
+                  <button type="button" onclick="openClinicalNoteModal('${escapeHtml(n.Note_ID || '')}')" class="text-xs text-slate-600 hover:underline font-semibold cursor-pointer">✏️ 編輯</button>
+                  <button type="button" onclick="deleteClinicalNote('${escapeHtml(n.Note_ID || '')}')" class="text-xs text-red-500 hover:underline font-semibold cursor-pointer">刪除</button>
+                </div>
+              </div>
+              ${n.Subjective ? `<div class="text-xs text-slate-700 whitespace-pre-wrap"><strong class="brand-text">S:</strong> ${escapeHtml(n.Subjective)}</div>` : ''}
+              ${n.Objective ? `<div class="text-xs text-slate-700 whitespace-pre-wrap"><strong class="brand-text">O:</strong> ${escapeHtml(n.Objective)}</div>` : ''}
+              ${stHtml}
+              ${n.Assessment ? `<div class="text-xs text-slate-700 whitespace-pre-wrap"><strong class="brand-text">A:</strong> ${escapeHtml(n.Assessment)}</div>` : ''}
+              ${n.Plan ? `<div class="text-xs text-slate-700 whitespace-pre-wrap"><strong class="brand-text">P:</strong> ${escapeHtml(n.Plan)}</div>` : ''}
+            </div>
+          `;
+        }).join('');
       }
     }
 
@@ -3322,6 +3510,510 @@
       if (!el) return;
       navigator.clipboard.writeText(el.innerText || el.textContent || '').then(() => showToast('已複製訊息'));
     }
+    // ================= Clinical Notes (SOAP) & Body Chart 繪圖板 =================
+    const CLINICAL_TEMPLATES = {
+      'Cervical Spine': {
+        objective: 'Obs: Posture (FHP / Rounded shoulder)\nAROM: Flex / Ext / SF(L/R) / Rot(L/R)\nPalpation: Upper trap, Levator scap, Suboccipitals, C1-C7 PIVMs\nNeuro: Dermatomes (C5-T1) NAD, Myotomes 5/5, Reflexes NAD',
+        specialTests: [
+          "Spurling's Test", 'Cervical Distraction Test', 'ULTT 1 (Median)',
+          'ULTT 2 / ULTT 3', 'Sharp-Purser / Alar Ligament', 'VBI / Cervical Rotation'
+        ]
+      },
+      'Lumbar Spine & SIJ': {
+        objective: 'Obs: Posture / Gait / Pelvic tilt\nAROM: Flex / Ext / SF(L/R) / Rot(L/R)\nPalpation: Erector spinae, QL, Piriformis, L1-S1 PAIVMs\nNeuro: Dermatomes (L2-S2) NAD, Myotomes 5/5, Knee/Ankle reflexes NAD',
+        specialTests: [
+          'SLR (Straight Leg Raise)', 'Slump Test', 'Prone Instability Test',
+          "FABER (Patrick's) Test", 'SIJ Distraction / Compression', 'SIJ Thigh Thrust / Gaenslen'
+        ]
+      },
+      'Shoulder': {
+        objective: 'Obs: Scapular dyskinesis / Winging\nAROM/PROM: Flex / Abd / ER(0°/90°) / IR(HBB)\nMMT: RC (ER/IR/Abd) /5, Serratus ant, Lower trap\nPalpation: Bicipital groove, ACJ, Supraspinatus tendon',
+        specialTests: [
+          'Hawkins-Kennedy Test', "Neer's Test", 'Empty Can (Jobe) Test',
+          'Drop Arm / ER Lag Sign', 'Lift-Off / Belly Press', 'Apprehension & Relocation',
+          "O'Brien's / Speed's / Yergason", 'Cross-Body Adduction (ACJ)'
+        ]
+      },
+      'Elbow / Wrist / Hand': {
+        objective: 'Obs: Swelling / Carrying angle\nAROM/PROM: Elbow Flex/Ext, Pro/Sup; Wrist Flex/Ext, RD/UD\nStrength: Grip / Pinch strength\nPalpation: Lat/Med epicondyle, TFCC, Anatomical snuffbox',
+        specialTests: [
+          "Cozen's / Mill's / Maudsley (Tennis)", "Golfer's Elbow Test",
+          'Valgus / Varus Stress Test', "Phalen's Test (CTS)",
+          "Tinel's Sign (CTS)", "Finkelstein's Test", 'TFCC Load / Grind Test'
+        ]
+      },
+      'Hip': {
+        objective: 'Obs: Gait (Trendelenburg) / Leg length\nAROM/PROM: Flex / Ext / Abd / Add / IR / ER\nMMT: Glute med/max, Hip flexors, Adductors\nPalpation: Greater trochanter, Piriformis, Hip flexors, Adductors',
+        specialTests: [
+          'FADIR Test (FAI/Labrum)', 'FABER Test', 'Thomas Test',
+          "Ober's Test (ITB)", 'Trendelenburg Sign', 'Scour Test'
+        ]
+      },
+      'Knee': {
+        objective: 'Obs: Swelling (Sweep/Patellar tap) / Alignment\nAROM/PROM: Flex / Ext (Lag/Hyperext)\nMMT: Quads / Hamstrings / VMO\nPalpation: Joint line (Med/Lat), Patellar tendon, Pes anserinus, ITB',
+        specialTests: [
+          "Lachman's Test (ACL)", 'Anterior Drawer / Pivot Shift',
+          'Posterior Drawer / Sag Sign (PCL)', 'Valgus / Varus Stress (0°/30°)',
+          "McMurray's / Thessaly / Apley", "Clarke's / Patellar Apprehension"
+        ]
+      },
+      'Ankle & Foot': {
+        objective: 'Obs: Swelling (Fig-of-8) / Arch (Navicular drop)\nAROM/PROM: DF (Knee-to-Wall cm) / PF / Inv / Ev\nMMT: Peroneals, Tib post, Gastroc/Soleus (SL heel raise)\nPalpation: ATFL, CFL, AITFL, Deltoid, Achilles, Plantar fascia, 5th MT (Ottawa)',
+        specialTests: [
+          'Anterior Drawer Test (ATFL)', 'Talar Tilt Test (CFL)',
+          'Squeeze / ER Test (Syndesmosis)', "Thompson's Test (Achilles)",
+          'Windlass Test (Plantar Fascia)'
+        ]
+      },
+      'General / Other': {
+        objective: 'Obs:\nAROM / PROM:\nMMT:\nPalpation:',
+        specialTests: []
+      }
+    };
+
+    const GENERIC_SUBJECTIVE_TEMPLATE =
+      'C/O: \nVAS: /10 (Rest: /10, Activity: /10)\nHPI / MOI / Onset: \nAgg: \nEase: \n24h Behaviour: AM stiffness (-), Night pain (-)\nRed Flags: NAD\nPMH / Imaging: ';
+
+    let cnSpecialTestsState = [];
+    let bcStrokes = [];
+    let bcCurrentStroke = null;
+    let bcDrawing = false;
+    let bcColor = '#ef4444';
+    let bcBrushSize = 4;
+    let bcBgImageObj = null;
+    let bcHasNewDrawing = false;
+    let bcCanvasBound = false;
+
+    function appendToTextarea(elId, text) {
+      const el = document.getElementById(elId);
+      if (!el) return;
+      const cur = el.value.trim();
+      el.value = cur ? (cur + '\n' + text) : text;
+      el.focus();
+    }
+
+    function applySubjectiveTemplate() {
+      const el = document.getElementById('cn-s');
+      if (!el) return;
+      if (el.value.trim() && !confirm('要將通用 Subjective 範本附加到現有內容後面嗎？')) return;
+      el.value = el.value.trim() ? (el.value.trim() + '\n\n' + GENERIC_SUBJECTIVE_TEMPLATE) : GENERIC_SUBJECTIVE_TEMPLATE;
+    }
+
+    function applyObjectiveTemplate() {
+      const region = document.getElementById('cn-region').value || 'General / Other';
+      const tpl = (CLINICAL_TEMPLATES[region] && CLINICAL_TEMPLATES[region].objective) || '';
+      const el = document.getElementById('cn-o');
+      if (!el || !tpl) return;
+      if (el.value.trim() && !confirm(`要將「${region}」Objective 範本附加到現有內容後面嗎？`)) return;
+      el.value = el.value.trim() ? (el.value.trim() + '\n\n' + tpl) : tpl;
+    }
+
+    function onCnRegionChange(presetTests) {
+      const region = document.getElementById('cn-region').value || 'General / Other';
+      const tpl = CLINICAL_TEMPLATES[region] || CLINICAL_TEMPLATES['General / Other'];
+      if (Array.isArray(presetTests) && presetTests.length) {
+        cnSpecialTestsState = presetTests.map(t => ({
+          name: String(t.name || ''),
+          result: t.result === '+' ? '+' : (t.result === '-' ? '-' : 'NT'),
+          note: String(t.note || '')
+        }));
+      } else {
+        cnSpecialTestsState = (tpl.specialTests || []).map(name => ({ name, result: 'NT', note: '' }));
+      }
+      renderCnSpecialTests();
+    }
+
+    function renderCnSpecialTests() {
+      const box = document.getElementById('cn-special-tests-list');
+      if (!box) return;
+      if (!cnSpecialTestsState.length) {
+        box.innerHTML = '<div class="text-[11px] text-slate-400 col-span-full">此部位未預設 Special Tests，可直接於上方 Objective 文字欄記錄。</div>';
+        return;
+      }
+      box.innerHTML = cnSpecialTestsState.map((st, idx) => {
+        const cls = st.result === '+' ? 'st-btn-pos' : (st.result === '-' ? 'st-btn-neg' : 'st-btn-nt');
+        const label = st.result === '+' ? '(+)' : (st.result === '-' ? '(-)' : 'NT');
+        return `
+          <div class="flex items-center gap-1.5 bg-white border border-slate-200 rounded-lg px-2 py-1.5">
+            <button type="button" onclick="cycleSpecialTest(${idx})" class="px-2 py-0.5 rounded border text-[11px] font-bold shrink-0 cursor-pointer ${cls}">${label}</button>
+            <span class="text-[11px] font-medium text-slate-700 truncate flex-1" title="${escapeHtml(st.name)}">${escapeHtml(st.name)}</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function cycleSpecialTest(idx) {
+      const st = cnSpecialTestsState[idx];
+      if (!st) return;
+      st.result = st.result === 'NT' ? '-' : (st.result === '-' ? '+' : 'NT');
+      renderCnSpecialTests();
+    }
+
+    function setBodyChartTool(color) {
+      bcColor = color;
+      const map = { '#ef4444': 'bc-tool-red', '#2563eb': 'bc-tool-blue', '#f59e0b': 'bc-tool-amber' };
+      Object.keys(map).forEach(c => {
+        const btn = document.getElementById(map[c]);
+        if (!btn) return;
+        if (c === color) {
+          btn.classList.add('border-2', 'font-bold');
+          btn.classList.remove('border', 'border-slate-300', 'bg-white');
+        } else {
+          btn.classList.remove('border-2', 'font-bold');
+          btn.classList.add('border', 'border-slate-300', 'bg-white');
+        }
+      });
+    }
+
+    function drawHumanBodyOutline_(ctx, w, h) {
+      ctx.save();
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, w, h);
+
+      // Subtle divider
+      ctx.strokeStyle = '#e2e8f0';
+      ctx.lineWidth = 1;
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(w / 2, 16);
+      ctx.lineTo(w / 2, h - 16);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Labels
+      ctx.fillStyle = '#64748b';
+      ctx.font = 'bold 12px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('正面 (Anterior)', w * 0.25, 22);
+      ctx.fillText('背面 (Posterior)', w * 0.75, 22);
+
+      // Draw figure helper (cx = center x, isBack = boolean)
+      const drawFigure = (cx, isBack) => {
+        ctx.strokeStyle = '#475569';
+        ctx.fillStyle = '#f8fafc';
+        ctx.lineWidth = 1.6;
+        ctx.lineJoin = 'round';
+        ctx.lineCap = 'round';
+
+        // Head
+        ctx.beginPath();
+        ctx.ellipse(cx, 58, 17, 22, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Body silhouette (neck, shoulders, arms, torso, hips, legs)
+        ctx.beginPath();
+        ctx.moveTo(cx - 8, 79);
+        ctx.lineTo(cx - 10, 92);
+        ctx.lineTo(cx - 42, 102); // L shoulder
+        ctx.lineTo(cx - 56, 165); // L elbow outer
+        ctx.lineTo(cx - 64, 226); // L wrist outer
+        ctx.lineTo(cx - 70, 248); // L hand
+        ctx.lineTo(cx - 55, 250);
+        ctx.lineTo(cx - 50, 225);
+        ctx.lineTo(cx - 42, 168); // L elbow inner
+        ctx.lineTo(cx - 32, 126); // L armpit
+        ctx.lineTo(cx - 27, 190); // L waist
+        ctx.lineTo(cx - 34, 232); // L hip
+        ctx.lineTo(cx - 28, 325); // L knee outer
+        ctx.lineTo(cx - 24, 412); // L ankle outer
+        ctx.lineTo(cx - 32, 434); // L foot outer
+        ctx.lineTo(cx - 12, 436); // L foot inner
+        ctx.lineTo(cx - 10, 412); // L ankle inner
+        ctx.lineTo(cx - 10, 325); // L knee inner
+        ctx.lineTo(cx - 3, 242);  // groin
+        ctx.lineTo(cx + 3, 242);
+        ctx.lineTo(cx + 10, 325); // R knee inner
+        ctx.lineTo(cx + 10, 412); // R ankle inner
+        ctx.lineTo(cx + 12, 436); // R foot inner
+        ctx.lineTo(cx + 32, 434); // R foot outer
+        ctx.lineTo(cx + 24, 412); // R ankle outer
+        ctx.lineTo(cx + 28, 325); // R knee outer
+        ctx.lineTo(cx + 34, 232); // R hip
+        ctx.lineTo(cx + 27, 190); // R waist
+        ctx.lineTo(cx + 32, 126); // R armpit
+        ctx.lineTo(cx + 42, 168); // R elbow inner
+        ctx.lineTo(cx + 50, 225);
+        ctx.lineTo(cx + 55, 250);
+        ctx.lineTo(cx + 70, 248); // R hand
+        ctx.lineTo(cx + 64, 226); // R wrist outer
+        ctx.lineTo(cx + 56, 165); // R elbow outer
+        ctx.lineTo(cx + 42, 102); // R shoulder
+        ctx.lineTo(cx + 10, 92);
+        ctx.lineTo(cx + 8, 79);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Subtle anatomical guide lines
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.lineWidth = 1;
+        if (!isBack) {
+          // Clavicle & knees
+          ctx.beginPath();
+          ctx.moveTo(cx - 28, 106); ctx.lineTo(cx, 112); ctx.lineTo(cx + 28, 106);
+          ctx.moveTo(cx - 23, 322); ctx.lineTo(cx - 13, 322);
+          ctx.moveTo(cx + 13, 322); ctx.lineTo(cx + 23, 322);
+          ctx.stroke();
+        } else {
+          // Spine line & scapulae & glute fold
+          ctx.beginPath();
+          ctx.moveTo(cx, 92); ctx.lineTo(cx, 226);
+          ctx.moveTo(cx - 28, 226); ctx.quadraticCurveTo(cx - 15, 236, cx - 3, 228);
+          ctx.moveTo(cx + 28, 226); ctx.quadraticCurveTo(cx + 15, 236, cx + 3, 228);
+          ctx.stroke();
+        }
+      };
+
+      drawFigure(w * 0.25, false);
+      drawFigure(w * 0.75, true);
+      ctx.restore();
+    }
+
+    function renderBodyChartCanvas_() {
+      const canvas = document.getElementById('cn-body-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      if (bcBgImageObj) {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(bcBgImageObj, 0, 0, canvas.width, canvas.height);
+      } else {
+        drawHumanBodyOutline_(ctx, canvas.width, canvas.height);
+      }
+      bcStrokes.forEach(stroke => {
+        if (!stroke.points || !stroke.points.length) return;
+        ctx.save();
+        ctx.strokeStyle = stroke.color;
+        ctx.fillStyle = stroke.color;
+        ctx.lineWidth = stroke.size;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        if (stroke.points.length === 1) {
+          ctx.beginPath();
+          ctx.arc(stroke.points[0].x, stroke.points[0].y, stroke.size / 2, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          ctx.beginPath();
+          ctx.moveTo(stroke.points[0].x, stroke.points[0].y);
+          for (let i = 1; i < stroke.points.length; i++) {
+            ctx.lineTo(stroke.points[i].x, stroke.points[i].y);
+          }
+          ctx.stroke();
+        }
+        ctx.restore();
+      });
+    }
+
+    function bindBodyChartEvents_() {
+      if (bcCanvasBound) return;
+      const canvas = document.getElementById('cn-body-canvas');
+      if (!canvas) return;
+      bcCanvasBound = true;
+
+      const getPos = (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const scaleX = canvas.width / rect.width;
+        const scaleY = canvas.height / rect.height;
+        return {
+          x: (e.clientX - rect.left) * scaleX,
+          y: (e.clientY - rect.top) * scaleY
+        };
+      };
+
+      canvas.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        canvas.setPointerCapture(e.pointerId);
+        bcDrawing = true;
+        bcHasNewDrawing = true;
+        const pt = getPos(e);
+        bcCurrentStroke = { color: bcColor, size: bcBrushSize, points: [pt] };
+        bcStrokes.push(bcCurrentStroke);
+        renderBodyChartCanvas_();
+      });
+
+      canvas.addEventListener('pointermove', (e) => {
+        if (!bcDrawing || !bcCurrentStroke) return;
+        e.preventDefault();
+        bcCurrentStroke.points.push(getPos(e));
+        renderBodyChartCanvas_();
+      });
+
+      const endDraw = () => {
+        bcDrawing = false;
+        bcCurrentStroke = null;
+      };
+      canvas.addEventListener('pointerup', endDraw);
+      canvas.addEventListener('pointercancel', endDraw);
+    }
+
+    function undoBodyChartStroke() {
+      if (bcStrokes.length) {
+        bcStrokes.pop();
+        renderBodyChartCanvas_();
+      }
+    }
+
+    function clearBodyChartCanvas() {
+      bcStrokes = [];
+      bcBgImageObj = null;
+      bcHasNewDrawing = false;
+      document.getElementById('cn-existing-chart-url').value = '';
+      renderBodyChartCanvas_();
+    }
+
+    async function openClinicalNoteModal(noteId) {
+      if (!currentPatientId || !currentPatientDetail) {
+        showToast('請先開啟一位病人檔案');
+        return;
+      }
+      bindBodyChartEvents_();
+      const p = currentPatientDetail.patient;
+      document.getElementById('modal-cn-patient-label').textContent = `病人：${formatPatientDisplayName(p)} (${p.Patient_ID})`;
+
+      let existing = null;
+      if (noteId && Array.isArray(currentPatientDetail.notes)) {
+        existing = currentPatientDetail.notes.find(n => n.Note_ID === noteId) || null;
+      }
+
+      bcStrokes = [];
+      bcBgImageObj = null;
+      bcHasNewDrawing = false;
+      setBodyChartTool('#ef4444');
+
+      if (existing) {
+        document.getElementById('modal-cn-title').textContent = `🩺 編輯臨床病歷 · ${existing.Note_ID}`;
+        document.getElementById('cn-id').value = existing.Note_ID || '';
+        document.getElementById('cn-date').value = existing.Visit_Date || fmtHKDate(new Date());
+        document.getElementById('cn-region').value = existing.Body_Region || 'General / Other';
+        document.getElementById('cn-dx').value = existing.Diagnosis_Tags || '';
+        document.getElementById('cn-s').value = existing.Subjective || '';
+        document.getElementById('cn-o').value = existing.Objective || '';
+        document.getElementById('cn-a').value = existing.Assessment || '';
+        document.getElementById('cn-p').value = existing.Plan || '';
+        document.getElementById('cn-existing-chart-url').value = existing.Body_Chart_URL || '';
+
+        let parsedSt = [];
+        try { if (existing.Special_Tests_JSON) parsedSt = JSON.parse(existing.Special_Tests_JSON); } catch (e) {}
+        onCnRegionChange(parsedSt);
+
+        renderBodyChartCanvas_();
+        if (existing.Body_Chart_URL) {
+          try {
+            const imgRes = await apiPost({ action: 'get_body_chart_image', fileUrl: existing.Body_Chart_URL });
+            if (imgRes && imgRes.dataUri) {
+              const img = new Image();
+              img.onload = () => {
+                bcBgImageObj = img;
+                renderBodyChartCanvas_();
+              };
+              img.src = imgRes.dataUri;
+            }
+          } catch (e) {}
+        }
+      } else {
+        document.getElementById('modal-cn-title').textContent = '🩺 新增臨床病歷 (SOAP + Body Chart)';
+        document.getElementById('cn-id').value = '';
+        document.getElementById('cn-date').value = fmtHKDate(new Date());
+        document.getElementById('cn-region').value = 'Shoulder';
+        document.getElementById('cn-dx').value = (p && (p.Injury_Location || p.Medical_Notes)) || '';
+        document.getElementById('cn-s').value = '';
+        document.getElementById('cn-o').value = '';
+        document.getElementById('cn-a').value = '';
+        document.getElementById('cn-p').value = '';
+        document.getElementById('cn-existing-chart-url').value = '';
+        onCnRegionChange();
+        renderBodyChartCanvas_();
+      }
+
+      document.getElementById('modal-clinical-note').classList.remove('hidden');
+      document.getElementById('modal-clinical-note').classList.add('flex');
+    }
+
+    function closeClinicalNoteModal() {
+      document.getElementById('modal-clinical-note').classList.add('hidden');
+      document.getElementById('modal-clinical-note').classList.remove('flex');
+    }
+
+    async function submitClinicalNote(e) {
+      e.preventDefault();
+      if (!currentPatientId) return;
+      const canvas = document.getElementById('cn-body-canvas');
+      const existingUrl = document.getElementById('cn-existing-chart-url').value.trim();
+      let chartBase64 = '';
+      if (bcHasNewDrawing || bcStrokes.length > 0) {
+        renderBodyChartCanvas_();
+        chartBase64 = canvas.toDataURL('image/png');
+      }
+
+      const payload = {
+        Note_ID: document.getElementById('cn-id').value.trim(),
+        Patient_ID: currentPatientId,
+        Visit_Date: document.getElementById('cn-date').value,
+        Body_Region: document.getElementById('cn-region').value,
+        Diagnosis_Tags: document.getElementById('cn-dx').value.trim(),
+        Subjective: document.getElementById('cn-s').value.trim(),
+        Objective: document.getElementById('cn-o').value.trim(),
+        Special_Tests_JSON: JSON.stringify(cnSpecialTestsState),
+        Assessment: document.getElementById('cn-a').value.trim(),
+        Plan: document.getElementById('cn-p').value.trim(),
+        Body_Chart_URL: existingUrl,
+        Body_Chart_Base64: chartBase64,
+        Clear_Body_Chart: (!existingUrl && !chartBase64)
+      };
+
+      setLoading(true, '正在儲存臨床病歷與 Body Chart...');
+      try {
+        await apiPost({ action: 'save_clinical_note', data: payload });
+        closeClinicalNoteModal();
+        showToast('已儲存臨床病歷');
+        await openPatientDetail(currentPatientId);
+        switchDetailTab('notes');
+      } catch (err) {
+        showToast(err.message);
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    async function deleteClinicalNote(noteId) {
+      if (!noteId) return;
+      if (!confirm('確定要刪除此筆臨床病歷及對應 Body Chart 嗎？')) return;
+      setLoading(true, '正在刪除臨床病歷...');
+      try {
+        await apiPost({ action: 'delete_clinical_note', noteId });
+        showToast('已刪除臨床病歷');
+        await openPatientDetail(currentPatientId);
+        switchDetailTab('notes');
+      } catch (err) {
+        showToast(err.message);
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    async function viewSavedBodyChart(url) {
+      const modal = document.getElementById('modal-bc-viewer');
+      const body = document.getElementById('bc-viewer-body');
+      body.innerHTML = '正在讀取 Body Chart...';
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      try {
+        const res = await apiPost({ action: 'get_body_chart_image', fileUrl: url });
+        if (res && res.dataUri) {
+          body.innerHTML = `<img src="${res.dataUri}" alt="Body Chart" class="max-w-full rounded-xl border border-slate-200" />`;
+        } else {
+          body.innerHTML = '<div class="text-red-500">無法顯示圖片</div>';
+        }
+      } catch (err) {
+        body.innerHTML = `<div class="text-red-500">${escapeHtml(err.message)}</div>`;
+      }
+    }
+
+    function closeBodyChartViewer() {
+      document.getElementById('modal-bc-viewer').classList.add('hidden');
+      document.getElementById('modal-bc-viewer').classList.remove('flex');
+    }
+
   </script>
 </body>
 </html>
