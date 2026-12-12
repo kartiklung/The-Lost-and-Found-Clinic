@@ -152,8 +152,8 @@
     <div class="max-w-2xl mx-auto space-y-5">
       <div class="brand-card rounded-2xl p-6 text-center space-y-2">
         <img id="pf-logo" src="https://kartiklung.github.io/The-Lost-and-Found-Clinic/big%20logo.jpeg" alt="悠也治療中心 The Lost and Found Clinic" class="h-20 mx-auto object-contain" />
-        <h1 id="pf-title" class="text-xl font-bold brand-text">新朋友問卷</h1>
-        <p id="pf-subtitle" class="text-xs text-slate-500">悠也治療中心 The Lost and Found Clinic · 香港九龍荔枝角青山道495號誠信中心5樓501室</p>
+        <h1 id="pf-title" class="text-2xl sm:text-3xl font-extrabold brand-text tracking-tight">新朋友問卷</h1>
+        <p id="pf-subtitle" class="hidden text-xs text-slate-500"></p>
       </div>
 
       <div id="pf-prefill-banner" class="hidden bg-teal-50 border border-teal-200 text-teal-900 rounded-2xl px-4 py-3 text-xs font-semibold">
@@ -172,14 +172,36 @@
             診症時間：星期一至六 09:00–13:30、15:45–21:00（星期日及公眾假期休息）。<br />
             所選時段只屬首選時間，最終需待與醫生確認後作實，確認後會再發送視像連結及付款詳情。
           </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
             <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">首選日期 *</label>
-              <select id="pf-td-date" onchange="onPfTdDateChange()" class="w-full px-3 py-2 border border-slate-300 rounded-xl bg-white"></select>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">月份 *</label>
+              <input id="pf-td-month" list="pf-month-list" inputmode="numeric" placeholder="月 (1-12)" class="w-full px-3 py-2 border border-slate-300 rounded-xl bg-white text-center font-semibold" />
+              <datalist id="pf-month-list"></datalist>
             </div>
             <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">首選時間 *</label>
-              <select id="pf-td-time" class="w-full px-3 py-2 border border-slate-300 rounded-xl bg-white"></select>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">日子 *</label>
+              <input id="pf-td-day" list="pf-day-list" inputmode="numeric" placeholder="日 (1-31)" class="w-full px-3 py-2 border border-slate-300 rounded-xl bg-white text-center font-semibold" />
+              <datalist id="pf-day-list"></datalist>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">時 *</label>
+              <select id="pf-td-hour" class="w-full px-3 py-2 border border-slate-300 rounded-xl bg-white font-semibold">
+                <option value="">-- 時 --</option>
+                <option value="09">09</option><option value="10">10</option><option value="11">11</option>
+                <option value="12">12</option><option value="13">13</option><option value="15">15</option>
+                <option value="16">16</option><option value="17">17</option><option value="18">18</option>
+                <option value="19">19</option><option value="20">20</option><option value="21">21</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">分 *</label>
+              <select id="pf-td-min" class="w-full px-3 py-2 border border-slate-300 rounded-xl bg-white font-semibold">
+                <option value="">-- 分 --</option>
+                <option value="00">00</option>
+                <option value="15">15</option>
+                <option value="30">30</option>
+                <option value="45">45</option>
+              </select>
             </div>
           </div>
         </div>
@@ -189,8 +211,8 @@
           <div class="font-bold brand-text text-xs uppercase tracking-wider border-b border-slate-100 pb-1.5">個人資料 Personal Information</div>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">稱謂 (Title)</label>
-              <select id="pf-title-sel" class="w-full px-3 py-2 border border-slate-300 rounded-xl bg-white">
+              <label class="block text-xs font-semibold text-slate-600 mb-1">稱謂 (Title) *</label>
+              <select id="pf-title-sel" required class="w-full px-3 py-2 border border-slate-300 rounded-xl bg-white">
                 <option value="">-- 請選擇 --</option>
                 <option value="Mr">Mr</option>
                 <option value="Ms">Ms</option>
@@ -212,7 +234,12 @@
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
               <label class="block text-xs font-semibold text-slate-600 mb-1">出生日期 (DOB) *</label>
-              <input id="pf-dob" type="date" required class="w-full px-3 py-2 border border-slate-300 rounded-xl" />
+              <div class="grid grid-cols-3 gap-1">
+                <select id="pf-dob-y" onchange="syncPfDobHidden_()" required class="px-1.5 py-2 border border-slate-300 rounded-xl bg-white text-xs"></select>
+                <select id="pf-dob-m" onchange="syncPfDobHidden_()" required class="px-1.5 py-2 border border-slate-300 rounded-xl bg-white text-xs"></select>
+                <select id="pf-dob-d" onchange="syncPfDobHidden_()" required class="px-1.5 py-2 border border-slate-300 rounded-xl bg-white text-xs"></select>
+              </div>
+              <input type="hidden" id="pf-dob" value="" />
             </div>
             <div>
               <label class="block text-xs font-semibold text-slate-600 mb-1">性別 (Gender) *</label>
@@ -287,32 +314,11 @@
             </div>
             <div id="pf-injury-date-wrap">
               <label class="block text-xs font-semibold text-slate-600 mb-1">受傷日子 (Injury Date) *</label>
-              <input id="pf-injury-date" type="text" placeholder="例如：2026-12-01 或 約2星期前" class="w-full px-3 py-2 border border-slate-300 rounded-xl" />
-            </div>
-          </div>
-
-          <div id="pf-safety-row" class="bg-amber-50/90 border-2 border-amber-400 rounded-xl p-4 space-y-2.5 shadow-xs">
-            <div class="flex items-center gap-1.5 text-xs font-bold text-amber-900">
-              <span>⚠️</span>
-              <span>重要醫療安全評估（必填）</span>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label class="block text-xs font-bold text-amber-950 mb-1">體內有否心臟起搏器 (Pacemaker)？ *</label>
-                <select id="pf-pace" required class="w-full px-3 py-2 border-2 border-amber-300 rounded-xl bg-white font-semibold focus:border-amber-500 outline-none">
-                  <option value="">-- 請選擇 --</option>
-                  <option value="No">沒有 (No)</option>
-                  <option value="Yes">有 (Yes)</option>
-                </select>
+              <div class="grid grid-cols-2 gap-2">
+                <select id="pf-inj-m" onchange="syncPfInjuryDateHidden_()" class="px-3 py-2 border border-slate-300 rounded-xl bg-white text-sm"></select>
+                <select id="pf-inj-d" onchange="syncPfInjuryDateHidden_()" class="px-3 py-2 border border-slate-300 rounded-xl bg-white text-sm"></select>
               </div>
-              <div>
-                <label class="block text-xs font-bold text-amber-950 mb-1">體內有否金屬植入物 (Metal Implants)？ *</label>
-                <select id="pf-metal" required class="w-full px-3 py-2 border-2 border-amber-300 rounded-xl bg-white font-semibold focus:border-amber-500 outline-none">
-                  <option value="">-- 請選擇 --</option>
-                  <option value="No">沒有 (No)</option>
-                  <option value="Yes">有 (Yes)</option>
-                </select>
-              </div>
+              <input type="hidden" id="pf-injury-date" value="" />
             </div>
           </div>
 
@@ -321,13 +327,13 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label class="block text-xs font-semibold text-slate-600 mb-1">需不需要 Claim Form？</label>
-                <select id="pf-need-claim" class="w-full px-3 py-2 border border-slate-300 rounded-xl bg-white">
+                <select id="pf-need-claim" onchange="onPfClaimChange()" class="w-full px-3 py-2 border border-slate-300 rounded-xl bg-white">
                   <option value="不需要">不需要</option>
                   <option value="需要">需要 (+$300)</option>
                 </select>
               </div>
-              <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">如需要，請列明保險公司</label>
+              <div id="pf-td-ins-wrap" class="hidden">
+                <label class="block text-xs font-semibold text-slate-600 mb-1">請列明保險公司 *</label>
                 <input id="pf-ins" type="text" placeholder="例如：AIA / Prudential / Bupa" class="w-full px-3 py-2 border border-slate-300 rounded-xl" />
               </div>
             </div>
@@ -351,6 +357,31 @@
                 <select id="pf-need-ref" class="w-full px-3 py-2 border border-slate-300 rounded-xl bg-white">
                   <option value="不需要">不需要</option>
                   <option value="需要">需要 ($0)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div id="pf-safety-row" class="bg-amber-50/90 border-2 border-amber-400 rounded-xl p-4 space-y-2.5 shadow-xs">
+            <div class="flex items-center gap-1.5 text-xs font-bold text-amber-900">
+              <span>⚠️</span>
+              <span>重要醫療安全評估（必填）</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-amber-950 mb-1">體內有否心臟起搏器 (Pacemaker)？ *</label>
+                <select id="pf-pace" required class="w-full px-3 py-2 border-2 border-amber-300 rounded-xl bg-white font-semibold focus:border-amber-500 outline-none">
+                  <option value="">-- 請選擇 --</option>
+                  <option value="No">沒有 (No)</option>
+                  <option value="Yes">有 (Yes)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-amber-950 mb-1">體內有否金屬植入物 (Metal Implants)？ *</label>
+                <select id="pf-metal" required class="w-full px-3 py-2 border-2 border-amber-300 rounded-xl bg-white font-semibold focus:border-amber-500 outline-none">
+                  <option value="">-- 請選擇 --</option>
+                  <option value="No">沒有 (No)</option>
+                  <option value="Yes">有 (Yes)</option>
                 </select>
               </div>
             </div>
@@ -4417,67 +4448,58 @@
       const isTd = formType === 'teledoc';
       document.getElementById('pf-mode').value = isTd ? (token ? 'existing_prefill' : 'new_combined') : 'intake';
       document.getElementById('pf-draft-id').value = 'DRF-' + Date.now().toString(36);
-      document.getElementById('pf-title').textContent = isTd
-        ? (token ? '視像醫生預約表單（舊客預填）' : '新朋友問卷 ＋ 視像醫生預約表單')
-        : '新朋友問卷';
+      document.getElementById('pf-title').textContent = isTd ? '視像醫生預約表格' : '新朋友問卷';
 
-      // 新朋友問卷隱藏副標題（悠也治療中心...）；視像醫生表單隱藏診所 Logo
+      // 視像醫生表格隱藏診所 Logo；兩份表格均隱藏診所地址副標題
       const pfLogo = document.getElementById('pf-logo');
       if (pfLogo) pfLogo.classList.toggle('hidden', isTd);
       const pfSub = document.getElementById('pf-subtitle');
-      if (pfSub) pfSub.classList.toggle('hidden', !isTd);
+      if (pfSub) pfSub.classList.add('hidden');
+
+      initPfDateDropdowns_();
 
       document.getElementById('pf-teledoc-slot-section').classList.toggle('hidden', !isTd);
       document.getElementById('pf-teledoc-extra-section').classList.toggle('hidden', !isTd);
-      // 新朋友問卷不需要保險公司欄位；視像醫生表單已有專屬保險欄位
       document.getElementById('pf-intake-ins-wrap').classList.add('hidden');
-      // 新朋友問卷不需要填傷患位置與受傷日子
       document.getElementById('pf-injury-section').classList.toggle('hidden', !isTd);
       document.getElementById('pf-injury').required = isTd;
-      document.getElementById('pf-injury-date').required = isTd;
       const healthHeading = document.getElementById('pf-health-heading');
       if (healthHeading) {
         healthHeading.textContent = isTd ? '傷患及健康狀況 Injury & Health' : '健康與安全評估 Health & Safety';
       }
-      // 新朋友問卷住址不是必需；視像醫生表單住址必需
+      // 兩份表格住址均不是必需
       const addrInp = document.getElementById('pf-address');
       const addrLbl = document.getElementById('pf-address-label');
       if (addrInp) {
-        addrInp.required = isTd;
-        addrInp.placeholder = isTd ? '請填寫香港住址' : '請填寫香港住址（選填）';
+        addrInp.required = false;
+        addrInp.placeholder = '請填寫香港住址（選填）';
       }
       if (addrLbl) {
-        addrLbl.textContent = isTd ? '住址 (Address) *' : '住址 (Address)';
+        addrLbl.textContent = '住址 (Address)';
       }
 
-      document.getElementById('pf-td-date').required = isTd;
-      document.getElementById('pf-td-time').required = isTd;
+      document.getElementById('pf-td-month').required = isTd;
+      document.getElementById('pf-td-day').required = isTd;
+      document.getElementById('pf-td-hour').required = isTd;
+      document.getElementById('pf-td-min').required = isTd;
+      onPfClaimChange();
       bindPublicFormValidators_();
       bindPublicFormDraftAutoSave_();
 
-      if (isTd) {
-        setLoading(true, '載入可預約醫生時段...');
+      if (isTd && token) {
+        setLoading(true, '載入預填資料...');
         try {
-          const r = await fetch(`${CMS_API_URL}?action=teledoc_slots`);
-          const json = await r.json();
-          if (json && json.ok && Array.isArray(json.dates)) {
-            pfTeleDocDates = json.dates;
-            const dateSel = document.getElementById('pf-td-date');
-            dateSel.innerHTML = pfTeleDocDates.map(d => `<option value="${escapeHtml(d.date)}">${escapeHtml(d.date)}</option>`).join('');
-            onPfTdDateChange();
-          }
-          if (token) {
-            const pr = await fetch(`${CMS_API_URL}?action=get_prefill&token=${encodeURIComponent(token)}`);
-            const pJson = await pr.json();
-            if (pJson && pJson.ok && pJson.profile) {
-              const p = pJson.profile;
-              document.getElementById('pf-patient-id').value = pJson.patientId || '';
-              document.getElementById('pf-title-sel').value = p.Title || '';
-              document.getElementById('pf-en').value = p.English_Name || '';
-              document.getElementById('pf-zh').value = p.Chinese_Name || '';
-              document.getElementById('pf-pref').value = p.Preferred_Name || '';
-              document.getElementById('pf-ref').value = p.Referred_By || '';
-              document.getElementById('pf-dob').value = p.DOB || '';
+          const pr = await fetch(`${CMS_API_URL}?action=get_prefill&token=${encodeURIComponent(token)}`);
+          const pJson = await pr.json();
+          if (pJson && pJson.ok && pJson.profile) {
+            const p = pJson.profile;
+            document.getElementById('pf-patient-id').value = pJson.patientId || '';
+            document.getElementById('pf-title-sel').value = p.Title || '';
+            document.getElementById('pf-en').value = p.English_Name || '';
+            document.getElementById('pf-zh').value = p.Chinese_Name || '';
+            document.getElementById('pf-pref').value = p.Preferred_Name || '';
+            document.getElementById('pf-ref').value = p.Referred_By || '';
+            setPfDobDropdowns_(p.DOB || '');
               document.getElementById('pf-phone').value = p.Phone_WhatsApp || '';
               document.getElementById('pf-email').value = p.Email || '';
               document.getElementById('pf-address').value = p.Address || '';
@@ -4488,11 +4510,10 @@
               document.getElementById('pf-ins').value = p.Insurance_Company || '';
               document.getElementById('pf-pace').value = p.Has_Pacemaker || 'No';
               document.getElementById('pf-metal').value = p.Has_Metal_Implants || 'No';
-              document.getElementById('pf-prefill-banner').classList.remove('hidden');
-            }
+            document.getElementById('pf-prefill-banner').classList.remove('hidden');
           }
         } catch (err) {
-          showToast('載入時段失敗，請重新整理頁面');
+          showToast('載入預填資料失敗，請重新整理頁面');
         } finally {
           setLoading(false);
         }
@@ -4612,13 +4633,13 @@
             Chinese_Name: document.getElementById('pf-zh').value.trim(),
             Phone_WhatsApp: phone,
             HKID: syncPfHkidHidden_().combined,
-            DOB: document.getElementById('pf-dob').value,
+            DOB: syncPfDobHidden_(),
             Gender: document.getElementById('pf-gender').value,
             Email: document.getElementById('pf-email').value.trim(),
             Address: document.getElementById('pf-address').value.trim(),
             Injury_Location: document.getElementById('pf-injury').value.trim(),
-            Injury_Date: document.getElementById('pf-injury-date').value.trim(),
-            Preferred_Slot: isTd ? `${document.getElementById('pf-td-date').value || ''} ${document.getElementById('pf-td-time').value || ''}`.trim() : ''
+            Injury_Date: isTd ? syncPfInjuryDateHidden_() : '',
+            Preferred_Slot: isTd ? getPfTeledocPreferredSlot_() : ''
           };
           fetch(CMS_API_URL, {
             method: 'POST',
@@ -4629,15 +4650,114 @@
       });
     }
 
-    function onPfTdDateChange() {
-      const dateVal = document.getElementById('pf-td-date').value;
-      const found = pfTeleDocDates.find(d => d.date === dateVal);
-      const timeSel = document.getElementById('pf-td-time');
-      if (!found || !Array.isArray(found.slots)) {
-        timeSel.innerHTML = '<option value="">暫無時段</option>';
-        return;
+    function initPfDateDropdowns_() {
+      const now = new Date();
+      const curY = now.getFullYear();
+      const curM = now.getMonth() + 1;
+      const curD = now.getDate();
+
+      // DOB 年 / 月 / 日 dropdown
+      const ySel = document.getElementById('pf-dob-y');
+      const mSel = document.getElementById('pf-dob-m');
+      const dSel = document.getElementById('pf-dob-d');
+      if (ySel && !ySel.options.length) {
+        let yHtml = '<option value="">年</option>';
+        for (let y = curY; y >= 1920; y--) yHtml += `<option value="${y}">${y}</option>`;
+        ySel.innerHTML = yHtml;
       }
-      timeSel.innerHTML = found.slots.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
+      if (mSel && !mSel.options.length) {
+        let mHtml = '<option value="">月</option>';
+        for (let m = 1; m <= 12; m++) mHtml += `<option value="${String(m).padStart(2, '0')}">${m}月</option>`;
+        mSel.innerHTML = mHtml;
+      }
+      if (dSel && !dSel.options.length) {
+        let dHtml = '<option value="">日</option>';
+        for (let d = 1; d <= 31; d++) dHtml += `<option value="${String(d).padStart(2, '0')}">${d}日</option>`;
+        dSel.innerHTML = dHtml;
+      }
+
+      // 視像醫生首選月份/日子 datalist + 預設當月當日
+      const mList = document.getElementById('pf-month-list');
+      const dList = document.getElementById('pf-day-list');
+      if (mList && !mList.children.length) {
+        let mh = '';
+        for (let m = 1; m <= 12; m++) mh += `<option value="${m}">${m}月</option>`;
+        mList.innerHTML = mh;
+      }
+      if (dList && !dList.children.length) {
+        let dh = '';
+        for (let d = 1; d <= 31; d++) dh += `<option value="${d}">${d}日</option>`;
+        dList.innerHTML = dh;
+      }
+      const tdM = document.getElementById('pf-td-month');
+      const tdD = document.getElementById('pf-td-day');
+      if (tdM && !tdM.value) tdM.value = String(curM);
+      if (tdD && !tdD.value) tdD.value = String(curD);
+
+      // 受傷日子 月 / 日 dropdown，預設當天
+      const injM = document.getElementById('pf-inj-m');
+      const injD = document.getElementById('pf-inj-d');
+      if (injM && !injM.options.length) {
+        let imHtml = '';
+        for (let m = 1; m <= 12; m++) imHtml += `<option value="${String(m).padStart(2, '0')}">${m}月</option>`;
+        injM.innerHTML = imHtml;
+        injM.value = String(curM).padStart(2, '0');
+      }
+      if (injD && !injD.options.length) {
+        let idHtml = '';
+        for (let d = 1; d <= 31; d++) idHtml += `<option value="${String(d).padStart(2, '0')}">${d}日</option>`;
+        injD.innerHTML = idHtml;
+        injD.value = String(curD).padStart(2, '0');
+      }
+      syncPfInjuryDateHidden_();
+    }
+
+    function syncPfDobHidden_() {
+      const y = document.getElementById('pf-dob-y').value;
+      const m = document.getElementById('pf-dob-m').value;
+      const d = document.getElementById('pf-dob-d').value;
+      const combined = (y && m && d) ? `${y}-${m}-${d}` : '';
+      document.getElementById('pf-dob').value = combined;
+      return combined;
+    }
+
+    function setPfDobDropdowns_(dobStr) {
+      const m = String(dobStr || '').trim().match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})$/);
+      if (m) {
+        document.getElementById('pf-dob-y').value = m[1];
+        document.getElementById('pf-dob-m').value = m[2].padStart(2, '0');
+        document.getElementById('pf-dob-d').value = m[3].padStart(2, '0');
+      }
+      syncPfDobHidden_();
+    }
+
+    function syncPfInjuryDateHidden_() {
+      const m = document.getElementById('pf-inj-m') ? document.getElementById('pf-inj-m').value : '';
+      const d = document.getElementById('pf-inj-d') ? document.getElementById('pf-inj-d').value : '';
+      const val = (m && d) ? `${Number(m)}月${Number(d)}日` : '';
+      const hidden = document.getElementById('pf-injury-date');
+      if (hidden) hidden.value = val;
+      return val;
+    }
+
+    function onPfClaimChange() {
+      const sel = document.getElementById('pf-need-claim');
+      const wrap = document.getElementById('pf-td-ins-wrap');
+      const inp = document.getElementById('pf-ins');
+      if (!sel || !wrap || !inp) return;
+      const need = sel.value === '需要';
+      wrap.classList.toggle('hidden', !need);
+      inp.required = need;
+      if (!need) inp.value = '';
+    }
+
+    function getPfTeledocPreferredSlot_() {
+      const m = String(document.getElementById('pf-td-month').value || '').replace(/\D/g, '');
+      const d = String(document.getElementById('pf-td-day').value || '').replace(/\D/g, '');
+      const hh = document.getElementById('pf-td-hour').value || '';
+      const mm = document.getElementById('pf-td-min').value || '';
+      if (!m || !d || !hh || !mm) return '';
+      return `${Number(m)}月${Number(d)}日 ${hh}:${mm}`;
     }
 
     async function submitPublicForm(e) {
@@ -4707,11 +4827,15 @@
       let actionName = 'submit_intake';
       if (isTd) {
         actionName = 'submit_teledoc';
-        const tdDate = document.getElementById('pf-td-date').value;
-        const tdTime = document.getElementById('pf-td-time').value;
+        const slotStr = getPfTeledocPreferredSlot_();
+        if (!slotStr) {
+          errEl.textContent = '請完整填寫／選擇視像醫生首選月份、日子、時及分。';
+          errEl.classList.remove('hidden');
+          return;
+        }
         baseData.mode = mode;
         baseData.confirmProfileUpdate = (mode === 'existing_prefill');
-        baseData.Preferred_Slot = `${tdDate} ${tdTime}`.trim();
+        baseData.Preferred_Slot = slotStr;
         baseData.Need_Claim_Form = document.getElementById('pf-need-claim').value;
         baseData.Need_Medication = document.getElementById('pf-need-med').value;
         baseData.Need_Sick_Leave = document.getElementById('pf-need-sl').value;
