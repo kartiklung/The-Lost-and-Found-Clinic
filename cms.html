@@ -151,7 +151,7 @@
   <div id="view-public-form" class="min-h-screen py-6 px-3 sm:px-4 hidden">
     <div class="max-w-2xl mx-auto space-y-5">
       <div class="brand-card rounded-2xl p-6 text-center space-y-2">
-        <img src="https://kartiklung.github.io/The-Lost-and-Found-Clinic/big%20logo.jpeg" alt="悠也治療中心 The Lost and Found Clinic" class="h-20 mx-auto object-contain" />
+        <img id="pf-logo" src="https://kartiklung.github.io/The-Lost-and-Found-Clinic/big%20logo.jpeg" alt="悠也治療中心 The Lost and Found Clinic" class="h-20 mx-auto object-contain" />
         <h1 id="pf-title" class="text-xl font-bold brand-text">新朋友問卷</h1>
         <p id="pf-subtitle" class="text-xs text-slate-500">悠也治療中心 The Lost and Found Clinic · 香港九龍荔枝角青山道495號誠信中心5樓501室</p>
       </div>
@@ -170,7 +170,7 @@
           <div class="font-bold text-teal-900 text-sm">🩺 視像醫生預約首選時間</div>
           <div class="text-xs text-teal-800 leading-relaxed">
             診症時間：星期一至六 09:00–13:30、15:45–21:00（星期日及公眾假期休息）。<br />
-            診金：$400 ｜ Claim Form：$300 ｜ X-Ray / MRI 轉介信：$0。
+            所選時段只屬首選時間，最終需待與醫生確認後作實，確認後會再發送視像連結及付款詳情。
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
@@ -338,9 +338,18 @@
             </div>
           </div>
 
-          <div id="pf-intake-ins-wrap">
-            <label class="block text-xs font-semibold text-slate-600 mb-1">保險公司（如適用）</label>
-            <input id="pf-intake-ins" type="text" placeholder="例如：AIA / Bupa / 如無可留空" class="w-full px-3 py-2 border border-slate-300 rounded-xl" />
+          <div id="pf-intake-ins-wrap" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">需不需要 Claim 保險？ *</label>
+              <select id="pf-intake-claim" class="w-full px-3 py-2 border border-slate-300 rounded-xl bg-white">
+                <option value="不需要">不需要</option>
+                <option value="需要">需要</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">保險公司（如需要 Claim 保險）</label>
+              <input id="pf-intake-ins" type="text" placeholder="例如：AIA / Prudential / Bupa" class="w-full px-3 py-2 border border-slate-300 rounded-xl" />
+            </div>
           </div>
         </div>
 
@@ -4394,11 +4403,16 @@
         ? (token ? '視像醫生預約表單（舊客預填）' : '新朋友問卷 ＋ 視像醫生預約表單')
         : '新朋友問卷（初診登記表）';
 
+      // 視像醫生表單頂部無需顯示診所 Logo
+      const pfLogo = document.getElementById('pf-logo');
+      if (pfLogo) pfLogo.classList.toggle('hidden', isTd);
       document.getElementById('pf-teledoc-slot-section').classList.toggle('hidden', !isTd);
       document.getElementById('pf-teledoc-extra-section').classList.toggle('hidden', !isTd);
       document.getElementById('pf-intake-ins-wrap').classList.toggle('hidden', isTd);
       document.getElementById('pf-td-date').required = isTd;
       document.getElementById('pf-td-time').required = isTd;
+      document.getElementById('pf-injury-date').required = isTd;
+      bindPublicFormDraftAutoSave_();
 
       if (isTd) {
         setLoading(true, '載入可預約醫生時段...');
@@ -4444,6 +4458,44 @@
       }
     }
 
+    let _pfDraftTimer = null;
+    function bindPublicFormDraftAutoSave_() {
+      const formEl = document.getElementById('pf-form');
+      if (!formEl || formEl.dataset.draftBound === '1') return;
+      formEl.dataset.draftBound = '1';
+      formEl.addEventListener('input', () => {
+        clearTimeout(_pfDraftTimer);
+        _pfDraftTimer = setTimeout(() => {
+          const en = document.getElementById('pf-en').value.trim();
+          const phone = document.getElementById('pf-phone').value.trim();
+          if (!en && !phone) return;
+          const mode = document.getElementById('pf-mode').value || 'intake';
+          const isTd = mode !== 'intake';
+          const draftPayload = {
+            Draft_ID: document.getElementById('pf-draft-id').value,
+            Form_Type: mode,
+            Status: 'Draft',
+            English_Name: en,
+            Chinese_Name: document.getElementById('pf-zh').value.trim(),
+            Phone_WhatsApp: phone,
+            HKID: document.getElementById('pf-hkid').value.trim().toUpperCase(),
+            DOB: document.getElementById('pf-dob').value,
+            Gender: document.getElementById('pf-gender').value,
+            Email: document.getElementById('pf-email').value.trim(),
+            Address: document.getElementById('pf-address').value.trim(),
+            Injury_Location: document.getElementById('pf-injury').value.trim(),
+            Injury_Date: document.getElementById('pf-injury-date').value.trim(),
+            Preferred_Slot: isTd ? `${document.getElementById('pf-td-date').value || ''} ${document.getElementById('pf-td-time').value || ''}`.trim() : ''
+          };
+          fetch(CMS_API_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ action: 'save_draft', data: draftPayload })
+          }).catch(() => {});
+        }, 1800);
+      });
+    }
+
     function onPfTdDateChange() {
       const dateVal = document.getElementById('pf-td-date').value;
       const found = pfTeleDocDates.find(d => d.date === dateVal);
@@ -4484,6 +4536,7 @@
         Injury_Date: document.getElementById('pf-injury-date').value.trim(),
         Has_Pacemaker: document.getElementById('pf-pace').value,
         Has_Metal_Implants: document.getElementById('pf-metal').value,
+        Claim_Insurance: isTd ? document.getElementById('pf-need-claim').value : document.getElementById('pf-intake-claim').value,
         Insurance_Company: isTd ? document.getElementById('pf-ins').value.trim() : document.getElementById('pf-intake-ins').value.trim(),
         Consent_Signed: document.getElementById('pf-consent').checked
       };
