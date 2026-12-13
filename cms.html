@@ -62,10 +62,10 @@
     }
     .tt-event-card {
       position: absolute;
-      border-radius: 7px;
-      padding: 3px 6px;
+      border-radius: 6px;
+      padding: 2px 5px;
       font-size: 11px;
-      line-height: 1.25;
+      line-height: 1.15;
       overflow: hidden;
       cursor: pointer;
       box-shadow: 0 1px 4px rgba(15, 23, 42, 0.14);
@@ -597,7 +597,7 @@
 
             <!-- 右側時間表 -->
             <div class="lg:col-span-9 xl:col-span-10 bg-white border border-slate-200 rounded-xl overflow-hidden shadow-2xs">
-              <div id="tt-grid-scroll" class="overflow-auto max-h-[78vh] relative">
+              <div id="tt-grid-scroll" class="overflow-x-auto overflow-y-visible relative">
                 <div id="tt-grid-container"></div>
               </div>
             </div>
@@ -1411,7 +1411,13 @@
     let ttResizingDraft = false;
     const TT_START_HOUR = 8;
     const TT_END_HOUR = 23;
-    const TT_ROW_HEIGHT = 56;
+    let TT_ROW_HEIGHT = 44;
+
+    function computeFitTtRowHeight_() {
+      const hoursCount = TT_END_HOUR - TT_START_HOUR;
+      const availH = Math.max(480, window.innerHeight - 155);
+      return Math.max(32, Math.min(54, Math.floor(availH / hoursCount)));
+    }
 
     function setLoading(show, text) {
       const el = document.getElementById('global-loading');
@@ -2489,6 +2495,7 @@
     function renderTimetableGrid_() {
       const container = document.getElementById('tt-grid-container');
       if (!container) return;
+      TT_ROW_HEIGHT = computeFitTtRowHeight_();
       const visMain = document.getElementById('tt-vis-main') ? document.getElementById('tt-vis-main').checked : true;
       const visNap = document.getElementById('tt-vis-nap') ? document.getElementById('tt-vis-nap').checked : false;
       const visEddie = document.getElementById('tt-vis-eddie') ? document.getElementById('tt-vis-eddie').checked : false;
@@ -2878,6 +2885,17 @@
       };
       renderTimetableGrid_();
     }
+
+    let _ttResizeTimer = null;
+    window.addEventListener('resize', () => {
+      clearTimeout(_ttResizeTimer);
+      _ttResizeTimer = setTimeout(() => {
+        const sec = document.getElementById('section-timetable');
+        if (sec && !sec.classList.contains('hidden')) {
+          renderTimetableGrid_();
+        }
+      }, 150);
+    });
 
     window.addEventListener('mouseup', () => {
       if (!ttSelecting) return;
