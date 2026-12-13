@@ -135,6 +135,11 @@
     .st-btn-nt { background: #f1f5f9; color: #64748b; border-color: #cbd5e1; }
     .st-btn-neg { background: #ecfdf5; color: #047857; border-color: #6ee7b7; }
     .st-btn-pos { background: #fef2f2; color: #b91c1c; border-color: #fca5a5; }
+    @media print {
+      aside, header, #rep-subtabs-bar, #rep-filter-bar, #toast, #global-loading { display: none !important; }
+      body, main { background: #ffffff !important; padding: 0 !important; margin: 0 !important; }
+      #section-reports { display: block !important; }
+    }
   </style>
 </head>
 <body class="min-h-screen">
@@ -492,6 +497,10 @@
             class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-medium text-sky-100 hover:bg-white/10 transition cursor-pointer whitespace-nowrap text-left">
             <span>📊</span><span>Accounts</span>
           </button>
+          <button id="nav-btn-reports" onclick="switchMainSection('reports')"
+            class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-medium text-sky-100 hover:bg-white/10 transition cursor-pointer whitespace-nowrap text-left">
+            <span>📈</span><span>Reports</span>
+          </button>
         </nav>
       </div>
 
@@ -807,6 +816,69 @@
                 <tbody id="acc-tbody" class="divide-y divide-slate-100"></tbody>
               </table>
             </div>
+          </div>
+        </section>
+
+        <!-- ================= Reports & Templates 管理中心 ================= -->
+        <section id="section-reports" class="hidden space-y-4">
+          <!-- Reports 子分頁列 -->
+          <div id="rep-subtabs-bar" class="bg-white border border-slate-200 rounded-xl p-2 flex flex-wrap items-center justify-between gap-2 shadow-2xs">
+            <div class="flex flex-wrap gap-1.5">
+              <button id="rep-tab-schedule" onclick="switchReportSubTab('schedule')" class="px-3.5 py-2 rounded-lg text-xs font-bold bg-[#0d6c87] text-white cursor-pointer">📅 Appointments Schedule</button>
+              <button id="rep-tab-email" onclick="switchReportSubTab('email')" class="px-3.5 py-2 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer">✉️ Email Templates</button>
+              <button id="rep-tab-whatsapp" onclick="switchReportSubTab('whatsapp')" class="px-3.5 py-2 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer">💬 WhatsApp Templates</button>
+              <button id="rep-tab-attendance" onclick="switchReportSubTab('attendance')" class="px-3.5 py-2 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer">📋 Attendance Template</button>
+              <button id="rep-tab-soap" onclick="switchReportSubTab('soap')" class="px-3.5 py-2 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer">🩺 SOAP Templates</button>
+            </div>
+            <button id="rep-print-btn" onclick="window.print()" class="px-3 py-1.5 bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 rounded-lg text-xs font-semibold cursor-pointer">🖨️ Print</button>
+          </div>
+
+          <!-- Sub-view 1: Appointments Schedule (Cliniko-style Monthly Schedule) -->
+          <div id="rep-view-schedule" class="space-y-4">
+            <div class="text-xs text-slate-400">📈 Reports &rsaquo; <span class="text-slate-600 font-semibold">Appointments schedule</span></div>
+            <div id="rep-filter-bar" class="bg-slate-50 border border-slate-200 rounded-xl p-4 flex flex-wrap items-end gap-3">
+              <div>
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">Show</label>
+                <select id="rep-show-mode" class="px-3 py-2 border border-slate-300 rounded-lg bg-white text-xs font-semibold text-slate-700">
+                  <option value="monthly">Monthly schedule</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">Month of</label>
+                <div class="flex gap-1.5">
+                  <select id="rep-month" class="px-3 py-2 border border-slate-300 rounded-lg bg-white text-xs font-semibold text-slate-700">
+                    <option value="1">January</option><option value="2">February</option><option value="3">March</option>
+                    <option value="4">April</option><option value="5">May</option><option value="6">June</option>
+                    <option value="7">July</option><option value="8">August</option><option value="9">September</option>
+                    <option value="10">October</option><option value="11">November</option><option value="12">December</option>
+                  </select>
+                  <select id="rep-year" class="px-3 py-2 border border-slate-300 rounded-lg bg-white text-xs font-semibold text-slate-700"></select>
+                </div>
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">Practitioner</label>
+                <select id="rep-practitioner" class="px-3 py-2 border border-slate-300 rounded-lg bg-white text-xs font-semibold text-slate-700">
+                  <option value="All">All practitioners</option>
+                  <option value="Tsz Yin Lung">Tsz Yin Lung</option>
+                </select>
+              </div>
+              <button type="button" onclick="loadMonthlyScheduleReport()" class="px-4 py-2 bg-[#c81e4e] hover:bg-[#a61740] text-white rounded-lg text-xs font-bold cursor-pointer shadow-xs">
+                Create report
+              </button>
+            </div>
+
+            <div id="rep-schedule-output" class="space-y-4">
+              <div class="text-xs text-slate-400 py-8 text-center bg-white border border-slate-200 rounded-xl">正在載入本月 Appointments Schedule...</div>
+            </div>
+          </div>
+
+          <!-- Sub-view 2: Templates Editor (Email / WhatsApp / Attendance / SOAP) -->
+          <div id="rep-view-templates" class="hidden space-y-4">
+            <div class="bg-sky-50 border border-sky-200 rounded-xl px-4 py-3 text-xs text-sky-900 flex flex-wrap items-center justify-between gap-2">
+              <div id="rep-tpl-banner-text">💡 所有範本直接儲存喺 Google Sheet「Templates」分頁，修改並儲存後即刻生效，以後唔使再改 Code！</div>
+              <button type="button" onclick="refreshTemplatesFromServer()" class="px-3 py-1 bg-white border border-sky-300 hover:bg-sky-100 text-[#163a70] rounded-lg text-xs font-semibold cursor-pointer">🔄 重新載入範本</button>
+            </div>
+            <div id="rep-templates-list" class="space-y-4"></div>
           </div>
         </section>
       </main>
@@ -1603,6 +1675,10 @@
         pricingConfig = boot.pricingConfig;
       }
       currentPatients = boot.patients || [];
+      if (Array.isArray(boot.templates)) {
+        cmsTemplates = boot.templates;
+        syncSoapTemplatesFromCms_();
+      }
       renderBirthdays(boot.birthdayToday || []);
       renderFollowupBanner(currentPatients);
       renderPatientsTable(currentPatients);
@@ -1666,7 +1742,8 @@
         patients: 'Clients',
         invoices: 'Invoices',
         products: 'Products',
-        accounting: 'Accounts'
+        accounting: 'Accounts',
+        reports: 'Reports'
       };
       const titleEl = document.getElementById('page-main-title');
       if (titleEl) titleEl.textContent = titleMap[section] || 'Appointments';
@@ -1677,12 +1754,12 @@
       if (ttRange) ttRange.classList.toggle('hidden', section !== 'timetable');
 
       const activeSectionDom = section === 'invoices' ? 'accounting' : section;
-      ['timetable', 'patients', 'products', 'accounting'].forEach(sec => {
+      ['timetable', 'patients', 'products', 'accounting', 'reports'].forEach(sec => {
         const el = document.getElementById('section-' + sec);
         if (el) el.classList.toggle('hidden', sec !== activeSectionDom);
       });
 
-      ['timetable', 'patients', 'invoices', 'products', 'accounting'].forEach(navKey => {
+      ['timetable', 'patients', 'invoices', 'products', 'accounting', 'reports'].forEach(navKey => {
         const btn = document.getElementById('nav-btn-' + navKey);
         if (!btn) return;
         if (navKey === section) {
@@ -1704,6 +1781,8 @@
       } else if (section === 'accounting' || section === 'invoices') {
         if (!document.getElementById('acc-start').value) setAccountingThisMonth();
         loadAccounting();
+      } else if (section === 'reports') {
+        initReportsSection_();
       }
     }
 
@@ -4082,7 +4161,7 @@
       }
     };
 
-    const GENERIC_SUBJECTIVE_TEMPLATE =
+    let GENERIC_SUBJECTIVE_TEMPLATE =
       'C/O: \nVAS: /10 (Rest: /10, Activity: /10)\nHPI / MOI / Onset: \nAgg: \nEase: \n24h Behaviour: AM stiffness (-), Night pain (-)\nRed Flags: NAD\nPMH / Imaging: ';
 
     let cnSpecialTestsState = [];
@@ -5053,6 +5132,347 @@
       } catch (err) {
         errEl.textContent = err.message;
         errEl.classList.remove('hidden');
+      } finally {
+        setLoading(false);
+      }
+    }
+
+
+    // ================= Reports (Monthly Appointments Schedule) & Templates 管理中心 =================
+    let cmsTemplates = [];
+    let currentReportSubTab = 'schedule';
+    let repSummaryHidden = false;
+    let repInited = false;
+
+    function syncSoapTemplatesFromCms_() {
+      if (!Array.isArray(cmsTemplates) || !cmsTemplates.length) return;
+      cmsTemplates.forEach(t => {
+        if (t.Category !== 'SOAP') return;
+        if (t.Template_Key === 'soap_subjective' && t.Body) {
+          GENERIC_SUBJECTIVE_TEMPLATE = t.Body;
+        } else if (t.Template_Key && t.Template_Key.startsWith('soap_')) {
+          const regionName = t.Template_Key.slice(5);
+          if (CLINICAL_TEMPLATES[regionName]) {
+            CLINICAL_TEMPLATES[regionName].objective = t.Body || '';
+            const stList = String(t.Subject || '')
+              .split('|')
+              .map(s => s.trim())
+              .filter(Boolean);
+            CLINICAL_TEMPLATES[regionName].specialTests = stList;
+          }
+        }
+      });
+    }
+
+    function initReportsSection_() {
+      if (!repInited) {
+        repInited = true;
+        const now = new Date();
+        const curY = now.getFullYear();
+        const curM = now.getMonth() + 1;
+        const ySel = document.getElementById('rep-year');
+        if (ySel && !ySel.options.length) {
+          let yh = '';
+          for (let y = curY - 1; y <= curY + 2; y++) yh += `<option value="${y}">${y}</option>`;
+          ySel.innerHTML = yh;
+          ySel.value = String(curY);
+        }
+        const mSel = document.getElementById('rep-month');
+        if (mSel) mSel.value = String(curM);
+      }
+      switchReportSubTab(currentReportSubTab || 'schedule');
+    }
+
+    function switchReportSubTab(tab) {
+      currentReportSubTab = tab;
+      const tabs = ['schedule', 'email', 'whatsapp', 'attendance', 'soap'];
+      tabs.forEach(t => {
+        const btn = document.getElementById('rep-tab-' + t);
+        if (!btn) return;
+        if (t === tab) {
+          btn.className = 'px-3.5 py-2 rounded-lg text-xs font-bold bg-[#0d6c87] text-white cursor-pointer';
+        } else {
+          btn.className = 'px-3.5 py-2 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer';
+        }
+      });
+
+      const isSched = tab === 'schedule';
+      document.getElementById('rep-view-schedule').classList.toggle('hidden', !isSched);
+      document.getElementById('rep-view-templates').classList.toggle('hidden', isSched);
+      const printBtn = document.getElementById('rep-print-btn');
+      if (printBtn) printBtn.classList.toggle('hidden', !isSched);
+
+      if (isSched) {
+        loadMonthlyScheduleReport();
+      } else {
+        const catMap = { email: 'Email', whatsapp: 'WhatsApp', attendance: 'Attendance', soap: 'SOAP' };
+        if (!cmsTemplates.length) {
+          refreshTemplatesFromServer().then(() => renderTemplatesCategory_(catMap[tab]));
+        } else {
+          renderTemplatesCategory_(catMap[tab]);
+        }
+      }
+    }
+
+    async function loadMonthlyScheduleReport() {
+      const year = Number(document.getElementById('rep-year').value || new Date().getFullYear());
+      const month = Number(document.getElementById('rep-month').value || (new Date().getMonth() + 1));
+      const practitioner = document.getElementById('rep-practitioner').value || 'All';
+      const outEl = document.getElementById('rep-schedule-output');
+      outEl.innerHTML = '<div class="text-xs text-slate-400 py-8 text-center bg-white border border-slate-200 rounded-xl">正在產生本月預約報表...</div>';
+
+      try {
+        const res = await apiPost({
+          action: 'get_monthly_schedule_report',
+          year: year,
+          month: month,
+          practitioner: practitioner
+        });
+        renderMonthlyScheduleOutput_(res);
+      } catch (err) {
+        outEl.innerHTML = `<div class="text-xs text-red-500 py-8 text-center bg-white border border-red-200 rounded-xl">載入報表失敗：${escapeHtml(err.message)}</div>`;
+      }
+    }
+
+    function toggleRepSummary() {
+      repSummaryHidden = !repSummaryHidden;
+      const box = document.getElementById('rep-summary-tables');
+      const btn = document.getElementById('rep-summary-toggle-btn');
+      if (box) box.classList.toggle('hidden', repSummaryHidden);
+      if (btn) btn.textContent = repSummaryHidden ? 'Show summary ⌄' : 'Hide summary ⌃';
+    }
+
+    function formatLongDateEn_(ymd) {
+      const dt = parseYmdLocal(ymd);
+      const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+      const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      return `${days[dt.getDay()]}, ${dt.getDate()} ${months[dt.getMonth()]} ${dt.getFullYear()}`;
+    }
+
+    function renderMonthlyScheduleOutput_(res) {
+      const outEl = document.getElementById('rep-schedule-output');
+      const monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+      const mName = monthNames[(res.month || 1) - 1] || '';
+      const lastDay = res.lastDay || 31;
+      const ordSuffix = lastDay === 31 ? '31st' : (lastDay === 30 ? '30th' : (lastDay === 29 ? '29th' : '28th'));
+      const sum = res.summary || { total: 0, firstAppointment: 0, followUpAppointment: 0, practitioners: [] };
+      const pracLabel = res.practitioner === 'All' ? 'all practitioners' : res.practitioner;
+
+      let groupsHtml = '';
+      if (!res.grouped || !res.grouped.length) {
+        groupsHtml = '<div class="text-xs text-slate-400 py-8 text-center bg-white border border-slate-200 rounded-xl">該月份暫未有預約紀錄。</div>';
+      } else {
+        groupsHtml = res.grouped.map(g => `
+          <div class="space-y-1.5">
+            <div class="flex items-center gap-2 pt-2">
+              <h3 class="text-sm font-bold text-slate-800">${escapeHtml(formatLongDateEn_(g.date))}</h3>
+              <span class="px-2 py-0.5 bg-amber-100 text-amber-900 rounded text-[11px] font-bold">${g.count}</span>
+            </div>
+            <div class="bg-white border border-slate-200 rounded-lg overflow-hidden">
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-xs">
+                  <thead>
+                    <tr class="bg-sky-50 text-[#0d6c87] border-b border-sky-200 font-bold">
+                      <th class="py-2.5 px-3 w-36">Time</th>
+                      <th class="py-2.5 px-3">Client</th>
+                      <th class="py-2.5 px-3 w-36">Practitioner</th>
+                      <th class="py-2.5 px-3 w-44">Type</th>
+                      <th class="py-2.5 px-3 w-40">Contact #</th>
+                      <th class="py-2.5 px-3 w-28">Ref #</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-100">
+                    ${g.items.map(it => `
+                      <tr class="hover:bg-sky-50/40">
+                        <td class="py-2 px-3 font-medium text-slate-700 whitespace-nowrap">${escapeHtml(it.timeRange)}</td>
+                        <td class="py-2 px-3">
+                          ${it.patientId
+                            ? `<button type="button" onclick="jumpToPatientFileFromTimetable('${escapeHtml(it.patientId)}')" class="text-[#c81e4e] hover:underline font-semibold cursor-pointer text-left">${escapeHtml(it.clientName)}</button>`
+                            : `<span class="font-semibold text-slate-800">${escapeHtml(it.clientName)}</span>`}
+                        </td>
+                        <td class="py-2 px-3 text-slate-600">${escapeHtml(it.practitioner)}</td>
+                        <td class="py-2 px-3">
+                          <span class="${it.isFirst ? 'text-teal-700 font-bold' : 'text-slate-600'}">${escapeHtml(it.type)}</span>
+                        </td>
+                        <td class="py-2 px-3 text-slate-600 whitespace-nowrap">${escapeHtml(it.contact)}</td>
+                        <td class="py-2 px-3 font-mono text-[11px] text-slate-500">${escapeHtml(it.refNo)}</td>
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      outEl.innerHTML = `
+        <div class="text-sm font-semibold text-slate-800">
+          There are <strong>${sum.total}</strong> appointments from the 1st to the ${ordSuffix} of ${mName} ${res.year} for ${escapeHtml(pracLabel)}.
+        </div>
+        <div class="bg-slate-50 border border-slate-200 border-l-4 border-l-amber-400 rounded-r-lg px-4 py-2.5 text-xs text-slate-600">
+          This report does not include appointments that were flagged as "Cancelled" or "Did not arrive".
+        </div>
+        <div class="space-y-2.5">
+          <div class="text-sm font-bold text-slate-800">Summary</div>
+          <div id="rep-summary-tables" class="${repSummaryHidden ? 'hidden' : ''} grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="bg-white border border-slate-200 rounded-lg overflow-hidden">
+              <table class="w-full text-left text-xs border-collapse">
+                <thead>
+                  <tr class="bg-sky-50 text-[#0d6c87] border-b border-sky-200 font-bold">
+                    <th class="py-2.5 px-3">Appointment type</th>
+                    <th class="py-2.5 px-3 text-right">Count</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  <tr>
+                    <td class="py-2.5 px-3 font-medium text-slate-700">First Appointment (Physiotherapy)</td>
+                    <td class="py-2.5 px-3 text-right font-bold text-slate-800">${sum.firstAppointment}</td>
+                  </tr>
+                  <tr>
+                    <td class="py-2.5 px-3 font-medium text-slate-700">Follow up appointment (Physiotherapy)</td>
+                    <td class="py-2.5 px-3 text-right font-bold text-slate-800">${sum.followUpAppointment}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="bg-white border border-slate-200 rounded-lg overflow-hidden">
+              <table class="w-full text-left text-xs border-collapse">
+                <thead>
+                  <tr class="bg-sky-50 text-[#0d6c87] border-b border-sky-200 font-bold">
+                    <th class="py-2.5 px-3">Practitioner</th>
+                    <th class="py-2.5 px-3 text-right">Count</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  <tr>
+                    <td class="py-2.5 px-3 font-medium text-slate-700">Tsz Yin Lung</td>
+                    <td class="py-2.5 px-3 text-right font-bold text-slate-800">${sum.total}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div class="text-center pt-1">
+            <button id="rep-summary-toggle-btn" type="button" onclick="toggleRepSummary()" class="px-3.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-lg text-xs font-semibold cursor-pointer">
+              ${repSummaryHidden ? 'Show summary ⌄' : 'Hide summary ⌃'}
+            </button>
+          </div>
+        </div>
+        <div class="space-y-4 pt-2">${groupsHtml}</div>
+      `;
+    }
+
+    async function refreshTemplatesFromServer() {
+      setLoading(true, '載入最新範本...');
+      try {
+        const res = await apiPost({ action: 'get_templates' });
+        cmsTemplates = res.templates || [];
+        syncSoapTemplatesFromCms_();
+        try {
+          const cachedRaw = sessionStorage.getItem(BOOT_CACHE_KEY);
+          if (cachedRaw) {
+            const c = JSON.parse(cachedRaw);
+            c.templates = cmsTemplates;
+            sessionStorage.setItem(BOOT_CACHE_KEY, JSON.stringify(c));
+          }
+        } catch (e) {}
+        const catMap = { email: 'Email', whatsapp: 'WhatsApp', attendance: 'Attendance', soap: 'SOAP' };
+        if (catMap[currentReportSubTab]) renderTemplatesCategory_(catMap[currentReportSubTab]);
+      } catch (err) {
+        showToast(err.message);
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    function renderTemplatesCategory_(category) {
+      const box = document.getElementById('rep-templates-list');
+      if (!box) return;
+      const list = cmsTemplates.filter(t => t.Category === category);
+      if (!list.length) {
+        box.innerHTML = '<div class="text-xs text-slate-400 py-8 text-center bg-white border border-slate-200 rounded-xl">暫無此分類範本。</div>';
+        return;
+      }
+
+      const subjectLabelMap = {
+        Email: '電郵標題 (Email Subject)',
+        WhatsApp: 'Meta 範本名稱 (Template Name)',
+        Attendance: '文件標題 (Document Title)',
+        SOAP: 'Special Tests 項目（用「 | 」分隔，留空則無預設按鈕）'
+      };
+      const bodyLabelMap = {
+        Email: '電郵內文（可用變數：{{clientName}}、{{date}}、{{time}}、{{service}}、{{manageUrl}}）',
+        WhatsApp: 'WhatsApp 訊息內文（可用變數：{{clientName}}、{{date}}、{{time}}）',
+        Attendance: '出席紀錄表內文（可用變數：{{patientName}}、{{hkid}}、{{diagnosis}}）',
+        SOAP: 'SOAP 範本預設文字內容'
+      };
+
+      box.innerHTML = list.map((t, idx) => {
+        const safeKey = escapeHtml(t.Template_Key);
+        const subjId = `tpl-subj-${idx}`;
+        const bodyId = `tpl-body-${idx}`;
+        const showSubject = !(category === 'SOAP' && t.Template_Key === 'soap_subjective');
+        return `
+          <div class="bg-white border border-slate-200 rounded-2xl p-5 space-y-3 shadow-2xs">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
+              <div>
+                <div class="font-bold brand-text text-sm">${escapeHtml(t.Title || t.Template_Key)}</div>
+                <div class="text-[11px] text-slate-400">Key: <span class="font-mono">${safeKey}</span>${t.Last_Updated ? ` · 最後更新：${escapeHtml(t.Last_Updated)}` : ''}</div>
+              </div>
+              <button type="button" onclick="saveTemplateCard_('${safeKey}', '${escapeHtml(t.Category)}', '${escapeHtml(t.Title)}', '${subjId}', '${bodyId}')"
+                class="px-4 py-1.5 bg-[#0d6c87] hover:bg-[#09546a] text-white rounded-xl text-xs font-bold cursor-pointer shadow-xs">
+                💾 儲存範本
+              </button>
+            </div>
+            ${showSubject ? `
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">${subjectLabelMap[category] || '標題'}</label>
+                <input id="${subjId}" type="text" value="${escapeHtml(t.Subject || '')}" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs font-medium" />
+              </div>
+            ` : `<input id="${subjId}" type="hidden" value="${escapeHtml(t.Subject || '')}" />`}
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">${bodyLabelMap[category] || '內容'}</label>
+              <textarea id="${bodyId}" rows="${category === 'SOAP' ? 5 : 7}" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs leading-relaxed font-mono">${escapeHtml(t.Body || '')}</textarea>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function saveTemplateCard_(templateKey, category, title, subjElId, bodyElId) {
+      const subject = document.getElementById(subjElId) ? document.getElementById(subjElId).value : '';
+      const body = document.getElementById(bodyElId) ? document.getElementById(bodyElId).value : '';
+      setLoading(true, '正在儲存範本...');
+      try {
+        const res = await apiPost({
+          action: 'save_template',
+          data: {
+            Template_Key: templateKey,
+            Category: category,
+            Title: title,
+            Subject: subject,
+            Body: body
+          }
+        });
+        const found = cmsTemplates.find(t => t.Template_Key === templateKey);
+        if (found) {
+          found.Subject = subject;
+          found.Body = body;
+          found.Last_Updated = res.lastUpdated || '';
+        }
+        syncSoapTemplatesFromCms_();
+        try {
+          const cachedRaw = sessionStorage.getItem(BOOT_CACHE_KEY);
+          if (cachedRaw) {
+            const c = JSON.parse(cachedRaw);
+            c.templates = cmsTemplates;
+            sessionStorage.setItem(BOOT_CACHE_KEY, JSON.stringify(c));
+          }
+        } catch (e) {}
+        showToast(res.message || '已儲存範本');
+      } catch (err) {
+        showToast(err.message);
       } finally {
         setLoading(false);
       }
