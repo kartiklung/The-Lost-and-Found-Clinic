@@ -459,300 +459,358 @@
     </div>
   </div>
 
-  <div id="view-admin" class="hidden">
-    <header class="bg-white/95 backdrop-blur border-b border-sky-100 sticky top-0 z-30 shadow-xs">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
-        <div class="flex items-center gap-3 cursor-pointer" onclick="switchMainSection('timetable')">
-          <img src="https://kartiklung.github.io/The-Lost-and-Found-Clinic/small%20logo.jpeg" alt="悠也治療中心" class="h-10 w-10 rounded-lg object-cover border border-sky-100" />
-          <div>
-            <div class="font-bold brand-text text-base leading-tight">悠也治療中心 · The Lost and Found Clinic</div>
-            <div class="text-[11px] brand-sky-text font-medium">Clinic Management System</div>
+  <div id="view-admin" class="hidden min-h-screen flex flex-col md:flex-row bg-[#f4f9fc]">
+    <!-- 左側 Cliniko 風格深青藍導覽列 -->
+    <aside class="w-full md:w-52 lg:w-56 bg-[#0d6c87] text-white shrink-0 flex flex-col justify-between shadow-md z-30 md:sticky md:top-0 md:h-screen">
+      <div>
+        <div class="px-4 py-4 border-b border-white/15 flex items-center gap-2.5 cursor-pointer" onclick="switchMainSection('timetable')">
+          <img src="https://kartiklung.github.io/The-Lost-and-Found-Clinic/small%20logo.jpeg" alt="悠也治療中心" class="h-9 w-9 rounded-lg object-cover border border-white/30 bg-white shrink-0" />
+          <div class="min-w-0">
+            <div class="font-bold text-sm leading-tight truncate">悠也治療中心</div>
+            <div class="text-[10px] text-sky-200 truncate">The Lost and Found Clinic</div>
           </div>
         </div>
-        <nav class="flex items-center gap-1.5 bg-sky-50/80 p-1 rounded-xl border border-sky-100">
+
+        <nav class="p-2.5 flex md:flex-col gap-1 overflow-x-auto">
           <button id="nav-btn-timetable" onclick="switchMainSection('timetable')"
-            class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold brand-bg text-white transition cursor-pointer">
-            📅 Timetable
+            class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-white/20 text-white transition cursor-pointer whitespace-nowrap text-left">
+            <span>📅</span><span>Appointments</span>
           </button>
           <button id="nav-btn-patients" onclick="switchMainSection('patients')"
-            class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-[#163a70] transition cursor-pointer">
-            👥 Patients
+            class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-medium text-sky-100 hover:bg-white/10 transition cursor-pointer whitespace-nowrap text-left">
+            <span>👥</span><span>Clients</span>
+          </button>
+          <button id="nav-btn-invoices" onclick="switchMainSection('invoices')"
+            class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-medium text-sky-100 hover:bg-white/10 transition cursor-pointer whitespace-nowrap text-left">
+            <span>🧾</span><span>Invoices</span>
+          </button>
+          <button id="nav-btn-products" onclick="switchMainSection('products')"
+            class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-medium text-sky-100 hover:bg-white/10 transition cursor-pointer whitespace-nowrap text-left">
+            <span>🏷️</span><span>Products</span>
           </button>
           <button id="nav-btn-accounting" onclick="switchMainSection('accounting')"
-            class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-[#163a70] transition cursor-pointer">
-            📊 Accounting
+            class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-medium text-sky-100 hover:bg-white/10 transition cursor-pointer whitespace-nowrap text-left">
+            <span>📊</span><span>Accounts</span>
           </button>
         </nav>
-        <div class="flex items-center gap-2 flex-wrap">
-          <button onclick="openPricingConfigModal()"
-            class="px-3 py-2 bg-amber-50 text-amber-900 border border-amber-200 hover:bg-amber-100 text-xs sm:text-sm font-semibold rounded-xl transition cursor-pointer">
-            ⚙️ 價目及折扣
-          </button>
-          <button onclick="openNewPatientModal()"
-            class="px-3.5 py-2 brand-bg brand-bg-hover text-white text-xs sm:text-sm font-semibold rounded-xl transition cursor-pointer shadow-xs">
-            + New Patient
-          </button>
-          <button onclick="doLogout()"
-            class="px-3 py-2 text-slate-600 hover:bg-slate-100 text-xs sm:text-sm rounded-xl transition cursor-pointer">
-            Logout
-          </button>
-        </div>
       </div>
-    </header>
 
-    <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
-      <section id="section-timetable" class="space-y-4">
-        <div class="brand-card rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
-          <div class="flex flex-wrap items-center gap-2">
-            <button onclick="shiftTimetablePeriod(-1)" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 rounded-lg text-xs font-bold text-slate-700 cursor-pointer">‹ 上一頁</button>
-            <button onclick="jumpTimetableToday()" class="px-3 py-1.5 bg-sky-50 hover:bg-sky-100 text-[#163a70] border border-sky-200 rounded-lg text-xs font-bold cursor-pointer">今日</button>
-            <button onclick="shiftTimetablePeriod(1)" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 rounded-lg text-xs font-bold text-slate-700 cursor-pointer">下一頁 ›</button>
-            <input type="date" id="tt-anchor-date" onchange="onTimetableDatePickerChange()" class="border border-slate-300 rounded-lg px-2.5 py-1 text-xs font-mono" />
-            <span id="tt-range-label" class="text-sm font-bold brand-text ml-1"></span>
-          </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <div class="inline-flex rounded-xl bg-slate-100 p-0.5 border border-slate-200">
-              <button id="tt-mode-day" onclick="setTimetableMode('day')" class="px-3 py-1 rounded-lg text-xs font-bold text-slate-600 cursor-pointer">日</button>
-              <button id="tt-mode-3day" onclick="setTimetableMode('3day')" class="px-3 py-1 rounded-lg text-xs font-bold text-slate-600 cursor-pointer">3日</button>
-              <button id="tt-mode-week" onclick="setTimetableMode('week')" class="px-3 py-1 rounded-lg text-xs font-bold brand-bg text-white cursor-pointer">週</button>
-            </div>
-            <button onclick="loadTimetable()" class="px-3 py-1.5 bg-sky-50 hover:bg-sky-100 text-[#163a70] border border-sky-200 rounded-xl text-xs font-semibold cursor-pointer">🔄 重新整理</button>
-            <button onclick="openCreateTimetableModal()" class="px-3.5 py-1.5 brand-sky-bg text-white rounded-xl text-xs font-semibold cursor-pointer shadow-xs">+ Add Booking</button>
-          </div>
-        </div>
-        <div id="tt-warnings" class="hidden bg-amber-50 border border-amber-200 text-amber-900 rounded-xl px-4 py-2.5 text-xs"></div>
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-          <aside class="lg:col-span-3 space-y-4">
-            <div class="brand-card rounded-2xl p-4">
-              <div class="flex items-center justify-between mb-2">
-                <button onclick="shiftMiniCal(-1)" class="px-2 py-1 hover:bg-slate-100 rounded text-xs font-bold cursor-pointer">‹</button>
-                <div id="tt-minical-title" class="text-xs font-bold brand-text"></div>
-                <button onclick="shiftMiniCal(1)" class="px-2 py-1 hover:bg-slate-100 rounded text-xs font-bold cursor-pointer">›</button>
-              </div>
-              <div class="grid grid-cols-7 text-center text-[11px] font-semibold text-slate-400 mb-1">
-                <div>日</div><div>一</div><div>二</div><div>三</div><div>四</div><div>五</div><div>六</div>
-              </div>
-              <div id="tt-minical-grid" class="grid grid-cols-7 gap-1 text-center text-xs"></div>
-            </div>
-            <div class="brand-card rounded-2xl p-4 space-y-2.5">
-              <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Calendars</div>
-              <label class="flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
-                <input type="checkbox" id="tt-vis-main" checked onchange="renderTimetableGrid_()" class="rounded accent-[#0284c7]" />
-                <span class="w-2.5 h-2.5 rounded-full bg-[#0284c7] inline-block"></span>
-                <span>Main Booking</span>
-              </label>
-              <label class="flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
-                <input type="checkbox" id="tt-vis-nap" onchange="renderTimetableGrid_()" class="rounded accent-[#f59e0b]" />
-                <span class="w-2.5 h-2.5 rounded-full bg-[#f59e0b] inline-block"></span>
-                <span>NAP Kartik</span>
-              </label>
-              <label class="flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
-                <input type="checkbox" id="tt-vis-eddie" onchange="renderTimetableGrid_()" class="rounded accent-[#10b981]" />
-                <span class="w-2.5 h-2.5 rounded-full bg-[#10b981] inline-block"></span>
-                <span>Eddie Exercise</span>
-              </label>
-              <div class="pt-2 border-t border-slate-100 text-[11px] text-slate-400 leading-relaxed">
-                💡 空白位按住往下拉即可即時拉出預約時長（每15分鐘一格，單按預設1小時）；鬆手後可拖拉移位或拉底邊調時長，啱位再撳「填資料」。
-              </div>
-              <div class="pt-1">
-                <button type="button" onclick="openCreateTimetableModal()" class="w-full py-2 brand-sky-bg text-white rounded-xl text-xs font-bold cursor-pointer shadow-xs">
-                  + Add Booking
-                </button>
-              </div>
-            </div>
-          </aside>
-          <div class="lg:col-span-9 brand-card rounded-2xl overflow-hidden">
-            <div id="tt-grid-scroll" class="overflow-auto max-h-[72vh] relative">
-              <div id="tt-grid-container"></div>
-            </div>
-          </div>
-        </div>
-      </section>
+      <div class="hidden md:flex flex-col gap-2 p-3 border-t border-white/15">
+        <button onclick="openNewPatientModal()"
+          class="w-full py-2 px-3 bg-white text-[#0d6c87] hover:bg-sky-50 text-xs font-bold rounded-xl transition cursor-pointer shadow-xs">
+          + New Client
+        </button>
+        <button onclick="doLogout()"
+          class="w-full py-1.5 px-3 text-sky-100 hover:bg-white/10 text-xs font-medium rounded-xl transition cursor-pointer text-center">
+          Logout
+        </button>
+      </div>
+    </aside>
 
-      <section id="section-patients" class="hidden space-y-6">
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div class="brand-card rounded-2xl p-5 md:col-span-1 bg-gradient-to-br from-[#fff6dc] to-white border-[#f3dfb0]">
-            <div class="text-xs font-semibold uppercase tracking-wider text-[#9a6b16]">🎂 Today's Birthdays</div>
-            <div id="birthday-box" class="mt-2 text-sm text-slate-700">Loading...</div>
-          </div>
-          <div class="brand-card rounded-2xl p-5 md:col-span-2 flex flex-col justify-center">
-            <div class="text-xs font-semibold uppercase tracking-wider brand-sky-text mb-2">Quick Patient Search</div>
-            <div class="relative">
-              <div class="flex gap-2">
-                <input id="global-search" type="text" placeholder="Search Name, Phone, Email, HKID, or ID..."
-                  oninput="handleSearchInput()"
-                  onfocus="renderSearchDropdown()"
-                  class="flex-1 px-4 py-2.5 border border-slate-300 rounded-xl focus:ring-2 focus:ring-[#009fe3] focus:border-[#009fe3] outline-none" />
-                <button onclick="refreshAllPatients()"
-                  class="px-4 py-2.5 brand-sky-bg text-white rounded-xl text-sm font-medium transition cursor-pointer">
-                  Refresh
-                </button>
-              </div>
-              <div id="search-dropdown" class="hidden absolute left-0 right-12 mt-1.5 bg-white border border-sky-200 rounded-xl shadow-xl z-40 max-h-80 overflow-y-auto"></div>
-            </div>
-            <div id="search-status" class="text-xs text-slate-400 mt-1.5"></div>
-          </div>
-        </div>
-        <div id="dup-followup-banner" class="hidden bg-amber-50 border border-amber-300 rounded-2xl p-4 shadow-xs"></div>
-        <div id="admin-patient-list" class="brand-card rounded-2xl overflow-hidden">
-          <div class="px-6 py-4 border-b border-sky-100 flex flex-wrap items-center justify-between gap-2">
-            <div class="flex items-center gap-2">
-              <h2 class="font-bold brand-text">Patient Directory (<span id="patient-count">0</span>)</h2>
-              <span id="dup-filter-pill" class="hidden px-2.5 py-0.5 bg-amber-100 text-amber-900 text-xs font-bold rounded-full">只顯示需跟進個案</span>
-            </div>
-            <div class="flex gap-2 flex-wrap">
-              <button onclick="copyFormLink('intake')" class="px-3 py-1.5 bg-sky-50 text-[#163a70] border border-sky-200 hover:bg-sky-100 rounded-lg text-xs font-semibold transition cursor-pointer">📋 Copy 新朋友問卷連結</button>
-              <button onclick="copyFormLink('teledoc')" class="px-3 py-1.5 bg-teal-50 text-teal-800 border border-teal-200 hover:bg-teal-100 rounded-lg text-xs font-semibold transition cursor-pointer">📋 Copy 全新症＋視像醫生表單</button>
-            </div>
-          </div>
-          <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse text-sm">
-              <thead>
-                <tr class="bg-sky-50/70 text-slate-600 border-b border-sky-100 text-xs uppercase">
-                  <th class="py-3 px-4">ID</th>
-                  <th class="py-3 px-4">Name</th>
-                  <th class="py-3 px-4">Phone</th>
-                  <th class="py-3 px-4">HKID</th>
-                  <th class="py-3 px-4">Alerts</th>
-                  <th class="py-3 px-4">Injury</th>
-                  <th class="py-3 px-4 text-right">Action</th>
-                </tr>
-              </thead>
-              <tbody id="patient-tbody" class="divide-y divide-slate-100"></tbody>
-            </table>
-          </div>
+    <!-- 右側主內容區 -->
+    <div class="flex-1 min-w-0 flex flex-col">
+      <!-- 頂部工具列（Cliniko 風格） -->
+      <header class="bg-white border-b border-slate-200 px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3 sticky top-0 z-20">
+        <div class="flex items-center gap-3">
+          <h1 id="page-main-title" class="text-xl font-bold text-slate-800 tracking-tight">Appointments</h1>
+          <span id="tt-range-label" class="text-xs sm:text-sm font-semibold text-slate-500"></span>
         </div>
 
-        <div id="admin-patient-detail" class="hidden space-y-6">
-          <div class="flex flex-wrap items-center justify-between gap-3">
-            <button onclick="showPatientList()" class="text-sm brand-text hover:text-[#009fe3] font-semibold cursor-pointer">← Back to Patient List</button>
-            <div class="flex gap-2 flex-wrap">
-              <button onclick="generatePrefillLink()" class="px-3.5 py-2 bg-teal-50 text-teal-800 border border-teal-200 hover:bg-teal-100 rounded-xl text-xs font-semibold transition cursor-pointer">🔗 Copy 舊客預填視像醫生連結</button>
-              <button onclick="openEditPatientModal()" class="px-4 py-2 bg-white border border-slate-300 hover:bg-slate-50 rounded-xl text-xs font-semibold text-slate-700 transition cursor-pointer">Edit Profile</button>
-              <button onclick="openTxModalForCurrentPatient()" class="px-4 py-2 brand-sky-bg text-white rounded-xl text-xs font-semibold transition cursor-pointer">+ Record Payment</button>
-            </div>
+        <!-- Appointments 專屬右上角控制項 -->
+        <div id="topbar-tt-controls" class="flex flex-wrap items-center gap-2">
+          <button onclick="jumpTimetableToday()" class="px-3 py-1.5 bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 rounded-lg text-xs font-semibold cursor-pointer">Today</button>
+          <div class="inline-flex rounded-lg border border-slate-300 overflow-hidden bg-white">
+            <button onclick="shiftTimetablePeriod(-1)" class="px-2.5 py-1.5 hover:bg-slate-100 text-xs font-bold text-slate-700 cursor-pointer border-r border-slate-300">‹</button>
+            <button onclick="shiftTimetablePeriod(1)" class="px-2.5 py-1.5 hover:bg-slate-100 text-xs font-bold text-slate-700 cursor-pointer">›</button>
           </div>
-          <div id="det-dup-alert" class="hidden space-y-2"></div>
-          <div class="brand-card rounded-2xl p-6">
-            <div class="flex flex-wrap items-start justify-between gap-4 border-b border-sky-100 pb-4">
-              <div>
-                <div class="flex items-center gap-2">
-                  <span id="det-id" class="px-2.5 py-0.5 bg-sky-100 text-[#163a70] text-xs font-bold rounded-md"></span>
-                  <h1 id="det-name" class="text-2xl font-bold brand-text"></h1>
+          <select id="tt-mode-select" onchange="setTimetableMode(this.value)"
+            class="px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-xs font-semibold text-slate-700 cursor-pointer outline-none focus:border-[#009fe3]">
+            <option value="workweek" selected>Work Week (Mon–Fri)</option>
+            <option value="week">7 Days (Mon–Sun)</option>
+            <option value="3day">3 Days</option>
+            <option value="day">Day</option>
+          </select>
+          <input type="date" id="tt-anchor-date" onchange="onTimetableDatePickerChange()" class="hidden" />
+          <button onclick="loadTimetable()" class="px-2.5 py-1.5 bg-white hover:bg-slate-50 text-slate-600 border border-slate-300 rounded-lg text-xs font-semibold cursor-pointer" title="重新整理">🔄</button>
+          <button onclick="openCreateTimetableModal()" class="px-3.5 py-1.5 bg-[#0d6c87] hover:bg-[#09546a] text-white rounded-lg text-xs font-semibold cursor-pointer shadow-xs">+ Add Booking</button>
+        </div>
+
+        <!-- 手機版快捷鍵 -->
+        <div class="flex md:hidden items-center gap-2">
+          <button onclick="openNewPatientModal()" class="px-3 py-1.5 bg-[#0d6c87] text-white rounded-lg text-xs font-semibold cursor-pointer">+ Client</button>
+          <button onclick="doLogout()" class="px-2.5 py-1.5 bg-slate-100 text-slate-600 rounded-lg text-xs cursor-pointer">Logout</button>
+        </div>
+      </header>
+
+      <main class="flex-1 p-3 sm:p-5 space-y-5">
+        <!-- ================= Appointments (Timetable) ================= -->
+        <section id="section-timetable" class="space-y-3">
+          <div id="tt-warnings" class="hidden bg-amber-50 border border-amber-200 text-amber-900 rounded-xl px-4 py-2.5 text-xs"></div>
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+            <!-- 左側 2 個月日曆 + Calendars 選項 -->
+            <aside class="lg:col-span-3 xl:col-span-2 space-y-3">
+              <div class="bg-white border border-slate-200 rounded-xl p-3.5 shadow-2xs space-y-4">
+                <!-- Month 1 -->
+                <div>
+                  <div class="flex items-center justify-between mb-2">
+                    <button onclick="shiftMiniCal(-1)" class="px-1.5 py-0.5 hover:bg-slate-100 rounded text-xs font-bold text-slate-600 cursor-pointer">‹</button>
+                    <div id="tt-minical-title-1" class="text-xs font-bold text-slate-800"></div>
+                    <button onclick="shiftMiniCal(1)" class="px-1.5 py-0.5 hover:bg-slate-100 rounded text-xs font-bold text-slate-600 cursor-pointer">›</button>
+                  </div>
+                  <div class="grid grid-cols-7 text-center text-[10px] font-semibold text-slate-400 mb-1">
+                    <div>M</div><div>T</div><div>W</div><div>T</div><div>F</div><div>S</div><div>S</div>
+                  </div>
+                  <div id="tt-minical-grid-1" class="grid grid-cols-7 gap-y-1 text-center text-[11px]"></div>
                 </div>
-                <div id="det-name-sub" class="text-sm font-medium text-slate-600 mt-1"></div>
-                <div id="det-sub" class="text-sm text-slate-500 mt-1.5 flex flex-wrap items-center gap-2"></div>
-                <div id="det-dob-gender" class="text-xs font-medium text-slate-600 mt-1.5"></div>
+                <!-- Month 2 -->
+                <div class="pt-3 border-t border-slate-100">
+                  <div id="tt-minical-title-2" class="text-xs font-bold text-slate-800 text-center mb-2"></div>
+                  <div class="grid grid-cols-7 text-center text-[10px] font-semibold text-slate-400 mb-1">
+                    <div>M</div><div>T</div><div>W</div><div>T</div><div>F</div><div>S</div><div>S</div>
+                  </div>
+                  <div id="tt-minical-grid-2" class="grid grid-cols-7 gap-y-1 text-center text-[11px]"></div>
+                </div>
               </div>
-              <div id="det-alerts" class="flex gap-2 flex-wrap"></div>
-            </div>
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mt-4 text-sm">
-              <div>
-                <span class="text-slate-400 block text-xs">HKID</span>
-                <span id="det-hkid" class="font-mono font-medium"></span>
-                <button id="btn-reveal-hkid" onclick="revealHKID()" class="ml-2 text-xs brand-sky-text hover:underline cursor-pointer">Reveal</button>
-              </div>
-              <div><span class="text-slate-400 block text-xs">Emergency Contact</span><span id="det-emergency" class="font-medium"></span></div>
-              <div><span class="text-slate-400 block text-xs">Insurance</span><span id="det-insurance" class="font-medium"></span></div>
-              <div><span class="text-slate-400 block text-xs">介紹人 (Referred By)</span><span id="det-referred-by" class="font-medium text-slate-700"></span></div>
-              <div class="md:col-span-2"><span class="text-slate-400 block text-xs">Address</span><span id="det-address"></span></div>
-              <div class="md:col-span-2"><span class="text-slate-400 block text-xs">Dx / Medical Notes</span><span id="det-notes" class="text-slate-700"></span></div>
-            </div>
-          </div>
-          <div class="brand-card rounded-2xl p-6">
-            <div class="flex gap-2 border-b border-sky-100 pb-3 mb-4 text-sm font-semibold flex-wrap">
-              <button onclick="switchDetailTab('teledoc')" id="tab-btn-teledoc" class="px-3 py-1.5 rounded-lg brand-bg text-white cursor-pointer">Tele-Doctor</button>
-              <button onclick="switchDetailTab('tx')" id="tab-btn-tx" class="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-600 cursor-pointer">Receipts &amp; Payments</button>
-              <button onclick="switchDetailTab('appts')" id="tab-btn-appts" class="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-600 cursor-pointer">Appointments</button>
-              <button onclick="switchDetailTab('notes')" id="tab-btn-notes" class="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-600 cursor-pointer">Clinical Notes</button>
-            </div>
-            <div id="detail-tab-content" class="text-sm text-slate-600">Loading...</div>
-          </div>
-        </div>
-      </section>
 
-      <section id="section-accounting" class="hidden space-y-6">
-        <div class="brand-card rounded-2xl p-5">
-          <div class="flex flex-wrap items-end justify-between gap-4">
-            <div class="flex flex-wrap items-end gap-3">
-              <div>
-                <label class="block text-xs font-medium text-slate-500 mb-1">Start Date</label>
-                <input id="acc-start" type="date" class="px-3 py-2 border border-slate-300 rounded-xl text-sm" />
+              <div class="bg-white border border-slate-200 rounded-xl p-3.5 shadow-2xs space-y-2.5">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Calendars</div>
+                <label class="flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
+                  <input type="checkbox" id="tt-vis-main" checked onchange="renderTimetableGrid_()" class="rounded accent-[#0284c7]" />
+                  <span class="w-2.5 h-2.5 rounded-full bg-[#0284c7] inline-block"></span>
+                  <span>Main Booking</span>
+                </label>
+                <label class="flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
+                  <input type="checkbox" id="tt-vis-nap" onchange="renderTimetableGrid_()" class="rounded accent-[#f59e0b]" />
+                  <span class="w-2.5 h-2.5 rounded-full bg-[#f59e0b] inline-block"></span>
+                  <span>NAP Kartik</span>
+                </label>
+                <label class="flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
+                  <input type="checkbox" id="tt-vis-eddie" onchange="renderTimetableGrid_()" class="rounded accent-[#10b981]" />
+                  <span class="w-2.5 h-2.5 rounded-full bg-[#10b981] inline-block"></span>
+                  <span>Eddie Exercise</span>
+                </label>
+                <div class="pt-2 border-t border-slate-100 text-[10px] text-slate-400 leading-relaxed">
+                  💡 空白位按住往下拉可拉出預約時長（單按預設1小時）；鬆手後可拖拉移位或拉底邊調時長。
+                </div>
               </div>
-              <div>
-                <label class="block text-xs font-medium text-slate-500 mb-1">End Date</label>
-                <input id="acc-end" type="date" class="px-3 py-2 border border-slate-300 rounded-xl text-sm" />
+            </aside>
+
+            <!-- 右側時間表 -->
+            <div class="lg:col-span-9 xl:col-span-10 bg-white border border-slate-200 rounded-xl overflow-hidden shadow-2xs">
+              <div id="tt-grid-scroll" class="overflow-auto max-h-[78vh] relative">
+                <div id="tt-grid-container"></div>
               </div>
-              <button onclick="loadAccounting()"
-                class="px-4 py-2 brand-bg brand-bg-hover text-white rounded-xl text-sm font-semibold transition cursor-pointer">
-                Filter
-              </button>
-              <button onclick="setAccountingToday()"
-                class="px-3 py-2 bg-sky-50 text-[#163a70] border border-sky-200 hover:bg-sky-100 rounded-xl text-sm font-semibold transition cursor-pointer">
-                Today
-              </button>
-              <button onclick="setAccountingThisMonth()"
-                class="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-sm font-medium transition cursor-pointer">
-                This Month
-              </button>
             </div>
-            <button onclick="exportAccountingCsv()"
-              class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-sm font-semibold transition cursor-pointer">
-              ⬇ Export CSV
+          </div>
+        </section>
+
+        <!-- ================= Clients (Patients) ================= -->
+        <section id="section-patients" class="hidden space-y-5">
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="brand-card rounded-2xl p-5 md:col-span-1 bg-gradient-to-br from-[#fff6dc] to-white border-[#f3dfb0]">
+              <div class="text-xs font-semibold uppercase tracking-wider text-[#9a6b16]">🎂 Today's Birthdays</div>
+              <div id="birthday-box" class="mt-2 text-sm text-slate-700">Loading...</div>
+            </div>
+            <div class="brand-card rounded-2xl p-5 md:col-span-2 flex flex-col justify-center">
+              <div class="text-xs font-semibold uppercase tracking-wider brand-sky-text mb-2">Quick Client Search</div>
+              <div class="relative">
+                <div class="flex gap-2">
+                  <input id="global-search" type="text" placeholder="Search Name, Phone, Email, HKID, or ID..."
+                    oninput="handleSearchInput()"
+                    onfocus="renderSearchDropdown()"
+                    class="flex-1 px-4 py-2.5 border border-slate-300 rounded-xl focus:ring-2 focus:ring-[#009fe3] focus:border-[#009fe3] outline-none" />
+                  <button onclick="refreshAllPatients()"
+                    class="px-4 py-2.5 brand-sky-bg text-white rounded-xl text-sm font-medium transition cursor-pointer">
+                    Refresh
+                  </button>
+                </div>
+                <div id="search-dropdown" class="hidden absolute left-0 right-12 mt-1.5 bg-white border border-sky-200 rounded-xl shadow-xl z-40 max-h-80 overflow-y-auto"></div>
+              </div>
+              <div id="search-status" class="text-xs text-slate-400 mt-1.5"></div>
+            </div>
+          </div>
+          <div id="dup-followup-banner" class="hidden bg-amber-50 border border-amber-300 rounded-2xl p-4 shadow-xs"></div>
+          <div id="admin-patient-list" class="brand-card rounded-2xl overflow-hidden">
+            <div class="px-6 py-4 border-b border-sky-100 flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <h2 class="font-bold brand-text">Client Directory (<span id="patient-count">0</span>)</h2>
+                <span id="dup-filter-pill" class="hidden px-2.5 py-0.5 bg-amber-100 text-amber-900 text-xs font-bold rounded-full">只顯示需跟進個案</span>
+              </div>
+              <div class="flex gap-2 flex-wrap">
+                <button onclick="copyFormLink('intake')" class="px-3 py-1.5 bg-sky-50 text-[#163a70] border border-sky-200 hover:bg-sky-100 rounded-lg text-xs font-semibold transition cursor-pointer">📋 Copy 新朋友問卷連結</button>
+                <button onclick="copyFormLink('teledoc')" class="px-3 py-1.5 bg-teal-50 text-teal-800 border border-teal-200 hover:bg-teal-100 rounded-lg text-xs font-semibold transition cursor-pointer">📋 Copy 視像醫生預約表格</button>
+              </div>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-sm">
+                <thead>
+                  <tr class="bg-sky-50/70 text-slate-600 border-b border-sky-100 text-xs uppercase">
+                    <th class="py-3 px-4">ID</th>
+                    <th class="py-3 px-4">Name</th>
+                    <th class="py-3 px-4">Phone</th>
+                    <th class="py-3 px-4">HKID</th>
+                    <th class="py-3 px-4">Alerts</th>
+                    <th class="py-3 px-4">Injury</th>
+                    <th class="py-3 px-4 text-right">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="patient-tbody" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div id="admin-patient-detail" class="hidden space-y-6">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <button onclick="showPatientList()" class="text-sm brand-text hover:text-[#009fe3] font-semibold cursor-pointer">← Back to Client List</button>
+              <div class="flex gap-2 flex-wrap">
+                <button onclick="generatePrefillLink()" class="px-3.5 py-2 bg-teal-50 text-teal-800 border border-teal-200 hover:bg-teal-100 rounded-xl text-xs font-semibold transition cursor-pointer">🔗 Copy 舊客預填視像醫生連結</button>
+                <button onclick="openEditPatientModal()" class="px-4 py-2 bg-white border border-slate-300 hover:bg-slate-50 rounded-xl text-xs font-semibold text-slate-700 transition cursor-pointer">Edit Profile</button>
+                <button onclick="openTxModalForCurrentPatient()" class="px-4 py-2 brand-sky-bg text-white rounded-xl text-xs font-semibold transition cursor-pointer">+ Record Payment</button>
+              </div>
+            </div>
+            <div id="det-dup-alert" class="hidden space-y-2"></div>
+            <div class="brand-card rounded-2xl p-6">
+              <div class="flex flex-wrap items-start justify-between gap-4 border-b border-sky-100 pb-4">
+                <div>
+                  <div class="flex items-center gap-2">
+                    <span id="det-id" class="px-2.5 py-0.5 bg-sky-100 text-[#163a70] text-xs font-bold rounded-md"></span>
+                    <h1 id="det-name" class="text-2xl font-bold brand-text"></h1>
+                  </div>
+                  <div id="det-name-sub" class="text-sm font-medium text-slate-600 mt-1"></div>
+                  <div id="det-sub" class="text-sm text-slate-500 mt-1.5 flex flex-wrap items-center gap-2"></div>
+                  <div id="det-dob-gender" class="text-xs font-medium text-slate-600 mt-1.5"></div>
+                </div>
+                <div id="det-alerts" class="flex gap-2 flex-wrap"></div>
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mt-4 text-sm">
+                <div>
+                  <span class="text-slate-400 block text-xs">HKID</span>
+                  <span id="det-hkid" class="font-mono font-medium"></span>
+                  <button id="btn-reveal-hkid" onclick="revealHKID()" class="ml-2 text-xs brand-sky-text hover:underline cursor-pointer">Reveal</button>
+                </div>
+                <div><span class="text-slate-400 block text-xs">Emergency Contact</span><span id="det-emergency" class="font-medium"></span></div>
+                <div><span class="text-slate-400 block text-xs">Insurance</span><span id="det-insurance" class="font-medium"></span></div>
+                <div><span class="text-slate-400 block text-xs">介紹人 (Referred By)</span><span id="det-referred-by" class="font-medium text-slate-700"></span></div>
+                <div class="md:col-span-2"><span class="text-slate-400 block text-xs">Address</span><span id="det-address"></span></div>
+                <div class="md:col-span-2"><span class="text-slate-400 block text-xs">Dx / Medical Notes</span><span id="det-notes" class="text-slate-700"></span></div>
+              </div>
+            </div>
+            <div class="brand-card rounded-2xl p-6">
+              <div class="flex gap-2 border-b border-sky-100 pb-3 mb-4 text-sm font-semibold flex-wrap">
+                <button onclick="switchDetailTab('teledoc')" id="tab-btn-teledoc" class="px-3 py-1.5 rounded-lg brand-bg text-white cursor-pointer">Tele-Doctor</button>
+                <button onclick="switchDetailTab('tx')" id="tab-btn-tx" class="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-600 cursor-pointer">Receipts &amp; Payments</button>
+                <button onclick="switchDetailTab('appts')" id="tab-btn-appts" class="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-600 cursor-pointer">Appointments</button>
+                <button onclick="switchDetailTab('notes')" id="tab-btn-notes" class="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-600 cursor-pointer">Clinical Notes</button>
+              </div>
+              <div id="detail-tab-content" class="text-sm text-slate-600">Loading...</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= Products (服務價目、折扣及付款方式) ================= -->
+        <section id="section-products" class="hidden space-y-5">
+          <div class="brand-card rounded-2xl p-5 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="font-bold brand-text text-base">服務項目、折扣及付款方式管理</h2>
+              <p class="text-xs text-slate-500 mt-0.5">管理物理治療正價、學生／長者折扣及各項電子支付手續費率。</p>
+            </div>
+            <button onclick="openPricingConfigModal()" class="px-4 py-2 bg-[#0d6c87] hover:bg-[#09546a] text-white rounded-xl text-xs sm:text-sm font-semibold cursor-pointer shadow-xs">
+              ⚙️ 編輯價目及折扣設定
             </button>
           </div>
-          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 mt-5">
-            <div class="bg-sky-50/70 border border-sky-100 rounded-xl p-3.5">
-              <div class="text-xs text-slate-500">Sessions</div>
-              <div id="sum-count" class="text-xl font-bold brand-text mt-0.5">0</div>
+          <div id="products-overview-grid" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+        </section>
+
+        <!-- ================= Invoices & Accounts ================= -->
+        <section id="section-accounting" class="hidden space-y-5">
+          <div class="brand-card rounded-2xl p-5">
+            <div class="flex flex-wrap items-end justify-between gap-4">
+              <div class="flex flex-wrap items-end gap-3">
+                <div>
+                  <label class="block text-xs font-medium text-slate-500 mb-1">Start Date</label>
+                  <input id="acc-start" type="date" class="px-3 py-2 border border-slate-300 rounded-xl text-sm" />
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-slate-500 mb-1">End Date</label>
+                  <input id="acc-end" type="date" class="px-3 py-2 border border-slate-300 rounded-xl text-sm" />
+                </div>
+                <button onclick="loadAccounting()"
+                  class="px-4 py-2 brand-bg brand-bg-hover text-white rounded-xl text-sm font-semibold transition cursor-pointer">
+                  Filter
+                </button>
+                <button onclick="setAccountingToday()"
+                  class="px-3 py-2 bg-sky-50 text-[#163a70] border border-sky-200 hover:bg-sky-100 rounded-xl text-sm font-semibold transition cursor-pointer">
+                  Today
+                </button>
+                <button onclick="setAccountingThisMonth()"
+                  class="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-sm font-medium transition cursor-pointer">
+                  This Month
+                </button>
+              </div>
+              <div class="flex gap-2">
+                <button onclick="openTxModal({})"
+                  class="px-4 py-2 bg-[#0d6c87] hover:bg-[#09546a] text-white rounded-xl text-sm font-semibold transition cursor-pointer">
+                  + New Invoice
+                </button>
+                <button onclick="exportAccountingCsv()"
+                  class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-sm font-semibold transition cursor-pointer">
+                  ⬇ Export CSV
+                </button>
+              </div>
             </div>
-            <div class="bg-sky-50/70 border border-sky-100 rounded-xl p-3.5">
-              <div class="text-xs text-slate-500">Total Revenue</div>
-              <div id="sum-rev" class="text-xl font-bold brand-text mt-0.5">$0</div>
-            </div>
-            <div class="bg-amber-50/80 border border-amber-200/80 rounded-xl p-3.5">
-              <div class="text-xs text-amber-800">NAP Rent</div>
-              <div id="sum-nap" class="text-xl font-bold text-amber-700 mt-0.5">$0</div>
-            </div>
-            <div class="bg-orange-50/80 border border-orange-200/80 rounded-xl p-3.5">
-              <div class="text-xs text-orange-800">Coach Fee</div>
-              <div id="sum-coach" class="text-xl font-bold text-orange-700 mt-0.5">$0</div>
-            </div>
-            <div class="bg-rose-50/80 border border-rose-200/80 rounded-xl p-3.5">
-              <div class="text-xs text-rose-800">Payment Fee</div>
-              <div id="sum-pm-fee" class="text-xl font-bold text-rose-700 mt-0.5">$0</div>
-            </div>
-            <div class="bg-emerald-50/80 border border-emerald-200/80 rounded-xl p-3.5">
-              <div class="text-xs text-emerald-800">Net Income</div>
-              <div id="sum-net" class="text-xl font-bold text-emerald-700 mt-0.5">$0</div>
+            <div id="acc-summary-cards" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 mt-5">
+              <div class="bg-sky-50/70 border border-sky-100 rounded-xl p-3.5">
+                <div class="text-xs text-slate-500">Sessions</div>
+                <div id="sum-count" class="text-xl font-bold brand-text mt-0.5">0</div>
+              </div>
+              <div class="bg-sky-50/70 border border-sky-100 rounded-xl p-3.5">
+                <div class="text-xs text-slate-500">Total Revenue</div>
+                <div id="sum-rev" class="text-xl font-bold brand-text mt-0.5">$0</div>
+              </div>
+              <div class="bg-amber-50/80 border border-amber-200/80 rounded-xl p-3.5">
+                <div class="text-xs text-amber-800">NAP Rent</div>
+                <div id="sum-nap" class="text-xl font-bold text-amber-700 mt-0.5">$0</div>
+              </div>
+              <div class="bg-orange-50/80 border border-orange-200/80 rounded-xl p-3.5">
+                <div class="text-xs text-orange-800">Coach Fee</div>
+                <div id="sum-coach" class="text-xl font-bold text-orange-700 mt-0.5">$0</div>
+              </div>
+              <div class="bg-rose-50/80 border border-rose-200/80 rounded-xl p-3.5">
+                <div class="text-xs text-rose-800">Payment Fee</div>
+                <div id="sum-pm-fee" class="text-xl font-bold text-rose-700 mt-0.5">$0</div>
+              </div>
+              <div class="bg-emerald-50/80 border border-emerald-200/80 rounded-xl p-3.5">
+                <div class="text-xs text-emerald-800">Net Income</div>
+                <div id="sum-net" class="text-xl font-bold text-emerald-700 mt-0.5">$0</div>
+              </div>
             </div>
           </div>
-        </div>
-        <div class="brand-card rounded-2xl overflow-hidden">
-          <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse text-sm">
-              <thead>
-                <tr class="bg-sky-50/70 text-slate-600 border-b border-sky-100 text-xs uppercase">
-                  <th class="py-3 px-3">Date</th>
-                  <th class="py-3 px-3">Receipt No.</th>
-                  <th class="py-3 px-3">Patient</th>
-                  <th class="py-3 px-3">Service</th>
-                  <th class="py-3 px-3 text-right">Net Fee</th>
-                  <th class="py-3 px-3 text-right">NAP Rent</th>
-                  <th class="py-3 px-3 text-right">Coach</th>
-                  <th class="py-3 px-3 text-center">SW</th>
-                  <th class="py-3 px-3 text-right">Payment Fee</th>
-                  <th class="py-3 px-3 text-right">Net Income</th>
-                  <th class="py-3 px-3 text-center">Receipt PDF</th>
-                  <th class="py-3 px-3 text-center">Action</th>
-                </tr>
-              </thead>
-              <tbody id="acc-tbody" class="divide-y divide-slate-100"></tbody>
-            </table>
+          <div class="brand-card rounded-2xl overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-sm">
+                <thead>
+                  <tr class="bg-sky-50/70 text-slate-600 border-b border-sky-100 text-xs uppercase">
+                    <th class="py-3 px-3">Date</th>
+                    <th class="py-3 px-3">Receipt No.</th>
+                    <th class="py-3 px-3">Client</th>
+                    <th class="py-3 px-3">Service</th>
+                    <th class="py-3 px-3 text-right">Net Fee</th>
+                    <th class="py-3 px-3 text-right">NAP Rent</th>
+                    <th class="py-3 px-3 text-right">Coach</th>
+                    <th class="py-3 px-3 text-center">SW</th>
+                    <th class="py-3 px-3 text-right">Payment Fee</th>
+                    <th class="py-3 px-3 text-right">Net Income</th>
+                    <th class="py-3 px-3 text-center">Receipt PDF</th>
+                    <th class="py-3 px-3 text-center">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="acc-tbody" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
           </div>
-        </div>
-      </section>
-    </main>
+        </section>
+      </main>
+    </div>
   </div>
 
   <!-- ================= 病人新增 / 編輯彈窗 ================= -->
@@ -1340,7 +1398,7 @@
     let lastSubmitterGenPdf = false;
     let selectedTxPatient = null;
     let selectedTtPatient = null;
-    let ttMode = 'week';
+    let ttMode = 'workweek';
     let ttAnchorDate = '';
     let ttItems = [];
     let ttCalendarColors = { main: '#0284c7', nap: '#f59e0b', eddie: '#10b981' };
@@ -1578,25 +1636,66 @@
       showLoginView();
     }
 
+    function renderProductsOverview_() {
+      const grid = document.getElementById('products-overview-grid');
+      if (!grid) return;
+      const cfg = pricingConfig || DEFAULT_PRICING;
+      const svcs = (cfg.services || []).map(s => `<li class="flex justify-between py-1.5 border-b border-slate-100 last:border-0"><span>${escapeHtml(s.name)}</span><strong class="brand-text">$${Number(s.price || 0)}</strong></li>`).join('');
+      const discs = (cfg.discounts || []).map(d => `<li class="flex justify-between py-1.5 border-b border-slate-100 last:border-0"><span>${escapeHtml(d.name)}</span><strong class="text-amber-700">-$${Number(d.amount || 0)}</strong></li>`).join('');
+      const pms = (cfg.paymentMethods || []).map(pm => {
+        const item = normalizePaymentMethodItem(pm);
+        return `<li class="flex justify-between py-1.5 border-b border-slate-100 last:border-0"><span>${escapeHtml(item.name)}</span><strong class="text-slate-600">${item.feeRate}%</strong></li>`;
+      }).join('');
+      grid.innerHTML = `
+        <div class="brand-card rounded-2xl p-5"><div class="text-xs font-bold uppercase tracking-wider text-[#0d6c87] mb-3">服務項目 (Services)</div><ul class="text-xs text-slate-700">${svcs}</ul></div>
+        <div class="brand-card rounded-2xl p-5"><div class="text-xs font-bold uppercase tracking-wider text-amber-700 mb-3">折扣優惠 (Discounts)</div><ul class="text-xs text-slate-700">${discs}</ul></div>
+        <div class="brand-card rounded-2xl p-5"><div class="text-xs font-bold uppercase tracking-wider text-slate-600 mb-3">付款方式及手續費</div><ul class="text-xs text-slate-700">${pms}</ul></div>
+      `;
+    }
+
     function switchMainSection(section, opts) {
       const options = opts || {};
-      ['timetable', 'patients', 'accounting'].forEach(sec => {
+      const titleMap = {
+        timetable: 'Appointments',
+        patients: 'Clients',
+        invoices: 'Invoices',
+        products: 'Products',
+        accounting: 'Accounts'
+      };
+      const titleEl = document.getElementById('page-main-title');
+      if (titleEl) titleEl.textContent = titleMap[section] || 'Appointments';
+
+      const ttCtrl = document.getElementById('topbar-tt-controls');
+      if (ttCtrl) ttCtrl.classList.toggle('hidden', section !== 'timetable');
+      const ttRange = document.getElementById('tt-range-label');
+      if (ttRange) ttRange.classList.toggle('hidden', section !== 'timetable');
+
+      const activeSectionDom = section === 'invoices' ? 'accounting' : section;
+      ['timetable', 'patients', 'products', 'accounting'].forEach(sec => {
         const el = document.getElementById('section-' + sec);
-        const btn = document.getElementById('nav-btn-' + sec);
-        if (el) el.classList.toggle('hidden', sec !== section);
-        if (btn) {
-          if (sec === section) {
-            btn.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold brand-bg text-white transition cursor-pointer';
-          } else {
-            btn.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-[#163a70] transition cursor-pointer';
-          }
+        if (el) el.classList.toggle('hidden', sec !== activeSectionDom);
+      });
+
+      ['timetable', 'patients', 'invoices', 'products', 'accounting'].forEach(navKey => {
+        const btn = document.getElementById('nav-btn-' + navKey);
+        if (!btn) return;
+        if (navKey === section) {
+          btn.className = 'flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-white/20 text-white transition cursor-pointer whitespace-nowrap text-left';
+        } else {
+          btn.className = 'flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-medium text-sky-100 hover:bg-white/10 transition cursor-pointer whitespace-nowrap text-left';
         }
       });
+
+      const sumCards = document.getElementById('acc-summary-cards');
+      if (sumCards) sumCards.classList.toggle('hidden', section === 'invoices');
+
       if (section === 'timetable' && !options.skipInitialLoad) {
         loadTimetable();
       } else if (section === 'patients') {
         if (!currentPatients.length) refreshAllPatients();
-      } else if (section === 'accounting') {
+      } else if (section === 'products') {
+        renderProductsOverview_();
+      } else if (section === 'accounting' || section === 'invoices') {
         if (!document.getElementById('acc-start').value) setAccountingThisMonth();
         loadAccounting();
       }
@@ -2193,20 +2292,16 @@
         return { startStr: d0, endStr: d2, days: [d0, d1, d2] };
       }
       const mon = getMondayOfYmd(anchor);
+      const numDays = ttMode === 'workweek' ? 5 : 7;
       const days = [];
-      for (let i = 0; i < 7; i++) days.push(addDaysYmd(mon, i));
-      return { startStr: days[0], endStr: days[6], days: days };
+      for (let i = 0; i < numDays; i++) days.push(addDaysYmd(mon, i));
+      return { startStr: days[0], endStr: days[days.length - 1], days: days };
     }
 
     function setTimetableMode(mode) {
       ttMode = mode;
-      ['day', '3day', 'week'].forEach(m => {
-        const btn = document.getElementById('tt-mode-' + m);
-        if (!btn) return;
-        btn.className = (m === mode)
-          ? 'px-3 py-1 rounded-lg text-xs font-bold brand-bg text-white cursor-pointer'
-          : 'px-3 py-1 rounded-lg text-xs font-bold text-slate-600 cursor-pointer';
-      });
+      const sel = document.getElementById('tt-mode-select');
+      if (sel && sel.value !== mode) sel.value = mode;
       loadTimetable();
     }
 
@@ -2249,26 +2344,41 @@
       renderMiniCalendar_();
     }
 
-    function renderMiniCalendar_() {
-      const titleEl = document.getElementById('tt-minical-title');
-      const gridEl = document.getElementById('tt-minical-grid');
+    function renderSingleMiniMonth_(year, monthIdx, titleElId, gridElId) {
+      const titleEl = document.getElementById(titleElId);
+      const gridEl = document.getElementById(gridElId);
       if (!titleEl || !gridEl) return;
-      titleEl.textContent = `${miniCalYear} 年 ${miniCalMonth + 1} 月`;
-      const firstDow = new Date(miniCalYear, miniCalMonth, 1).getDay();
-      const daysInMonth = new Date(miniCalYear, miniCalMonth + 1, 0).getDate();
+      const monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+      titleEl.textContent = `${monthNames[monthIdx]} ${year}`;
+      // Monday-first offset: Mon=0 ... Sun=6
+      const jsDow = new Date(year, monthIdx, 1).getDay();
+      const firstOffset = (jsDow + 6) % 7;
+      const daysInMonth = new Date(year, monthIdx + 1, 0).getDate();
       const todayStr = fmtHKDate(new Date());
-      let html = '';
-      for (let i = 0; i < firstDow; i++) html += '<div></div>';
+      let h = '';
+      for (let i = 0; i < firstOffset; i++) h += '<div></div>';
       for (let d = 1; d <= daysInMonth; d++) {
-        const ymd = `${miniCalYear}-${String(miniCalMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        const ymd = `${year}-${String(monthIdx + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
         const isSelected = ymd === ttAnchorDate;
         const isToday = ymd === todayStr;
-        let cls = 'py-1 rounded-lg cursor-pointer text-slate-700 hover:bg-sky-50';
-        if (isSelected) cls = 'py-1 rounded-lg cursor-pointer font-bold bg-[#163a70] text-white';
-        else if (isToday) cls = 'py-1 rounded-lg cursor-pointer font-bold bg-sky-100 text-[#163a70]';
-        html += `<button type="button" onclick="pickMiniCalDate('${ymd}')" class="${cls}">${d}</button>`;
+        const circleCls = isSelected
+          ? 'ring-2 ring-[#0d6c87] bg-sky-50 text-[#0d6c87] font-bold'
+          : 'text-slate-700 hover:bg-slate-100';
+        const dotHtml = isToday
+          ? '<span class="w-1.5 h-1.5 rounded-full bg-[#009fe3] mt-0.5"></span>'
+          : '<span class="w-1.5 h-1.5 mt-0.5 opacity-0"></span>';
+        h += `<button type="button" onclick="pickMiniCalDate('${ymd}')" class="flex flex-col items-center justify-center py-0.5 rounded-full w-7 h-7 mx-auto cursor-pointer transition ${circleCls}">
+          <span class="leading-none">${d}</span>
+          ${dotHtml}
+        </button>`;
       }
-      gridEl.innerHTML = html;
+      gridEl.innerHTML = h;
+    }
+
+    function renderMiniCalendar_() {
+      renderSingleMiniMonth_(miniCalYear, miniCalMonth, 'tt-minical-title-1', 'tt-minical-grid-1');
+      const nextDt = new Date(miniCalYear, miniCalMonth + 1, 1);
+      renderSingleMiniMonth_(nextDt.getFullYear(), nextDt.getMonth(), 'tt-minical-title-2', 'tt-minical-grid-2');
     }
 
     function pickMiniCalDate(ymd) {
@@ -3853,6 +3963,7 @@
           }
         } catch (e) {}
         closePricingConfigModal();
+        renderProductsOverview_();
         showToast('已儲存價目設定');
       } catch (err) {
         showToast(err.message);
