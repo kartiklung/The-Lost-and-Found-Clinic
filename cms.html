@@ -710,8 +710,8 @@
                 <button onclick="switchDetailTab('tx')" id="tab-btn-tx" class="px-3 py-1.5 rounded-lg brand-bg text-white cursor-pointer">Receipts &amp; Payments</button>
                 <button onclick="switchDetailTab('appts')" id="tab-btn-appts" class="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-600 cursor-pointer">Appointments</button>
                 <button onclick="switchDetailTab('notes')" id="tab-btn-notes" class="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-600 cursor-pointer">Clinical Notes</button>
-                <button onclick="switchDetailTab('teledoc')" id="tab-btn-teledoc" class="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-600 cursor-pointer">Tele-Doctor</button>
                 <button onclick="switchDetailTab('attendance')" id="tab-btn-attendance" class="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-600 cursor-pointer">Attendance Sheet</button>
+                <button onclick="switchDetailTab('teledoc')" id="tab-btn-teledoc" class="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-600 cursor-pointer">Tele-Doctor</button>
               </div>
               <div id="detail-tab-content" class="text-sm text-slate-600">Loading...</div>
             </div>
@@ -1080,14 +1080,6 @@
         <h3 id="tt-modal-title" class="text-lg font-bold brand-text">新增預約</h3>
         <button onclick="closeTimetableModal()" class="text-slate-400 hover:text-slate-700 text-xl cursor-pointer">&times;</button>
       </div>
-      <div id="tt-paid-summary-box" class="hidden bg-emerald-50 border border-emerald-200 rounded-xl p-3.5 text-xs text-emerald-950 space-y-2">
-        <div class="flex items-center justify-between gap-2">
-          <span class="font-bold text-emerald-800 text-sm">✅ 已入帳紀錄</span>
-          <span id="tt-paid-tx-id" class="font-mono text-[11px] bg-white px-2 py-0.5 rounded border border-emerald-200 text-emerald-700"></span>
-        </div>
-        <div id="tt-paid-details" class="text-slate-700 leading-relaxed">正在載入入帳資料...</div>
-        <div id="tt-paid-actions" class="hidden flex flex-wrap gap-2 pt-1"></div>
-      </div>
       <form id="form-tt-event" onsubmit="submitTimetableModal(event)" class="space-y-3.5 text-sm">
         <input type="hidden" id="tt-ev-id" />
         <input type="hidden" id="tt-ev-orig-source" />
@@ -1186,13 +1178,21 @@
           </div>
           <div class="flex flex-wrap gap-2">
             <button type="button" onclick="closeTimetableModal()" class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 rounded-xl text-xs font-semibold cursor-pointer">Cancel</button>
-            <button type="button" id="tt-btn-attendance" onclick="generateAttendanceSheetFromTimetableModal()" class="hidden px-3.5 py-2 bg-amber-500 hover:bg-amber-600 text-white rounded-xl text-xs font-bold cursor-pointer shadow-xs">📋 Attendance Sheet</button>
-            <button type="button" id="tt-btn-add-note" onclick="openAddNoteFromTimetableModal()" class="hidden px-3.5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold cursor-pointer shadow-xs">📝 Add Notes</button>
-            <button type="button" id="tt-btn-arrive-pay" onclick="arriveAndOpenPaymentFromModal()" class="hidden px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold cursor-pointer shadow-xs">✅ Arrive &amp; 付款</button>
+            <button type="button" id="tt-btn-attendance" data-base-label="📋 Attendance Sheet" onclick="generateAttendanceSheetFromTimetableModal()" class="hidden px-3.5 py-2 bg-amber-500 hover:bg-amber-600 text-white rounded-xl text-xs font-bold cursor-pointer shadow-xs">📋 Attendance Sheet</button>
+            <button type="button" id="tt-btn-add-note" data-base-label="📝 Notes" onclick="openAddNoteFromTimetableModal()" class="hidden px-3.5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold cursor-pointer shadow-xs">📝 Notes</button>
+            <button type="button" id="tt-btn-arrive-pay" onclick="arriveAndOpenPaymentFromModal()" class="hidden px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold cursor-pointer shadow-xs">✅ Arrive + 付款</button>
             <button type="submit" class="px-4 py-2 brand-bg brand-bg-hover text-white rounded-xl text-xs font-bold cursor-pointer">Save</button>
           </div>
         </div>
       </form>
+      <div id="tt-paid-summary-box" class="hidden bg-emerald-50 border border-emerald-200 rounded-xl p-3.5 text-xs text-emerald-950 space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <span class="font-bold text-emerald-800 text-sm">✅ 已入帳紀錄</span>
+          <span id="tt-paid-tx-id" class="font-mono text-[11px] bg-white px-2 py-0.5 rounded border border-emerald-200 text-emerald-700"></span>
+        </div>
+        <div id="tt-paid-details" class="text-slate-700 leading-relaxed">正在載入入帳資料...</div>
+        <div id="tt-paid-actions" class="hidden flex flex-wrap gap-2 pt-1"></div>
+      </div>
     </div>
   </div>
 
@@ -1251,9 +1251,13 @@
             <input type="hidden" id="tx-discount-val" value="0" />
             <input type="hidden" id="tx-discount-label" value="" />
           </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">付款方式 (Payment Method)</label>
-            <select id="tx-method" onchange="recalcTxPreview()" class="w-full px-3 py-2 border border-slate-300 rounded-xl bg-white text-sm"></select>
+          <div class="sm:col-span-3 bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2">
+            <div class="flex items-center justify-between">
+              <label class="text-xs font-bold text-slate-700">付款方式及分拆金額 (Payment Method &amp; Split)</label>
+              <button type="button" onclick="addPaymentSplitRow()" class="px-2.5 py-1 bg-sky-100 hover:bg-sky-200 text-[#163a70] rounded-lg text-xs font-bold cursor-pointer">+ 分拆付款</button>
+            </div>
+            <div id="tx-payment-splits-list" class="space-y-2"></div>
+            <select id="tx-method" class="hidden"></select>
           </div>
         </div>
         <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2.5">
@@ -3416,15 +3420,20 @@
       const attBtn = document.getElementById('tt-btn-attendance');
       if (attBtn) {
         attBtn.classList.toggle('hidden', item.source !== 'main');
+        attBtn.textContent = '📋 Attendance Sheet';
       }
       const addNoteBtn = document.getElementById('tt-btn-add-note');
       if (addNoteBtn) {
         addNoteBtn.classList.toggle('hidden', item.source !== 'main');
+        addNoteBtn.textContent = '📝 Notes';
       }
       const arriveBtn = document.getElementById('tt-btn-arrive-pay');
       if (arriveBtn) {
         arriveBtn.classList.toggle('hidden', item.source !== 'main');
-        arriveBtn.textContent = isPaidEvent ? '➕ 補開 / 再加收費單' : '✅ Arrive & 付款';
+        arriveBtn.textContent = isPaidEvent ? '✅ 已付款' : '✅ Arrive + 付款';
+      }
+      if (item.source === 'main') {
+        refreshTimetableBookingActionBadges_(item, isPaidEvent);
       }
       if (paidBox) {
         if (isPaidEvent) {
@@ -3527,7 +3536,15 @@
       const arrivalTime = document.getElementById('tt-eddie-arrival').value;
       const eddieStartTime = document.getElementById('tt-eddie-start').value;
       const eddieEndTime = document.getElementById('tt-eddie-end').value;
-      const notifyClient = evId ? false : document.getElementById('tt-notify-client').checked;
+      let notifyClient = evId ? false : document.getElementById('tt-notify-client').checked;
+      if (!evId && dateStr && startTime) {
+        const [sy, sm, sd] = dateStr.split('-').map(Number);
+        const [sh, smin] = startTime.split(':').map(Number);
+        const selStartDt = new Date(sy, (sm || 1) - 1, sd || 1, sh || 0, smin || 0, 0, 0);
+        if (selStartDt.getTime() <= Date.now()) {
+          notifyClient = false;
+        }
+      }
 
       if (!dateStr || !startTime || !endTime || !title) {
         showToast('請填齊日期、時間及標題');
@@ -4013,7 +4030,9 @@
         const rateLabel = item.feeRate > 0 ? ` (${item.feeRate}%)` : '';
         return `<option value="${escapeHtml(item.name)}" data-fee-rate="${item.feeRate}">${escapeHtml(item.name)}${rateLabel}</option>`;
       }).join('');
-      if (pms.some(pm => normalizePaymentMethodItem(pm).name === 'FPS')) pmSel.value = 'FPS';
+      const defaultMethod = pms.some(pm => normalizePaymentMethodItem(pm).name === 'FPS') ? 'FPS' : (normalizePaymentMethodItem(pms[0]).name || 'FPS');
+      pmSel.value = defaultMethod;
+      resetPaymentSplitRows_(defaultMethod);
     }
 
     function selectServiceBtn(idx) {
@@ -4072,6 +4091,144 @@
       recalcTxPreview();
     }
 
+    function getFeeRateByMethodName_(name) {
+      const target = String(name || '').trim().toLowerCase();
+      const pms = (pricingConfig && pricingConfig.paymentMethods) || DEFAULT_PRICING.paymentMethods;
+      const found = pms.find(pm => normalizePaymentMethodItem(pm).name.toLowerCase() === target);
+      return found ? Number(normalizePaymentMethodItem(found).feeRate || 0) : 0;
+    }
+
+    function getPaymentMethodOptionsHtml_(selectedVal) {
+      const pms = (pricingConfig && pricingConfig.paymentMethods && pricingConfig.paymentMethods.length)
+        ? pricingConfig.paymentMethods : DEFAULT_PRICING.paymentMethods;
+      return pms.map(pm => {
+        const item = normalizePaymentMethodItem(pm);
+        const rateLabel = item.feeRate > 0 ? ` (${item.feeRate}%)` : '';
+        const sel = item.name === selectedVal ? 'selected' : '';
+        return `<option value="${escapeHtml(item.name)}" ${sel}>${escapeHtml(item.name)}${rateLabel}</option>`;
+      }).join('');
+    }
+
+    function resetPaymentSplitRows_(defaultMethod, totalAmount) {
+      const amt = totalAmount !== undefined ? Number(totalAmount || 0) : Number((document.getElementById('tx-patient-price') && document.getElementById('tx-patient-price').value) || 0);
+      renderPaymentSplitRows_([{ method: defaultMethod || 'FPS', amount: amt }], amt);
+    }
+
+    function renderPaymentSplitRows_(rows, totalAmount) {
+      const listEl = document.getElementById('tx-payment-splits-list');
+      if (!listEl) return;
+      const safeRows = (Array.isArray(rows) && rows.length) ? rows : [{ method: 'FPS', amount: Number(totalAmount || 0) }];
+      listEl.innerHTML = safeRows.map((r, idx) => `
+        <div class="flex items-center gap-2 tx-split-row">
+          <select onchange="onSplitRowChange(${idx})" class="flex-1 px-2.5 py-1.5 border border-slate-300 rounded-xl bg-white text-xs font-semibold tx-split-method">
+            ${getPaymentMethodOptionsHtml_(r.method)}
+          </select>
+          <div class="relative w-32">
+            <span class="absolute left-2.5 top-1.5 text-xs text-slate-400">$</span>
+            <input type="number" step="1" min="0" value="${Number(r.amount || 0)}"
+              oninput="onSplitRowAmountChange(${idx})"
+              class="w-full pl-6 pr-2.5 py-1.5 border border-slate-300 rounded-xl bg-white text-xs font-bold brand-text tx-split-amount" />
+          </div>
+          ${safeRows.length > 1
+            ? `<button type="button" onclick="removePaymentSplitRow(${idx})" class="px-2 py-1 text-red-500 hover:bg-red-50 rounded-lg text-xs font-bold cursor-pointer" title="移除此付款方式">✕</button>`
+            : ''}
+        </div>
+      `).join('');
+    }
+
+    function getPaymentSplitsFromDom_(fallbackTotal) {
+      const rows = Array.from(document.querySelectorAll('#tx-payment-splits-list .tx-split-row'));
+      if (!rows.length) return [];
+      if (rows.length === 1) {
+        const m = rows[0].querySelector('.tx-split-method') ? rows[0].querySelector('.tx-split-method').value : 'FPS';
+        const tot = fallbackTotal !== undefined ? Number(fallbackTotal || 0) : Number((document.getElementById('tx-patient-price') && document.getElementById('tx-patient-price').value) || 0);
+        return [{ method: m, amount: tot }];
+      }
+      return rows.map(row => ({
+        method: row.querySelector('.tx-split-method') ? row.querySelector('.tx-split-method').value : 'FPS',
+        amount: Math.max(0, Number((row.querySelector('.tx-split-amount') && row.querySelector('.tx-split-amount').value) || 0))
+      }));
+    }
+
+    function addPaymentSplitRow() {
+      const total = Math.max(0, Number((document.getElementById('tx-patient-price') && document.getElementById('tx-patient-price').value) || 900));
+      const curRows = Array.from(document.querySelectorAll('#tx-payment-splits-list .tx-split-row')).map(row => ({
+        method: row.querySelector('.tx-split-method') ? row.querySelector('.tx-split-method').value : 'FPS',
+        amount: Math.max(0, Number((row.querySelector('.tx-split-amount') && row.querySelector('.tx-split-amount').value) || 0))
+      }));
+      const usedSum = curRows.reduce((s, r) => s + r.amount, 0);
+      const remain = Math.max(0, total - usedSum);
+      const pms = (pricingConfig && pricingConfig.paymentMethods) || DEFAULT_PRICING.paymentMethods;
+      const nextMethodObj = pms.find(pm => !curRows.some(r => r.method === normalizePaymentMethodItem(pm).name)) || pms[0];
+      const nextMethod = nextMethodObj ? normalizePaymentMethodItem(nextMethodObj).name : 'Alipay';
+      curRows.push({ method: nextMethod, amount: remain });
+      renderPaymentSplitRows_(curRows, total);
+      recalcTxPreview();
+    }
+
+    function removePaymentSplitRow(idx) {
+      const total = Math.max(0, Number((document.getElementById('tx-patient-price') && document.getElementById('tx-patient-price').value) || 0));
+      const curRows = Array.from(document.querySelectorAll('#tx-payment-splits-list .tx-split-row')).map(row => ({
+        method: row.querySelector('.tx-split-method') ? row.querySelector('.tx-split-method').value : 'FPS',
+        amount: Math.max(0, Number((row.querySelector('.tx-split-amount') && row.querySelector('.tx-split-amount').value) || 0))
+      }));
+      if (curRows.length <= 1) return;
+      curRows.splice(idx, 1);
+      renderPaymentSplitRows_(curRows, total);
+      recalcTxPreview();
+    }
+
+    function onSplitRowChange() {
+      recalcTxPreview();
+    }
+
+    function onSplitRowAmountChange() {
+      const rows = Array.from(document.querySelectorAll('#tx-payment-splits-list .tx-split-row'));
+      if (rows.length > 1) {
+        const sum = rows.reduce((acc, row) => acc + Math.max(0, Number((row.querySelector('.tx-split-amount') && row.querySelector('.tx-split-amount').value) || 0)), 0);
+        const priceEl = document.getElementById('tx-patient-price');
+        if (priceEl) {
+          priceEl.value = String(sum);
+          txManualPriceMode = true;
+        }
+      }
+      recalcTxPreview();
+    }
+
+    async function refreshTimetableBookingActionBadges_(item, isPaidEvent) {
+      const matched = selectedTtPatient || resolvePatientForTimetableItem_(item);
+      const pid = matched && matched.Patient_ID ? matched.Patient_ID : '';
+      const attBtn = document.getElementById('tt-btn-attendance');
+      const noteBtn = document.getElementById('tt-btn-add-note');
+      const payBtn = document.getElementById('tt-btn-arrive-pay');
+
+      if (currentPatientDetail && pid && currentPatientId === pid) {
+        const hasAtt = Array.isArray(currentPatientDetail.documents) && currentPatientDetail.documents.some(d => !d.Doc_Type || d.Doc_Type === 'Attendance Sheet');
+        const hasNotes = Array.isArray(currentPatientDetail.notes) && currentPatientDetail.notes.length > 0;
+        if (attBtn) attBtn.textContent = hasAtt ? '📋 Attendance Sheet ✅' : '📋 Attendance Sheet';
+        if (noteBtn) noteBtn.textContent = hasNotes ? '📝 Notes ✅' : '📝 Notes';
+      }
+
+      try {
+        const res = await apiPost({
+          action: 'get_timetable_status',
+          patientId: pid,
+          date: item.date || '',
+          clientName: item.title || ''
+        });
+        if (!res || !res.ok) return;
+        if (attBtn) {
+          attBtn.textContent = res.hasAttendance ? '📋 Attendance Sheet ✅' : '📋 Attendance Sheet';
+        }
+        if (noteBtn) {
+          noteBtn.textContent = res.hasNotes ? '📝 Notes ✅' : '📝 Notes';
+        }
+        if (payBtn) {
+          payBtn.textContent = (isPaidEvent || res.isPaid) ? '✅ 已付款' : '✅ Arrive + 付款';
+        }
+      } catch (e) {}
+    }
+
     function recalcTxPreview() {
       const orig = Math.max(0, Number(document.getElementById('tx-orig-fee').value || 900));
       const disc = Math.max(0, Number(document.getElementById('tx-discount-val').value || 0));
@@ -4089,10 +4246,24 @@
       const nap = txUseNap ? Math.max(150, Math.round(physioNetForRent * 0.2)) : 0;
       const sw = txUseSw ? 50 : 0;
       const coach = txUseCoach ? 120 : 0;
-      const pmSel = document.getElementById('tx-method');
-      const selectedOpt = pmSel && pmSel.selectedOptions ? pmSel.selectedOptions[0] : null;
-      const feeRate = selectedOpt ? Number(selectedOpt.getAttribute('data-fee-rate') || 0) : 0;
-      const pmFee = Math.round(net * (feeRate / 100) * 100) / 100;
+      const splits = getPaymentSplitsFromDom_(net);
+      let pmFee = 0;
+      let weightedRate = 0;
+      if (splits.length > 0) {
+        pmFee = Math.round(splits.reduce((sum, sp) => {
+          const r = getFeeRateByMethodName_(sp.method);
+          return sum + sp.amount * (r / 100);
+        }, 0) * 100) / 100;
+        weightedRate = net > 0 ? Math.round((pmFee / net) * 10000) / 100 : 0;
+        const primarySel = document.getElementById('tx-method');
+        if (primarySel && splits[0].method) primarySel.value = splits[0].method;
+      } else {
+        const pmSel = document.getElementById('tx-method');
+        const selectedOpt = pmSel && pmSel.selectedOptions ? pmSel.selectedOptions[0] : null;
+        weightedRate = selectedOpt ? Number(selectedOpt.getAttribute('data-fee-rate') || 0) : 0;
+        pmFee = Math.round(net * (weightedRate / 100) * 100) / 100;
+      }
+      const feeRate = weightedRate;
       const income = Math.round((net - nap - sw - coach - pmFee) * 100) / 100;
 
       document.getElementById('prev-net').textContent = `$${net.toLocaleString()}`;
@@ -4266,7 +4437,22 @@
         document.getElementById('tx-discount-label').value = matchedOpt.getAttribute('data-label') || '';
       }
       document.getElementById('tx-patient-price').value = Number(tx.Net_Fee || 0);
-      if (tx.Payment_Method) document.getElementById('tx-method').value = tx.Payment_Method;
+      if (tx.Payment_Method) {
+        const pmStr = String(tx.Payment_Method || '').trim();
+        if (pmStr.includes(' + ')) {
+          const parsedSplits = pmStr.split(' + ').map(part => {
+            const m = part.trim().match(/^(.+?)\s*\$?\s*(\d+(?:\.\d+)?)$/);
+            if (m) return { method: m[1].trim(), amount: Number(m[2]) };
+            return { method: part.trim(), amount: 0 };
+          }).filter(x => x.method);
+          if (parsedSplits.length) {
+            renderPaymentSplitRows_(parsedSplits, Number(tx.Net_Fee || 0));
+          }
+        } else {
+          document.getElementById('tx-method').value = pmStr;
+          resetPaymentSplitRows_(pmStr, Number(tx.Net_Fee || 0));
+        }
+      }
 
       txUseNap = Number(tx.NAP_Rent || 0) > 0 || tx.Use_NAP === 'Yes';
       txHasExercise = Number(tx.Exercise_Client_Charge || 0) > 0 || String(tx.Exercise_Option || '').startsWith('Yes');
@@ -4326,6 +4512,7 @@
         Extra_Items_Notes: extraNotes,
         Patient_Price: patientPrice,
         Payment_Method: document.getElementById('tx-method').value,
+        Payment_Splits: getPaymentSplitsFromDom_(patientPrice),
         Use_NAP: txUseNap ? 'Yes' : 'No',
         Has_Exercise: txHasExercise ? 'Yes' : 'No',
         Use_Coach: txUseCoach ? 'Yes' : 'No',
