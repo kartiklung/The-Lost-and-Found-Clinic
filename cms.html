@@ -1222,7 +1222,7 @@
     </div>
   </div>
 
-  <!-- ================= 收費 / 編輯單據彈窗（一版過排位） ================= -->
+    <!-- ================= 收費 / 編輯單據彈窗（一版過排位） ================= -->
   <div id="modal-tx" class="fixed inset-0 bg-slate-900/50 hidden items-center justify-center p-2.5 sm:p-4 z-50">
     <div class="bg-white rounded-2xl max-w-4xl w-full p-4 sm:p-5 max-h-[96vh] overflow-y-auto space-y-2.5 border border-sky-100 shadow-2xl">
       <div class="flex items-center justify-between border-b border-slate-100 pb-2">
@@ -1243,7 +1243,7 @@
         <select id="tx-method" class="hidden"></select>
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-start">
-          <!-- 左欄：病人、日期/Dx、服務、原價/折扣、付款方式 -->
+          <!-- 左欄：病人、日期/Dx、服務、原價/折扣、Ex / SW / 教練 -->
           <div class="lg:col-span-6 space-y-2">
             <div id="tx-patient-search-wrap" class="bg-sky-50/70 border border-sky-200 rounded-xl p-2.5 space-y-1.5">
               <div class="flex items-center justify-between">
@@ -1287,16 +1287,20 @@
               </div>
             </div>
 
-            <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 space-y-1.5">
-              <div class="flex items-center justify-between">
-                <label class="text-[11px] font-bold text-slate-700">付款方式及分拆</label>
-                <button type="button" onclick="addPaymentSplitRow()" class="px-2 py-0.5 bg-sky-100 hover:bg-sky-200 text-[#163a70] rounded-md text-[11px] font-bold cursor-pointer">+ 分拆</button>
-              </div>
-              <div id="tx-payment-splits-list" class="space-y-1.5"></div>
+            <div class="grid grid-cols-3 gap-1.5">
+              <button type="button" id="btn-toggle-ex" onclick="toggleTxFlag('ex')" class="opt-btn opt-btn-sky py-1.5 px-1.5 rounded-lg text-[11px] text-center cursor-pointer">
+                🏃‍♂️ Ex (+$150)
+              </button>
+              <button type="button" id="btn-toggle-sw" onclick="toggleTxFlag('sw')" class="opt-btn opt-btn-sky py-1.5 px-1.5 rounded-lg text-[11px] text-center cursor-pointer">
+                ⚡ SW (-$50)
+              </button>
+              <button type="button" id="btn-toggle-coach" onclick="toggleTxFlag('coach')" class="opt-btn opt-btn-sky py-1.5 px-1.5 rounded-lg text-[11px] text-center cursor-pointer">
+                🏋️ 教練 (-$120)
+              </button>
             </div>
           </div>
 
-          <!-- 右欄：Extra Tape 數量、旗標、實付總額及結算預覽 -->
+          <!-- 右欄：Extra 收客錢（Tape 數量）、付款方式、客人實付總額及結算預覽 -->
           <div class="lg:col-span-6 space-y-2">
             <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 space-y-1.5">
               <div class="flex items-center justify-between">
@@ -1314,16 +1318,12 @@
               </div>
             </div>
 
-            <div class="grid grid-cols-3 gap-1.5">
-              <button type="button" id="btn-toggle-ex" onclick="toggleTxFlag('ex')" class="opt-btn opt-btn-sky py-1.5 px-1.5 rounded-lg text-[11px] text-center cursor-pointer">
-                🏃‍♂️ Ex (+$150)
-              </button>
-              <button type="button" id="btn-toggle-sw" onclick="toggleTxFlag('sw')" class="opt-btn opt-btn-sky py-1.5 px-1.5 rounded-lg text-[11px] text-center cursor-pointer">
-                ⚡ SW (-$50)
-              </button>
-              <button type="button" id="btn-toggle-coach" onclick="toggleTxFlag('coach')" class="opt-btn opt-btn-sky py-1.5 px-1.5 rounded-lg text-[11px] text-center cursor-pointer">
-                🏋️ 教練 (-$120)
-              </button>
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 space-y-1.5">
+              <div class="flex items-center justify-between">
+                <label class="text-[11px] font-bold text-slate-700">付款方式及分拆</label>
+                <button type="button" onclick="addPaymentSplitRow()" class="px-2 py-0.5 bg-sky-100 hover:bg-sky-200 text-[#163a70] rounded-md text-[11px] font-bold cursor-pointer">+ 分拆</button>
+              </div>
+              <div id="tx-payment-splits-list" class="space-y-1.5"></div>
             </div>
 
             <div class="flex items-center gap-2">
@@ -4590,8 +4590,6 @@
     function hideTtContextMenu_() {
       const menu = document.getElementById('tt-context-menu');
       if (menu) menu.classList.add('hidden');
-      _contextTtItem = null;
-      _contextTtSlot = null;
     }
 
     function positionContextMenu_(e) {
@@ -4601,20 +4599,22 @@
       const pasteBtn = document.getElementById('tt-ctx-paste-btn');
       const deleteBtn = document.getElementById('tt-ctx-delete-btn');
       const pasteLbl = document.getElementById('tt-ctx-paste-label');
-      const isBlankSlot = !_contextTtItem && Boolean(_contextTtSlot);
+      const activeItem = _contextTtItem || window.__TLFC_CTX_ITEM__ || null;
+      const activeSlot = _contextTtSlot || window.__TLFC_CTX_SLOT__ || null;
+      const isBlankSlot = !activeItem && Boolean(activeSlot);
       const copiedObj = getCopiedTtBooking_();
 
-      if (copyBtn) copyBtn.classList.toggle('hidden', !_contextTtItem);
-      if (deleteBtn) deleteBtn.classList.toggle('hidden', !_contextTtItem);
+      if (copyBtn) copyBtn.classList.toggle('hidden', !activeItem);
+      if (deleteBtn) deleteBtn.classList.toggle('hidden', !activeItem);
       if (pasteBtn) {
-        const canPaste = Boolean(copiedObj && _contextTtSlot && isBlankSlot);
+        const canPaste = Boolean(copiedObj && activeSlot && isBlankSlot);
         pasteBtn.classList.toggle('hidden', !canPaste);
         if (canPaste && pasteLbl) {
           const cleanName = cleanBookingCheckPrefix_(copiedObj.title || '');
-          pasteLbl.textContent = `Paste "${cleanName}" (${_contextTtSlot.startHm})`;
+          pasteLbl.textContent = `Paste "${cleanName}" (${activeSlot.startHm})`;
         }
       }
-      if (!_contextTtItem && !(copiedObj && _contextTtSlot)) {
+      if (!activeItem && !(copiedObj && activeSlot)) {
         menu.classList.add('hidden');
         showToast('請先喺預約色塊按右鍵 Copy Appointment，再去空白位按右鍵 Paste');
         return;
@@ -4629,9 +4629,12 @@
     }
 
     async function deleteContextTimetableEvent() {
-      const item = _contextTtItem;
+      const item = _contextTtItem || window.__TLFC_CTX_ITEM__ || null;
       hideTtContextMenu_();
-      if (!item) return;
+      if (!item) {
+        showToast('找不到目標預約，請再按右鍵揀選');
+        return;
+      }
       const title = cleanBookingCheckPrefix_(item.title || '');
       if (!confirm(`確定要刪除預約「${title}」嗎？（如該預約已開單／入帳，對應單據及收據亦會一併刪除）`)) return;
       setLoading(true, '正在刪除預約...');
@@ -4642,13 +4645,15 @@
           eventId: item.eventId,
           notifyClient: false
         });
+        _contextTtItem = null;
+        window.__TLFC_CTX_ITEM__ = null;
         showToast(res.message || '已刪除預約');
         await loadTimetable();
         if (!document.getElementById('rep-view-schedule').classList.contains('hidden')) {
           loadMonthlyScheduleReport();
         }
       } catch (err) {
-        showToast(err.message);
+        showToast('刪除失敗：' + err.message);
       } finally {
         setLoading(false);
       }
@@ -4659,13 +4664,18 @@
       e.stopPropagation();
       const eventId = decodeURIComponent(encId);
       const item = ttItems.find(it => it.source === source && it.eventId === eventId);
-      if (!item) return;
+      if (!item) {
+        showToast('找不到該預約事件，請按 🔄 重新整理');
+        return;
+      }
       _contextTtItem = item;
+      window.__TLFC_CTX_ITEM__ = item;
       _contextTtSlot = {
         date: item.date,
         startHm: item.startTime,
         endHm: item.endTime
       };
+      window.__TLFC_CTX_SLOT__ = _contextTtSlot;
       positionContextMenu_(e);
     }
 
@@ -4673,6 +4683,7 @@
       e.preventDefault();
       e.stopPropagation();
       _contextTtItem = null;
+      window.__TLFC_CTX_ITEM__ = null;
       const startHm = minsToHm_(slotMins);
       const cObj = getCopiedTtBooking_();
       const dur = Math.max(15, Number((cObj && cObj.durationMins) || 60));
@@ -4681,6 +4692,7 @@
         startHm: startHm,
         endHm: addMinutesToHm_(startHm, dur)
       };
+      window.__TLFC_CTX_SLOT__ = _contextTtSlot;
       positionContextMenu_(e);
     }
 
@@ -4718,9 +4730,12 @@
     })();
 
     function copyContextTimetableEvent() {
-      const item = _contextTtItem;
+      const item = _contextTtItem || window.__TLFC_CTX_ITEM__ || null;
       hideTtContextMenu_();
-      if (!item) return;
+      if (!item) {
+        showToast('找不到要複製嘅預約，請再按右鍵揀選');
+        return;
+      }
       const cleanTitle = cleanBookingCheckPrefix_(item.title || '');
       const matched = resolvePatientForTimetableItem_(item);
       const [sh, sm] = String(item.startTime || '09:00').split(':').map(Number);
@@ -4743,7 +4758,7 @@
 
     async function pasteContextTimetableEvent() {
       const copied = getCopiedTtBooking_();
-      const slot = _contextTtSlot;
+      const slot = _contextTtSlot || window.__TLFC_CTX_SLOT__ || null;
       hideTtContextMenu_();
       if (!copied || !slot) {
         showToast('未搵到已複製嘅預約，請重新 Copy Appointment');
