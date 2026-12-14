@@ -589,6 +589,11 @@
                   <span>Main Booking</span>
                 </label>
                 <label class="flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
+                  <input type="checkbox" id="tt-vis-kartik" onchange="renderTimetableGrid_()" class="rounded accent-[#8b5cf6]" />
+                  <span class="w-2.5 h-2.5 rounded-full bg-[#8b5cf6] inline-block"></span>
+                  <span>Kartik's Schedule</span>
+                </label>
+                <label class="flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
                   <input type="checkbox" id="tt-vis-nap" onchange="renderTimetableGrid_()" class="rounded accent-[#f59e0b]" />
                   <span class="w-2.5 h-2.5 rounded-full bg-[#f59e0b] inline-block"></span>
                   <span>NAP Kartik</span>
@@ -1102,6 +1107,7 @@
             <label class="block text-xs font-semibold text-slate-600 mb-1">Calendar</label>
             <select id="tt-ev-source" onchange="onTtSourceOrStartChange()" class="w-full px-3 py-2 border border-slate-300 rounded-xl bg-white">
               <option value="main">Main Booking</option>
+              <option value="kartik">Kartik's Schedule</option>
               <option value="nap">NAP Kartik</option>
               <option value="eddie">Eddie Exercise</option>
             </select>
@@ -1164,6 +1170,12 @@
               <input id="tt-eddie-end" type="time" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg bg-white text-xs" />
             </div>
           </div>
+        </div>
+        <div id="tt-nap-option-wrap" class="bg-amber-50/70 border border-amber-200 rounded-xl px-3 py-2.5">
+          <label class="flex items-center gap-2 text-xs font-bold text-amber-950 cursor-pointer">
+            <input type="checkbox" id="tt-add-nap" class="rounded accent-amber-600" />
+            <span>同時加入 NAP Kartik 日曆</span>
+          </label>
         </div>
         <div id="tt-notify-client-wrap">
           <label class="flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer pt-1">
@@ -1624,7 +1636,7 @@
     let ttMode = 'workweek';
     let ttAnchorDate = '';
     let ttItems = [];
-    let ttCalendarColors = { main: '#0284c7', nap: '#f59e0b', eddie: '#10b981' };
+    let ttCalendarColors = { main: '#0284c7', kartik: '#8b5cf6', nap: '#f59e0b', eddie: '#10b981' };
     let miniCalYear = null;
     let miniCalMonth = null;
     let draggedTtEvent = null;
@@ -2797,7 +2809,7 @@
     }
 
     function layoutDayEventsSideBySide_(dayEvents) {
-      const sourceOrder = { main: 1, nap: 2, eddie: 3 };
+      const sourceOrder = { main: 1, kartik: 2, nap: 3, eddie: 4 };
       const prepared = dayEvents.map(ev => {
         const [sh, sm] = String(ev.startTime || '09:00').split(':').map(Number);
         const [eh, em] = String(ev.endTime || '10:00').split(':').map(Number);
@@ -2860,6 +2872,7 @@
       if (!container) return;
       TT_ROW_HEIGHT = computeFitTtRowHeight_();
       const visMain = document.getElementById('tt-vis-main') ? document.getElementById('tt-vis-main').checked : true;
+      const visKartik = document.getElementById('tt-vis-kartik') ? document.getElementById('tt-vis-kartik').checked : false;
       const visNap = document.getElementById('tt-vis-nap') ? document.getElementById('tt-vis-nap').checked : false;
       const visEddie = document.getElementById('tt-vis-eddie') ? document.getElementById('tt-vis-eddie').checked : false;
       const range = getTimetableRangeDates_();
@@ -2877,6 +2890,7 @@
       const totalGridHeight = hours.length * TT_ROW_HEIGHT;
       const visibleItems = ttItems.filter(it => {
         if (it.source === 'main' && !visMain) return false;
+        if (it.source === 'kartik' && !visKartik) return false;
         if (it.source === 'nap' && !visNap) return false;
         if (it.source === 'eddie' && !visEddie) return false;
         return days.includes(it.date);
@@ -3340,6 +3354,10 @@
       document.getElementById('tt-eddie-end').value = addMinutesToHm_(sHm, 30);
       document.getElementById('tt-eddie-option-box').classList.toggle('hidden', defaultSrc !== 'main');
 
+      const napOptWrap = document.getElementById('tt-nap-option-wrap');
+      const napOptChk = document.getElementById('tt-add-nap');
+      if (napOptWrap) napOptWrap.classList.remove('hidden');
+      if (napOptChk) napOptChk.checked = false;
       document.getElementById('tt-notify-client-wrap').classList.remove('hidden');
       document.getElementById('tt-notify-auto-note').classList.add('hidden');
       document.getElementById('tt-notify-client').checked = false;
@@ -3411,6 +3429,8 @@
         if (eddieBox) eddieBox.classList.toggle('hidden', item.source !== 'main');
       }
 
+      const napOptWrapEdit = document.getElementById('tt-nap-option-wrap');
+      if (napOptWrapEdit) napOptWrapEdit.classList.add('hidden');
       document.getElementById('tt-notify-client-wrap').classList.add('hidden');
       document.getElementById('tt-notify-auto-note').classList.remove('hidden');
       document.getElementById('tt-notify-client').checked = false;
@@ -3555,6 +3575,7 @@
         return;
       }
 
+      const addToNapKartik = !evId && document.getElementById('tt-add-nap') ? document.getElementById('tt-add-nap').checked : false;
       const payloadData = {
         source: source,
         date: dateStr,
@@ -3565,6 +3586,7 @@
         email: email,
         patientId: selectedTtPatient ? selectedTtPatient.Patient_ID : '',
         notes: notes,
+        addToNapKartik: addToNapKartik,
         addEddieExercise: addEddieExercise,
         arrivalTime: arrivalTime,
         eddieStartTime: eddieStartTime,
