@@ -1604,8 +1604,8 @@
     </div>
   </div>
 
-  <!-- ================= Appointment 右鍵選單 (Copy / Paste) ================= -->
-  <div id="tt-context-menu" class="fixed hidden bg-white border border-slate-200 rounded-xl shadow-xl py-1.5 z-[120] min-w-[180px] text-xs font-semibold text-slate-700">
+  <!-- ================= Appointment 右鍵選單 (Copy / Paste / Delete) ================= -->
+  <div id="tt-context-menu" class="fixed hidden bg-white border border-slate-200 rounded-xl shadow-xl py-1.5 z-[120] min-w-[195px] text-xs font-semibold text-slate-700">
     <button type="button" id="tt-ctx-copy-btn" onclick="copyContextTimetableEvent()"
       class="w-full px-3.5 py-2 text-left hover:bg-sky-50 hover:text-[#163a70] flex items-center gap-2 cursor-pointer">
       <span>📋</span><span>Copy Appointment</span>
@@ -1613,6 +1613,10 @@
     <button type="button" id="tt-ctx-paste-btn" onclick="pasteContextTimetableEvent()"
       class="hidden w-full px-3.5 py-2 text-left hover:bg-emerald-50 hover:text-emerald-800 flex items-center gap-2 cursor-pointer border-t border-slate-100">
       <span>📌</span><span id="tt-ctx-paste-label">Paste Here</span>
+    </button>
+    <button type="button" id="tt-ctx-delete-btn" onclick="deleteContextTimetableEvent()"
+      class="hidden w-full px-3.5 py-2 text-left hover:bg-red-50 text-red-600 flex items-center gap-2 cursor-pointer border-t border-slate-100">
+      <span>🗑️</span><span>Delete Appointment</span>
     </button>
   </div>
   <script>
@@ -4502,10 +4506,14 @@
       if (!menu) return;
       const copyBtn = document.getElementById('tt-ctx-copy-btn');
       const pasteBtn = document.getElementById('tt-ctx-paste-btn');
+      const deleteBtn = document.getElementById('tt-ctx-delete-btn');
       const pasteLbl = document.getElementById('tt-ctx-paste-label');
+      const isBlankSlot = !_contextTtItem && Boolean(_contextTtSlot);
+
       if (copyBtn) copyBtn.classList.toggle('hidden', !_contextTtItem);
+      if (deleteBtn) deleteBtn.classList.toggle('hidden', !_contextTtItem);
       if (pasteBtn) {
-        const canPaste = Boolean(_copiedTtBooking && _contextTtSlot);
+        const canPaste = Boolean(_copiedTtBooking && _contextTtSlot && isBlankSlot);
         pasteBtn.classList.toggle('hidden', !canPaste);
         if (canPaste && pasteLbl) {
           const cleanName = cleanBookingCheckPrefix_(_copiedTtBooking.title || '');
@@ -4517,12 +4525,38 @@
         return;
       }
       menu.classList.remove('hidden');
-      const menuW = menu.offsetWidth || 180;
-      const menuH = menu.offsetHeight || 72;
+      const menuW = menu.offsetWidth || 195;
+      const menuH = menu.offsetHeight || 96;
       const left = Math.min(window.innerWidth - menuW - 8, Math.max(8, e.clientX));
       const top = Math.min(window.innerHeight - menuH - 8, Math.max(8, e.clientY));
       menu.style.left = left + 'px';
       menu.style.top = top + 'px';
+    }
+
+    async function deleteContextTimetableEvent() {
+      const item = _contextTtItem;
+      hideTtContextMenu_();
+      if (!item) return;
+      const title = cleanBookingCheckPrefix_(item.title || '');
+      if (!confirm(`確定要刪除預約「${title}」嗎？（如該預約已開單／入帳，對應單據及收據亦會一併刪除）`)) return;
+      setLoading(true, '正在刪除預約...');
+      try {
+        const res = await apiPost({
+          action: 'delete_timetable_event',
+          source: item.source,
+          eventId: item.eventId,
+          notifyClient: false
+        });
+        showToast(res.message || '已刪除預約');
+        await loadTimetable();
+        if (!document.getElementById('rep-view-schedule').classList.contains('hidden')) {
+          loadMonthlyScheduleReport();
+        }
+      } catch (err) {
+        showToast(err.message);
+      } finally {
+        setLoading(false);
+      }
     }
 
     function onTtEventContextMenu(e, source, encId) {
