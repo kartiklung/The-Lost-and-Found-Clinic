@@ -4491,8 +4491,7 @@
         `${item.date} ${item.startTime}–${item.endTime}`,
         phone ? `Phone: ${phone}` : ''
       ].filter(Boolean);
-      const text = lines.join('
-');
+      const text = lines.join('\n');
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(text).then(() => showToast('已複製預約資料')).catch(() => fallbackCopyText_(text));
       } else {
