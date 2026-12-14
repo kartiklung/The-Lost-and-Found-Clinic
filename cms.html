@@ -1078,19 +1078,21 @@
     </div>
   </div>
 
-  <!-- ================= Timetable 預約新增 / 編輯彈窗（一頁式雙欄緊湊排版） ================= -->
+  <!-- ================= Timetable 預約新增 / 編輯彈窗 ================= -->
   <div id="modal-tt-event" class="fixed inset-0 bg-slate-900/50 hidden items-center justify-center p-2.5 sm:p-4 z-50">
     <div class="bg-white rounded-2xl max-w-4xl w-full p-4 sm:p-5 max-h-[96vh] overflow-y-auto space-y-3 border border-sky-100 shadow-2xl">
       <div class="flex items-center justify-between border-b border-slate-100 pb-2">
         <h3 id="tt-modal-title" class="text-base sm:text-lg font-bold brand-text">新增預約</h3>
         <button onclick="closeTimetableModal()" class="text-slate-400 hover:text-slate-700 text-xl leading-none cursor-pointer">&times;</button>
       </div>
-      <form id="form-tt-event" onsubmit="submitTimetableModal(event)" class="space-y-2.5 text-xs sm:text-sm">
+      <form id="form-tt-event" onsubmit="submitTimetableModal(event)" class="space-y-3 text-xs sm:text-sm">
         <input type="hidden" id="tt-ev-id" />
         <input type="hidden" id="tt-ev-orig-source" />
+        <input type="hidden" id="tt-ev-email" />
+        <textarea id="tt-ev-notes" class="hidden"></textarea>
 
         <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-start">
-          <!-- 左欄：病人配對、日期時間、標題及聯絡資料 -->
+          <!-- 左欄：搜尋病人、Calendar、Date、Title / Client Name、Phone (WhatsApp 超連結) -->
           <div class="md:col-span-7 space-y-2.5">
             <div id="tt-quick-patient-wrap">
               <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">搜尋現有病人（名稱／電話／編號）</label>
@@ -1107,63 +1109,54 @@
               </div>
             </div>
 
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-              <div class="col-span-2 sm:col-span-1">
+            <div class="grid grid-cols-2 gap-2">
+              <div>
                 <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Calendar</label>
-                <select id="tt-ev-source" onchange="onTtSourceOrStartChange()" class="w-full px-2 py-1.5 border border-slate-300 rounded-xl bg-white text-xs">
+                <select id="tt-ev-source" onchange="onTtSourceOrStartChange()" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-xl bg-white text-xs">
                   <option value="main">Main Booking</option>
                   <option value="kartik">Kartik's Schedule</option>
                   <option value="nap">NAP Kartik</option>
                   <option value="eddie">Eddie Exercise</option>
                 </select>
               </div>
-              <div class="col-span-2 sm:col-span-1">
+              <div>
                 <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Date *</label>
-                <input id="tt-ev-date" type="date" required class="w-full px-2 py-1.5 border border-slate-300 rounded-xl text-xs" />
-              </div>
-              <div>
-                <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Start *</label>
-                <input id="tt-ev-start" type="time" required onchange="onTtSourceOrStartChange()" class="w-full px-2 py-1.5 border border-slate-300 rounded-xl text-xs" />
-              </div>
-              <div>
-                <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">End *</label>
-                <input id="tt-ev-end" type="time" required class="w-full px-2 py-1.5 border border-slate-300 rounded-xl text-xs" />
+                <input id="tt-ev-date" type="date" required class="w-full px-2.5 py-1.5 border border-slate-300 rounded-xl text-xs" />
               </div>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-end">
-              <div class="sm:col-span-7">
-                <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Title / Client Name *</label>
-                <input id="tt-ev-title" type="text" required placeholder="例如：陳大文 / 91234567" class="w-full px-3 py-1.5 border border-slate-300 rounded-xl text-xs" />
-              </div>
-              <div class="sm:col-span-5 flex items-center gap-1.5 pb-0.5">
-                <button type="button" onclick="applyDurationToTtEnd(30)" class="flex-1 px-2 py-1.5 bg-slate-100 hover:bg-sky-100 text-slate-700 rounded-lg text-[11px] font-semibold cursor-pointer">+30分</button>
-                <button type="button" onclick="applyDurationToTtEnd(60)" class="flex-1 px-2 py-1.5 bg-slate-100 hover:bg-sky-100 text-slate-700 rounded-lg text-[11px] font-semibold cursor-pointer">+1hr</button>
-              </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Title / Client Name *</label>
+              <input id="tt-ev-title" type="text" required placeholder="例如：陳大文 / 91234567" class="w-full px-3 py-1.5 border border-slate-300 rounded-xl text-xs" />
             </div>
 
-            <div class="grid grid-cols-2 gap-2">
-              <div>
-                <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Phone (WhatsApp)</label>
-                <input id="tt-ev-phone" type="text" placeholder="8位數字或852..." class="w-full px-2.5 py-1.5 border border-slate-300 rounded-xl text-xs" />
+            <div>
+              <div class="flex items-center justify-between mb-0.5">
+                <label class="block text-[11px] font-semibold text-slate-600">Phone (WhatsApp)</label>
+                <a id="tt-whatsapp-link" href="#" target="_blank" rel="noopener noreferrer"
+                  class="hidden inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-[11px] font-bold transition">
+                  💬 開啟 WhatsApp
+                </a>
               </div>
-              <div>
-                <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Email</label>
-                <input id="tt-ev-email" type="email" placeholder="client@example.com" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-xl text-xs" />
-              </div>
+              <input id="tt-ev-phone" type="text" placeholder="8位數字或852..." oninput="updateTtWhatsappLink_()" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-xl text-xs" />
             </div>
           </div>
 
-          <!-- 右欄：備註、Exercise、NAP 選項及已入帳紀錄 -->
-          <div class="md:col-span-5 space-y-2">
-            <div>
-              <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Notes / Description</label>
-              <textarea id="tt-ev-notes" rows="2" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-xl text-xs"></textarea>
-            </div>
-
+          <!-- 右欄：附加 Exercise Session（連同 Start / End 時間放埋一齊）及 NAP / 通知 / 已入帳紀錄 -->
+          <div class="md:col-span-5 space-y-2.5">
             <div id="tt-eddie-linked-badge" class="hidden bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-1.5 text-xs font-bold text-emerald-800"></div>
-            <div id="tt-eddie-option-box" class="bg-emerald-50/70 border border-emerald-200 rounded-xl px-3 py-2 space-y-1.5">
-              <label class="flex items-center gap-2 text-xs font-bold text-emerald-900 cursor-pointer">
+            <div id="tt-eddie-option-box" class="bg-emerald-50/70 border border-emerald-200 rounded-xl px-3 py-2.5 space-y-2">
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Start *</label>
+                  <input id="tt-ev-start" type="time" required onchange="onTtSourceOrStartChange()" class="w-full px-2 py-1.5 border border-slate-300 rounded-xl bg-white text-xs" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">End *</label>
+                  <input id="tt-ev-end" type="time" required class="w-full px-2 py-1.5 border border-slate-300 rounded-xl bg-white text-xs" />
+                </div>
+              </div>
+              <label class="flex items-center gap-2 text-xs font-bold text-emerald-900 cursor-pointer pt-0.5">
                 <input type="checkbox" id="tt-add-eddie" onchange="toggleTtEddieFields()" class="rounded accent-emerald-600" />
                 <span>附加 Exercise Session</span>
               </label>
@@ -1210,16 +1203,18 @@
           </div>
         </div>
 
-        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
-          <div>
-            <button type="button" id="tt-btn-delete" onclick="deleteCurrentTimetableEvent()" class="hidden px-3 py-1.5 bg-red-50 text-red-600 hover:bg-red-100 rounded-xl text-xs font-bold cursor-pointer">Delete</button>
-          </div>
-          <div class="flex flex-wrap gap-1.5">
-            <button type="button" onclick="closeTimetableModal()" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 rounded-xl text-xs font-semibold cursor-pointer">Cancel</button>
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t border-slate-100">
+          <!-- 左側：Arrive + 付款 / Attendance Sheet / Notes -->
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" id="tt-btn-arrive-pay" onclick="arriveAndOpenPaymentFromModal()" class="hidden px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold cursor-pointer shadow-xs">💳 Arrive + 付款</button>
             <button type="button" id="tt-btn-attendance" data-base-label="📋 Attendance Sheet" onclick="generateAttendanceSheetFromTimetableModal()" class="hidden px-3 py-1.5 bg-amber-500 hover:bg-amber-600 text-white rounded-xl text-xs font-bold cursor-pointer shadow-xs">📋 Attendance Sheet</button>
             <button type="button" id="tt-btn-add-note" data-base-label="📝 Notes" onclick="openAddNoteFromTimetableModal()" class="hidden px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold cursor-pointer shadow-xs">📝 Notes</button>
-            <button type="button" id="tt-btn-arrive-pay" onclick="arriveAndOpenPaymentFromModal()" class="hidden px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold cursor-pointer shadow-xs">✅ Arrive + 付款</button>
+          </div>
+          <!-- 右側：Save / Delete / Cancel -->
+          <div class="flex flex-wrap items-center gap-1.5">
             <button type="submit" class="px-4 py-1.5 brand-bg brand-bg-hover text-white rounded-xl text-xs font-bold cursor-pointer">Save</button>
+            <button type="button" id="tt-btn-delete" onclick="deleteCurrentTimetableEvent()" class="hidden px-3 py-1.5 bg-red-50 text-red-600 hover:bg-red-100 rounded-xl text-xs font-bold cursor-pointer">Delete</button>
+            <button type="button" onclick="closeTimetableModal()" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 rounded-xl text-xs font-semibold cursor-pointer">Cancel</button>
           </div>
         </div>
       </form>
@@ -3147,12 +3142,28 @@
       if (eddieBox) eddieBox.classList.toggle('hidden', src !== 'main');
     }
 
+    function updateTtWhatsappLink_() {
+      const linkEl = document.getElementById('tt-whatsapp-link');
+      const phoneInp = document.getElementById('tt-ev-phone');
+      if (!linkEl || !phoneInp) return;
+      let digits = String(phoneInp.value || '').replace(/\D/g, '');
+      if (digits.length === 8) digits = '852' + digits;
+      if (digits.length >= 8) {
+        linkEl.href = `https://wa.me/${digits}`;
+        linkEl.classList.remove('hidden');
+      } else {
+        linkEl.href = '#';
+        linkEl.classList.add('hidden');
+      }
+    }
+
     function clearTtSelectedPatient() {
       selectedTtPatient = null;
       const card = document.getElementById('tt-selected-patient-card');
       const info = document.getElementById('tt-selected-patient-info');
       if (card) card.classList.add('hidden');
       if (info) info.innerHTML = '';
+      updateTtWhatsappLink_();
     }
 
     function applyTtPatientSelection(p) {
@@ -3162,6 +3173,7 @@
       const calTitle = (p.Preferred_Name || '').trim() || dispName;
       document.getElementById('tt-ev-title').value = calTitle;
       document.getElementById('tt-ev-phone').value = p.Phone_WhatsApp || '';
+      updateTtWhatsappLink_();
       document.getElementById('tt-ev-email').value = p.Email || '';
       document.getElementById('tt-patient-search').value = `${dispName} (${p.Patient_ID})`;
       document.getElementById('tt-patient-dropdown').classList.add('hidden');
@@ -3355,6 +3367,7 @@
       document.getElementById('tt-ev-end').value = endHm || addMinutesToHm_(sHm, dur);
       document.getElementById('tt-ev-title').value = '';
       document.getElementById('tt-ev-phone').value = '';
+      updateTtWhatsappLink_();
       document.getElementById('tt-ev-email').value = '';
       document.getElementById('tt-ev-notes').value = '';
       document.getElementById('tt-patient-search').value = '';
@@ -3405,6 +3418,7 @@
       document.getElementById('tt-ev-end').value = item.endTime;
       document.getElementById('tt-ev-title').value = item.title;
       document.getElementById('tt-ev-phone').value = item.phone || '';
+      updateTtWhatsappLink_();
       document.getElementById('tt-ev-email').value = item.email || '';
       document.getElementById('tt-ev-notes').value = cleanNotes;
       document.getElementById('tt-patient-search').value = '';
@@ -3418,7 +3432,7 @@
           const card = document.getElementById('tt-selected-patient-card');
           const info = document.getElementById('tt-selected-patient-info');
           if (card && info) {
-            info.innerHTML = `<button type="button" onclick="closeTimetableModal(); jumpToPatientFileFromTimetable('${escapeHtml(matched.Patient_ID)}')" class="font-bold brand-text underline hover:text-[#009fe3] cursor-pointer">${escapeHtml(formatPatientDisplayName(matched))} (${escapeHtml(matched.Patient_ID)}) — 開啟病人檔案 →</button>`;
+            info.innerHTML = `<span class="font-bold brand-text">${escapeHtml(formatPatientDisplayName(matched))} (${escapeHtml(matched.Patient_ID)})</span>`;
             card.classList.remove('hidden');
           }
         }
@@ -3468,7 +3482,7 @@
       const arriveBtn = document.getElementById('tt-btn-arrive-pay');
       if (arriveBtn) {
         arriveBtn.classList.toggle('hidden', item.source !== 'main');
-        arriveBtn.textContent = isPaidEvent ? '✅ 已付款' : '✅ Arrive + 付款';
+        arriveBtn.textContent = isPaidEvent ? '✅ 已付款' : '💳 Arrive + 付款';
       }
       if (item.source === 'main') {
         refreshTimetableBookingActionBadges_(item, isPaidEvent);
@@ -4264,7 +4278,7 @@
           noteBtn.textContent = res.hasNotes ? '📝 Notes ✅' : '📝 Notes';
         }
         if (payBtn) {
-          payBtn.textContent = (isPaidEvent || res.isPaid) ? '✅ 已付款' : '✅ Arrive + 付款';
+          payBtn.textContent = (isPaidEvent || res.isPaid) ? '✅ 已付款' : '💳 Arrive + 付款';
         }
       } catch (e) {}
     }
