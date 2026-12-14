@@ -820,10 +820,75 @@
         </section>
 
         <!-- ================= Reports & Templates 管理中心 ================= -->
-        <section id="section-reports" class="hidden space-y-4">
-          <!-- Reports 子分頁列 -->
-          <div id="rep-subtabs-bar" class="bg-white border border-slate-200 rounded-xl p-2 flex flex-wrap items-center justify-between gap-2 shadow-2xs">
-            <div class="flex flex-wrap gap-1.5">
+        <section id="section-reports" class="hidden space-y-5">
+          <!-- Reports 主頁（目錄總覽） -->
+          <div id="rep-view-home" class="space-y-5">
+            <div class="space-y-2.5">
+              <div class="text-xs font-bold uppercase tracking-wider text-slate-500">營運報表 Reports</div>
+              <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                <button type="button" onclick="switchReportSubTab('schedule')"
+                  class="brand-card rounded-2xl p-5 text-left hover:border-[#0d6c87] hover:shadow-md transition cursor-pointer group">
+                  <div class="flex items-center justify-between mb-2">
+                    <span class="text-2xl">📅</span>
+                    <span class="text-xs font-bold text-[#0d6c87] group-hover:translate-x-0.5 transition">開啟報表 →</span>
+                  </div>
+                  <div class="font-bold brand-text text-base">Appointments Schedule</div>
+                  <p class="text-xs text-slate-500 mt-1 leading-relaxed">查看每月預約總覽、First Appointment 與 Follow up 統計數目及逐日客戶明細，支援一鍵列印。</p>
+                </button>
+              </div>
+            </div>
+
+            <div class="space-y-2.5">
+              <div class="text-xs font-bold uppercase tracking-wider text-slate-500">系統範本管理 Templates（修改儲存即刻生效）</div>
+              <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                <button type="button" onclick="switchReportSubTab('email')"
+                  class="brand-card rounded-2xl p-5 text-left hover:border-[#0d6c87] hover:shadow-md transition cursor-pointer group">
+                  <div class="flex items-center justify-between mb-2">
+                    <span class="text-2xl">✉️</span>
+                    <span class="text-xs font-bold text-[#0d6c87] group-hover:translate-x-0.5 transition">編輯 →</span>
+                  </div>
+                  <div class="font-bold brand-text text-sm">Email Templates</div>
+                  <p class="text-xs text-slate-500 mt-1 leading-relaxed">預約確認、24 小時前提醒及取消預約電郵標題與內文。</p>
+                </button>
+
+                <button type="button" onclick="switchReportSubTab('whatsapp')"
+                  class="brand-card rounded-2xl p-5 text-left hover:border-[#0d6c87] hover:shadow-md transition cursor-pointer group">
+                  <div class="flex items-center justify-between mb-2">
+                    <span class="text-2xl">💬</span>
+                    <span class="text-xs font-bold text-[#0d6c87] group-hover:translate-x-0.5 transition">編輯 →</span>
+                  </div>
+                  <div class="font-bold brand-text text-sm">WhatsApp Templates</div>
+                  <p class="text-xs text-slate-500 mt-1 leading-relaxed">WhatsApp 確認、24 小時前提醒及取消通知訊息範本。</p>
+                </button>
+
+                <button type="button" onclick="switchReportSubTab('attendance')"
+                  class="brand-card rounded-2xl p-5 text-left hover:border-[#0d6c87] hover:shadow-md transition cursor-pointer group">
+                  <div class="flex items-center justify-between mb-2">
+                    <span class="text-2xl">📋</span>
+                    <span class="text-xs font-bold text-[#0d6c87] group-hover:translate-x-0.5 transition">編輯 →</span>
+                  </div>
+                  <div class="font-bold brand-text text-sm">Attendance Template</div>
+                  <p class="text-xs text-slate-500 mt-1 leading-relaxed">出席紀錄表（Attendance Sheet）標題、證明文字及診所資料。</p>
+                </button>
+
+                <button type="button" onclick="switchReportSubTab('soap')"
+                  class="brand-card rounded-2xl p-5 text-left hover:border-[#0d6c87] hover:shadow-md transition cursor-pointer group">
+                  <div class="flex items-center justify-between mb-2">
+                    <span class="text-2xl">🩺</span>
+                    <span class="text-xs font-bold text-[#0d6c87] group-hover:translate-x-0.5 transition">編輯 →</span>
+                  </div>
+                  <div class="font-bold brand-text text-sm">SOAP Templates</div>
+                  <p class="text-xs text-slate-500 mt-1 leading-relaxed">通用 Subjective 範本、各關節 Objective 及 Special Tests 按鈕清單。</p>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Reports 內頁頂部子分頁列 -->
+          <div id="rep-subtabs-bar" class="hidden bg-white border border-slate-200 rounded-xl p-2 flex flex-wrap items-center justify-between gap-2 shadow-2xs">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button type="button" onclick="switchReportSubTab('home')" class="px-3 py-2 rounded-lg text-xs font-bold text-[#0d6c87] bg-sky-50 hover:bg-sky-100 border border-sky-200 cursor-pointer">← Reports</button>
+              <span class="text-slate-200 mx-0.5">|</span>
               <button id="rep-tab-schedule" onclick="switchReportSubTab('schedule')" class="px-3.5 py-2 rounded-lg text-xs font-bold bg-[#0d6c87] text-white cursor-pointer">📅 Appointments Schedule</button>
               <button id="rep-tab-email" onclick="switchReportSubTab('email')" class="px-3.5 py-2 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer">✉️ Email Templates</button>
               <button id="rep-tab-whatsapp" onclick="switchReportSubTab('whatsapp')" class="px-3.5 py-2 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer">💬 WhatsApp Templates</button>
@@ -834,8 +899,11 @@
           </div>
 
           <!-- Sub-view 1: Appointments Schedule (Cliniko-style Monthly Schedule) -->
-          <div id="rep-view-schedule" class="space-y-4">
-            <div class="text-xs text-slate-400">📈 Reports &rsaquo; <span class="text-slate-600 font-semibold">Appointments schedule</span></div>
+          <div id="rep-view-schedule" class="hidden space-y-4">
+            <div class="text-xs text-slate-400">
+              <button type="button" onclick="switchReportSubTab('home')" class="hover:text-[#0d6c87] hover:underline cursor-pointer">📈 Reports</button>
+              &rsaquo; <span class="text-slate-600 font-semibold">Appointments schedule</span>
+            </div>
             <div id="rep-filter-bar" class="bg-slate-50 border border-slate-200 rounded-xl p-4 flex flex-wrap items-end gap-3">
               <div>
                 <label class="block text-[11px] font-bold text-slate-600 mb-1">Show</label>
@@ -1633,7 +1701,7 @@
       }
 
       showAdminView();
-      switchMainSection('timetable', { skipInitialLoad: true });
+      switchMainSection('timetable', { skipInitialLoad: true, replaceHistory: true });
 
       let restoredFromCache = false;
       try {
@@ -1698,7 +1766,7 @@
         const res = await apiPost({ action: 'login', password: pw });
         setToken(res.token);
         showAdminView();
-        switchMainSection('timetable', { skipInitialLoad: true });
+        switchMainSection('timetable', { skipInitialLoad: true, replaceHistory: true });
         const boot = await apiPost({ action: 'get_bootstrap' });
         try { sessionStorage.setItem(BOOT_CACHE_KEY, JSON.stringify(boot)); } catch (e) {}
         applyBootstrapData(boot);
@@ -1734,6 +1802,57 @@
         <div class="brand-card rounded-2xl p-5"><div class="text-xs font-bold uppercase tracking-wider text-slate-600 mb-3">付款方式及手續費</div><ul class="text-xs text-slate-700">${pms}</ul></div>
       `;
     }
+
+    let _isPopStateNav = false;
+
+    function pushCmsHistory_(stateObj, hashStr, replace) {
+      if (_isPopStateNav) return;
+      try {
+        const targetHash = hashStr.startsWith('#') ? hashStr : ('#' + hashStr);
+        if (replace || window.location.hash === targetHash) {
+          history.replaceState(stateObj, '', targetHash);
+        } else {
+          history.pushState(stateObj, '', targetHash);
+        }
+      } catch (e) {}
+    }
+
+    window.addEventListener('popstate', async (e) => {
+      if (!getToken()) return;
+      _isPopStateNav = true;
+      try {
+        const st = e.state || {};
+        const hash = String(window.location.hash || '').replace(/^#/, '');
+        let sec = st.section || '';
+        let pid = st.patientId || '';
+        let repTab = st.reportTab || '';
+
+        if (!sec && hash) {
+          if (hash.startsWith('client/')) {
+            sec = 'patients';
+            pid = decodeURIComponent(hash.slice(7));
+          } else if (hash.startsWith('reports/')) {
+            sec = 'reports';
+            repTab = hash.slice(8) || 'home';
+          } else {
+            sec = hash;
+          }
+        }
+        if (!sec) sec = 'timetable';
+
+        if (sec === 'patients' && pid) {
+          switchMainSection('patients', { skipInitialLoad: true, keepPatientDetail: true, skipHistory: true });
+          await openPatientDetail(pid, { skipHistory: true });
+        } else if (sec === 'reports') {
+          currentReportSubTab = repTab || 'home';
+          switchMainSection('reports', { keepReportSubTab: true, skipHistory: true });
+        } else {
+          switchMainSection(sec, { skipHistory: true });
+        }
+      } finally {
+        _isPopStateNav = false;
+      }
+    });
 
     function switchMainSection(section, opts) {
       const options = opts || {};
@@ -1772,6 +1891,21 @@
       const sumCards = document.getElementById('acc-summary-cards');
       if (sumCards) sumCards.classList.toggle('hidden', section === 'invoices');
 
+      if (section === 'patients' && !options.keepPatientDetail) {
+        showPatientList({ skipHistory: true });
+      }
+      if (section === 'reports' && !options.keepReportSubTab) {
+        currentReportSubTab = 'home';
+      }
+
+      if (!options.skipHistory) {
+        const repSub = currentReportSubTab || 'home';
+        const hashTarget = section === 'reports'
+          ? (repSub === 'home' ? '#reports' : ('#reports/' + repSub))
+          : ('#' + section);
+        pushCmsHistory_({ section: section, patientId: null, reportTab: repSub }, hashTarget, Boolean(options.replaceHistory));
+      }
+
       if (section === 'timetable' && !options.skipInitialLoad) {
         loadTimetable();
       } else if (section === 'patients') {
@@ -1782,7 +1916,7 @@
         if (!document.getElementById('acc-start').value) setAccountingThisMonth();
         loadAccounting();
       } else if (section === 'reports') {
-        initReportsSection_();
+        initReportsSection_({ skipHistory: true });
       }
     }
 
@@ -2009,14 +2143,19 @@
       }
     }
 
-    function showPatientList() {
+    function showPatientList(opts) {
+      const options = opts || {};
       currentPatientId = null;
       currentPatientDetail = null;
       document.getElementById('admin-patient-detail').classList.add('hidden');
       document.getElementById('admin-patient-list').classList.remove('hidden');
+      if (!options.skipHistory) {
+        pushCmsHistory_({ section: 'patients', patientId: null }, '#patients', false);
+      }
     }
 
-    async function openPatientDetail(patientId) {
+    async function openPatientDetail(patientId, opts) {
+      const options = opts || {};
       setLoading(true, '載入病人檔案...');
       try {
         const res = await apiPost({ action: 'get_patient', patientId });
@@ -2085,6 +2224,9 @@
 
         document.getElementById('admin-patient-list').classList.add('hidden');
         document.getElementById('admin-patient-detail').classList.remove('hidden');
+        if (!options.skipHistory) {
+          pushCmsHistory_({ section: 'patients', patientId: patientId }, '#client/' + encodeURIComponent(patientId), false);
+        }
         switchDetailTab('teledoc');
       } catch (err) {
         showToast(err.message);
@@ -3340,7 +3482,7 @@
 
     async function jumpToPatientFileFromTimetable(patientId) {
       if (!patientId) return;
-      switchMainSection('patients', { skipInitialLoad: true });
+      switchMainSection('patients', { skipInitialLoad: true, keepPatientDetail: true, skipHistory: true });
       await openPatientDetail(patientId);
     }
 
@@ -5203,7 +5345,7 @@
 
     // ================= Reports (Monthly Appointments Schedule) & Templates 管理中心 =================
     let cmsTemplates = [];
-    let currentReportSubTab = 'schedule';
+    let currentReportSubTab = 'home';
     let repSummaryHidden = false;
     let repInited = false;
 
@@ -5227,7 +5369,8 @@
       });
     }
 
-    function initReportsSection_() {
+    function initReportsSection_(opts) {
+      const options = opts || {};
       if (!repInited) {
         repInited = true;
         const now = new Date();
@@ -5243,36 +5386,52 @@
         const mSel = document.getElementById('rep-month');
         if (mSel) mSel.value = String(curM);
       }
-      switchReportSubTab(currentReportSubTab || 'schedule');
+      switchReportSubTab(currentReportSubTab || 'home', { skipHistory: Boolean(options.skipHistory) });
     }
 
-    function switchReportSubTab(tab) {
-      currentReportSubTab = tab;
+    function switchReportSubTab(tab, opts) {
+      const options = opts || {};
+      const targetTab = tab || 'home';
+      currentReportSubTab = targetTab;
+      if (!options.skipHistory) {
+        const hashTarget = targetTab === 'home' ? '#reports' : ('#reports/' + targetTab);
+        pushCmsHistory_({ section: 'reports', reportTab: targetTab }, hashTarget, false);
+      }
+
+      const isHome = targetTab === 'home';
+      const isSched = targetTab === 'schedule';
+      const isTpl = !isHome && !isSched;
+
+      const homeEl = document.getElementById('rep-view-home');
+      const subBar = document.getElementById('rep-subtabs-bar');
+      if (homeEl) homeEl.classList.toggle('hidden', !isHome);
+      if (subBar) subBar.classList.toggle('hidden', isHome);
+      document.getElementById('rep-view-schedule').classList.toggle('hidden', !isSched);
+      document.getElementById('rep-view-templates').classList.toggle('hidden', !isTpl);
+
+      const printBtn = document.getElementById('rep-print-btn');
+      if (printBtn) printBtn.classList.toggle('hidden', !isSched);
+
       const tabs = ['schedule', 'email', 'whatsapp', 'attendance', 'soap'];
       tabs.forEach(t => {
         const btn = document.getElementById('rep-tab-' + t);
         if (!btn) return;
-        if (t === tab) {
+        if (t === targetTab) {
           btn.className = 'px-3.5 py-2 rounded-lg text-xs font-bold bg-[#0d6c87] text-white cursor-pointer';
         } else {
           btn.className = 'px-3.5 py-2 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer';
         }
       });
 
-      const isSched = tab === 'schedule';
-      document.getElementById('rep-view-schedule').classList.toggle('hidden', !isSched);
-      document.getElementById('rep-view-templates').classList.toggle('hidden', isSched);
-      const printBtn = document.getElementById('rep-print-btn');
-      if (printBtn) printBtn.classList.toggle('hidden', !isSched);
-
+      if (isHome) return;
       if (isSched) {
         loadMonthlyScheduleReport();
       } else {
         const catMap = { email: 'Email', whatsapp: 'WhatsApp', attendance: 'Attendance', soap: 'SOAP' };
         if (!cmsTemplates.length) {
-          refreshTemplatesFromServer().then(() => renderTemplatesCategory_(catMap[tab]));
+          refreshTemplatesFromServer().then(() => renderTemplatesCategory_(catMap[targetTab]));
         } else {
-          renderTemplatesCategory_(catMap[tab]);
+          renderTemplatesCategory_(catMap[targetTab]);
         }
       }
     }
