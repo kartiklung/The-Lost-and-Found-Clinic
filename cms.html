@@ -2581,7 +2581,13 @@
       const range = getTimetableRangeDates_();
       const days = range.days;
       const todayStr = fmtHKDate(new Date());
-      const weekdays = ['日', '一', '二', '三', '四', '五', '六'];
+      const weekdaysEn = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+      const monthsEn = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      const getOrd = (n) => {
+        const s = ['th', 'st', 'nd', 'rd'];
+        const v = n % 100;
+        return n + (s[(v - 20) % 10] || s[v] || s[0]);
+      };
       const hours = [];
       for (let h = TT_START_HOUR; h < TT_END_HOUR; h++) hours.push(h);
       const totalGridHeight = hours.length * TT_ROW_HEIGHT;
@@ -2599,7 +2605,7 @@
       days.forEach(ymd => {
         const dt = parseYmdLocal(ymd);
         const isToday = ymd === todayStr;
-        const label = `${dt.getMonth() + 1}/${dt.getDate()} (${weekdays[dt.getDay()]})`;
+        const label = `${weekdaysEn[dt.getDay()]} ${getOrd(dt.getDate())}/${monthsEn[dt.getMonth()]}`;
         headerHtml += `<div class="p-2 text-center text-xs font-bold border-r border-slate-200 last:border-r-0 ${isToday ? 'tt-today-header' : 'text-slate-700'}">${label}${isToday ? ' · 今日' : ''}</div>`;
       });
       headerHtml += `</div>`;
@@ -3587,6 +3593,10 @@
       const p = currentPatients.find(item => item.Patient_ID === patientId);
       if (p) {
         setTxSelectedPatient(p);
+        if (document.getElementById('tx-mode').value === 'create') {
+          const latestDx = (p.Medical_Notes || p.Injury_Location || '').trim();
+          document.getElementById('tx-dx').value = latestDx;
+        }
         document.getElementById('tx-patient-dropdown').classList.add('hidden');
       }
     }
@@ -3767,31 +3777,49 @@
           generatePdf: generatePdf
         });
 
-        // 真正成功入單後，先標記對應預約為單一綠色 ✅
-        if (linkedMainEvId) {
+        // 即時更新本地病人最新 Dx，確保下一張單自動沿用今次 Dx（直至手動更改）
+        if (payloadData.Dx && pObj) {
+          pObj.Medical_Notes = payloadData.Dx;
           try {
-            const arrRes = await apiPost({ action: 'mark_timetable_arrived', eventId: linkedMainEvId });
-            const targetItem = ttItems.find(it => it.source === 'main' && it.eventId === linkedMainEvId);
-            if (targetItem) {
-              const cleanTitle = String(targetItem.title || '').replace(/^(?:✅|✓|\s)+/g, '').trim();
-              targetItem.title = (arrRes && arrRes.title) ? arrRes.title : ('✅ ' + cleanTitle);
+            const cachedRaw = sessionStorage.getItem(BOOT_CACHE_KEY);
+            if (cachedRaw) {
+              const c = JSON.parse(cachedRaw);
+              if (Array.isArray(c.patients)) {
+                const cp = c.patients.find(x => x.Patient_ID === patientId);
+                if (cp) cp.Medical_Notes = payloadData.Dx;
+                sessionStorage.setItem(BOOT_CACHE_KEY, JSON.stringify(c));
+              }
             }
-          } catch (arrErr) {}
+          } catch (e) {}
+        }
+
+        // 後端已同步標記日曆為綠色 ✅，前端即時更新畫面，毋須再多等一次 API 來回
+        if (linkedMainEvId) {
+          const targetItem = ttItems.find(it => it.source === 'main' && it.eventId === linkedMainEvId);
+          if (targetItem) {
+            const cleanTitle = String(targetItem.title || '').replace(/^(?:✅|✓|\s)+/g, '').trim();
+            targetItem.title = cleanTitle ? ('✅ ' + cleanTitle) : '✅';
+            renderTimetableGrid_();
+          }
         }
 
         closeTxModal();
-        showToast(generatePdf ? `已儲存 ${res.txId} 並產生 PDF 收據` : `已儲存 ${res.txId}`);
+        setLoading(false);
+        showToast(generatePdf ? `已儲存 ${res.txId} 並自動開啟列印` : `已儲存 ${res.txId}`);
+
         if (generatePdf && res.pdfBase64) {
-          openPdfFromBase64(res.pdfBase64, res.fileName || (res.txId + '.pdf'));
+          openPdfFromBase64(res.pdfBase64, res.fileName || (res.txId + '.pdf'), true);
         } else if (generatePdf && res.receiptUrl) {
           window.open(res.receiptUrl, '_blank');
         }
-        if (currentPatientId) await openPatientDetail(currentPatientId);
+
+        // 背景靜默刷新，不阻塞開啟及列印 PDF
+        if (currentPatientId) openPatientDetail(currentPatientId).catch(() => {});
         if (!document.getElementById('section-accounting').classList.contains('hidden')) {
-          await loadAccounting();
+          loadAccounting().catch(() => {});
         }
         if (!document.getElementById('section-timetable').classList.contains('hidden')) {
-          await loadTimetable();
+          loadTimetable().catch(() => {});
         }
       } catch (err) {
         showToast(err.message);
@@ -3800,7 +3828,7 @@
       }
     }
 
-    function openPdfFromBase64(base64Str, fileName) {
+    function openPdfFromBase64(base64Str, fileName, autoPrint) {
       const byteCharacters = atob(base64Str);
       const byteNumbers = new Array(byteCharacters.length);
       for (let i = 0; i < byteCharacters.length; i++) {
@@ -3809,14 +3837,42 @@
       const byteArray = new Uint8Array(byteNumbers);
       const blob = new Blob([byteArray], { type: 'application/pdf' });
       const blobUrl = URL.createObjectURL(blob);
-      const win = window.open(blobUrl, '_blank');
-      if (!win) {
-        const a = document.createElement('a');
-        a.href = blobUrl;
-        a.download = fileName || 'receipt.pdf';
-        a.click();
+
+      if (autoPrint) {
+        const win = window.open('', '_blank');
+        if (win) {
+          win.document.open();
+          win.document.write(
+            '<!DOCTYPE html><html><head><title>' + escapeHtml(fileName || 'Receipt.pdf') + '</title>' +
+            '<style>html,body,iframe{margin:0;padding:0;width:100%;height:100%;border:0;overflow:hidden;}</style></head>' +
+            '<body><iframe id="pdfFrame" src="' + blobUrl + '"></iframe>' +
+            '<script>var f=document.getElementById("pdfFrame");f.onload=function(){setTimeout(function(){try{f.contentWindow.focus();f.contentWindow.print();}catch(e){window.print();}},450);};<\/script>' +
+            '</body></html>'
+          );
+          win.document.close();
+        } else {
+          // 若瀏覽器攔截彈窗，改用隱藏 iframe 直接彈出列印視窗
+          const iframe = document.createElement('iframe');
+          iframe.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;';
+          iframe.src = blobUrl;
+          iframe.onload = () => {
+            setTimeout(() => {
+              try { iframe.contentWindow.focus(); iframe.contentWindow.print(); } catch (e) {}
+            }, 400);
+          };
+          document.body.appendChild(iframe);
+          setTimeout(() => iframe.remove(), 60000);
+        }
+      } else {
+        const win = window.open(blobUrl, '_blank');
+        if (!win) {
+          const a = document.createElement('a');
+          a.href = blobUrl;
+          a.download = fileName || 'receipt.pdf';
+          a.click();
+        }
       }
-      setTimeout(() => URL.revokeObjectURL(blobUrl), 60000);
+      setTimeout(() => URL.revokeObjectURL(blobUrl), 120000);
     }
 
     async function openReceiptPdf(txId) {
@@ -3841,11 +3897,11 @@
         const res = await apiPost({ action: 'generate_receipt_pdf', txId });
         showToast('已產生 PDF 收據');
         if (res.pdfBase64) {
-          openPdfFromBase64(res.pdfBase64, res.fileName || (txId + '.pdf'));
+          openPdfFromBase64(res.pdfBase64, res.fileName || (txId + '.pdf'), true);
         } else if (res.receiptUrl) {
           window.open(res.receiptUrl, '_blank');
         }
-        if (currentPatientId) await openPatientDetail(currentPatientId);
+        if (currentPatientId) openPatientDetail(currentPatientId).catch(() => {});
         if (!document.getElementById('section-accounting').classList.contains('hidden')) {
           await loadAccounting();
         }
