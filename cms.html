@@ -680,6 +680,7 @@
                 <button onclick="generateAttendanceSheetForCurrentPatient()" class="px-3.5 py-2 bg-amber-50 text-amber-900 border border-amber-300 hover:bg-amber-100 rounded-xl text-xs font-semibold transition cursor-pointer">📋 Attendance Sheet</button>
                 <button onclick="generatePrefillLink()" class="px-3.5 py-2 bg-teal-50 text-teal-800 border border-teal-200 hover:bg-teal-100 rounded-xl text-xs font-semibold transition cursor-pointer">🔗 Copy 舊客預填視像醫生連結</button>
                 <button onclick="openEditPatientModal()" class="px-4 py-2 bg-white border border-slate-300 hover:bg-slate-50 rounded-xl text-xs font-semibold text-slate-700 transition cursor-pointer">Edit Profile</button>
+                <button onclick="openFollowupSessionForCurrentPatient()" class="px-4 py-2 bg-sky-50 text-[#163a70] border border-sky-300 hover:bg-sky-100 rounded-xl text-xs font-semibold transition cursor-pointer">📅 + Follow-up Session</button>
                 <button onclick="openTxModalForCurrentPatient()" class="px-4 py-2 brand-sky-bg text-white rounded-xl text-xs font-semibold transition cursor-pointer">+ Record Payment</button>
               </div>
             </div>
@@ -1601,7 +1602,14 @@
     const BOOT_CACHE_KEY = 'TLFC_CMS_BOOT_CACHE_V1';
 
     const DEFAULT_PRICING = {
-      services: [{ name: 'Physiotherapy consultation and treatment', price: 900 }],
+      services: [
+        { name: 'Physiotherapy consultation and treatment', price: 900 },
+        { name: 'White Rigid Tape', price: 0 },
+        { name: 'KT Tape', price: 0 },
+        { name: '細 Lite EAB', price: 0 },
+        { name: '中 Lite EAB', price: 0 },
+        { name: '大 Lite EAB', price: 0 }
+      ],
       discounts: [
         { name: '學生 / 60歲以上人士', amount: 150 },
         { name: '英華學生', amount: 300 },
@@ -3136,7 +3144,7 @@
     function onTtSourceOrStartChange() {
       const src = document.getElementById('tt-ev-source').value;
       const startHm = document.getElementById('tt-ev-start').value || '09:00';
-      const defaultDur = src === 'eddie' ? 30 : 60;
+      const defaultDur = 60;
       document.getElementById('tt-ev-end').value = addMinutesToHm_(startHm, defaultDur);
       const eddieBox = document.getElementById('tt-eddie-option-box');
       if (eddieBox) eddieBox.classList.toggle('hidden', src !== 'main');
@@ -3359,7 +3367,7 @@
 
       const dStr = dateStr || ttAnchorDate || fmtHKDate(new Date());
       const sHm = startHm || '10:00';
-      const dur = defaultSrc === 'eddie' ? 30 : 60;
+      const dur = 60;
 
       document.getElementById('tt-modal-title').textContent = '新增預約';
       document.getElementById('tt-ev-id').value = '';
@@ -4420,6 +4428,19 @@
     function openTxModalForCurrentPatient() {
       const p = currentPatientDetail && currentPatientDetail.patient ? currentPatientDetail.patient : null;
       openTxModal({ patient: p });
+    }
+
+    function openFollowupSessionForCurrentPatient() {
+      const p = currentPatientDetail && currentPatientDetail.patient ? currentPatientDetail.patient : null;
+      switchMainSection('timetable', { skipInitialLoad: true, skipHistory: true });
+      const todayStr = fmtHKDate(new Date());
+      const startHm = '10:00';
+      openCreateTimetableModal(todayStr, startHm, addMinutesToHm_(startHm, 60));
+      document.getElementById('tt-ev-source').value = 'main';
+      onTtSourceOrStartChange();
+      if (p) {
+        applyTtPatientSelection(p);
+      }
     }
 
     function openTxModal(opts) {
