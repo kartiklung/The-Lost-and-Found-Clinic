@@ -4522,6 +4522,7 @@
       }
       if (!_contextTtItem && !(_copiedTtBooking && _contextTtSlot)) {
         menu.classList.add('hidden');
+        showToast('請先喺預約色塊按右鍵 Copy Appointment，再去空白位按右鍵 Paste');
         return;
       }
       menu.classList.remove('hidden');
@@ -4575,12 +4576,11 @@
     }
 
     function onTtSlotContextMenu(e, ymd, slotMins) {
-      if (!_copiedTtBooking) return;
       e.preventDefault();
       e.stopPropagation();
       _contextTtItem = null;
       const startHm = minsToHm_(slotMins);
-      const dur = Math.max(15, Number(_copiedTtBooking.durationMins || 60));
+      const dur = Math.max(15, Number((_copiedTtBooking && _copiedTtBooking.durationMins) || 60));
       _contextTtSlot = {
         date: ymd,
         startHm: startHm,
