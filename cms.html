@@ -672,6 +672,7 @@
             <div class="flex flex-wrap items-center justify-between gap-3">
               <button onclick="showPatientList()" class="text-sm brand-text hover:text-[#009fe3] font-semibold cursor-pointer">← Back to Client List</button>
               <div class="flex gap-2 flex-wrap">
+                <button onclick="generateAttendanceSheetForCurrentPatient()" class="px-3.5 py-2 bg-amber-50 text-amber-900 border border-amber-300 hover:bg-amber-100 rounded-xl text-xs font-semibold transition cursor-pointer">📋 Attendance Sheet</button>
                 <button onclick="generatePrefillLink()" class="px-3.5 py-2 bg-teal-50 text-teal-800 border border-teal-200 hover:bg-teal-100 rounded-xl text-xs font-semibold transition cursor-pointer">🔗 Copy 舊客預填視像醫生連結</button>
                 <button onclick="openEditPatientModal()" class="px-4 py-2 bg-white border border-slate-300 hover:bg-slate-50 rounded-xl text-xs font-semibold text-slate-700 transition cursor-pointer">Edit Profile</button>
                 <button onclick="openTxModalForCurrentPatient()" class="px-4 py-2 brand-sky-bg text-white rounded-xl text-xs font-semibold transition cursor-pointer">+ Record Payment</button>
@@ -706,10 +707,10 @@
             </div>
             <div class="brand-card rounded-2xl p-6">
               <div class="flex gap-2 border-b border-sky-100 pb-3 mb-4 text-sm font-semibold flex-wrap">
-                <button onclick="switchDetailTab('teledoc')" id="tab-btn-teledoc" class="px-3 py-1.5 rounded-lg brand-bg text-white cursor-pointer">Tele-Doctor</button>
-                <button onclick="switchDetailTab('tx')" id="tab-btn-tx" class="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-600 cursor-pointer">Receipts &amp; Payments</button>
+                <button onclick="switchDetailTab('tx')" id="tab-btn-tx" class="px-3 py-1.5 rounded-lg brand-bg text-white cursor-pointer">Receipts &amp; Payments</button>
                 <button onclick="switchDetailTab('appts')" id="tab-btn-appts" class="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-600 cursor-pointer">Appointments</button>
                 <button onclick="switchDetailTab('notes')" id="tab-btn-notes" class="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-600 cursor-pointer">Clinical Notes</button>
+                <button onclick="switchDetailTab('teledoc')" id="tab-btn-teledoc" class="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-600 cursor-pointer">Tele-Doctor</button>
               </div>
               <div id="detail-tab-content" class="text-sm text-slate-600">Loading...</div>
             </div>
@@ -1184,6 +1185,7 @@
           </div>
           <div class="flex flex-wrap gap-2">
             <button type="button" onclick="closeTimetableModal()" class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 rounded-xl text-xs font-semibold cursor-pointer">Cancel</button>
+            <button type="button" id="tt-btn-attendance" onclick="generateAttendanceSheetFromTimetableModal()" class="hidden px-3.5 py-2 bg-amber-500 hover:bg-amber-600 text-white rounded-xl text-xs font-bold cursor-pointer shadow-xs">📋 Attendance Sheet</button>
             <button type="button" id="tt-btn-add-note" onclick="openAddNoteFromTimetableModal()" class="hidden px-3.5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold cursor-pointer shadow-xs">📝 Add Notes</button>
             <button type="button" id="tt-btn-arrive-pay" onclick="arriveAndOpenPaymentFromModal()" class="hidden px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold cursor-pointer shadow-xs">✅ Arrive &amp; 付款</button>
             <button type="submit" class="px-4 py-2 brand-bg brand-bg-hover text-white rounded-xl text-xs font-bold cursor-pointer">Save</button>
@@ -2112,7 +2114,7 @@
           <tr class="hover:bg-sky-50/60 transition">
             <td class="py-3 px-4 font-mono text-xs font-semibold text-slate-500">${escapeHtml(p.Patient_ID)}</td>
             <td class="py-3 px-4">
-              <div class="font-semibold brand-text">${escapeHtml(dispName)}</div>
+              <button type="button" onclick="openPatientDetail('${escapeHtml(p.Patient_ID)}')" class="font-semibold brand-text hover:text-[#009fe3] hover:underline cursor-pointer text-left">${escapeHtml(dispName)}</button>
               ${prefBadge}
             </td>
             <td class="py-3 px-4 text-slate-600">${escapeHtml(p.Phone_WhatsApp || '')}</td>
@@ -2227,7 +2229,7 @@
         if (!options.skipHistory) {
           pushCmsHistory_({ section: 'patients', patientId: patientId }, '#client/' + encodeURIComponent(patientId), false);
         }
-        switchDetailTab('teledoc');
+        switchDetailTab('tx');
       } catch (err) {
         showToast(err.message);
       } finally {
@@ -3203,6 +3205,7 @@
       document.getElementById('tt-notify-client').checked = false;
       document.getElementById('tt-paid-summary-box').classList.add('hidden');
       document.getElementById('tt-btn-delete').classList.add('hidden');
+      document.getElementById('tt-btn-attendance').classList.add('hidden');
       document.getElementById('tt-btn-add-note').classList.add('hidden');
       document.getElementById('tt-btn-arrive-pay').classList.add('hidden');
 
@@ -3274,6 +3277,10 @@
       document.getElementById('tt-btn-delete').classList.remove('hidden');
       const isPaidEvent = item.source === 'main' && /^(?:✅|✓)/.test(String(item.title || '').trim());
       const paidBox = document.getElementById('tt-paid-summary-box');
+      const attBtn = document.getElementById('tt-btn-attendance');
+      if (attBtn) {
+        attBtn.classList.toggle('hidden', item.source !== 'main');
+      }
       const addNoteBtn = document.getElementById('tt-btn-add-note');
       if (addNoteBtn) {
         addNoteBtn.classList.toggle('hidden', item.source !== 'main');
@@ -3437,7 +3444,7 @@
       const title = document.getElementById('tt-ev-title').value.trim();
       const notifyClient = false;
       if (!evId) return;
-      if (!confirm(`確定要刪除預約「${title}」嗎？`)) return;
+      if (!confirm(`確定要刪除預約「${title}」嗎？（如該預約已開單／入帳，對應單據及收據亦會一併刪除）`)) return;
       setLoading(true, '正在刪除預約...');
       try {
         const res = await apiPost({
@@ -3484,6 +3491,55 @@
       if (!patientId) return;
       switchMainSection('patients', { skipInitialLoad: true, keepPatientDetail: true, skipHistory: true });
       await openPatientDetail(patientId);
+    }
+
+    async function generateAttendanceSheetFromTimetableModal() {
+      const evId = document.getElementById('tt-ev-id').value.trim();
+      const source = document.getElementById('tt-ev-orig-source').value || 'main';
+      const item = ttItems.find(it => it.source === source && it.eventId === evId);
+      const matched = selectedTtPatient || (item ? resolvePatientForTimetableItem_(item) : null);
+      const patientId = matched && matched.Patient_ID ? matched.Patient_ID : '';
+      const rawTitle = document.getElementById('tt-ev-title').value.trim().replace(/^(?:✅|✓|\s)+/g, '').trim();
+      const fallbackDate = document.getElementById('tt-ev-date').value || (item && item.date) || '';
+      const sTime = document.getElementById('tt-ev-start').value || (item && item.startTime) || '';
+      const eTime = document.getElementById('tt-ev-end').value || (item && item.endTime) || '';
+      const fallbackTime = (sTime && eTime) ? `${sTime} – ${eTime}` : sTime;
+
+      if (!patientId && !rawTitle) {
+        showToast('請先配對病人檔案或輸入姓名');
+        return;
+      }
+      await runGenerateAttendanceSheetPdf_({
+        patientId: patientId,
+        fallbackDate: fallbackDate,
+        fallbackTime: fallbackTime,
+        fallbackClientName: rawTitle
+      });
+    }
+
+    async function generateAttendanceSheetForCurrentPatient() {
+      if (!currentPatientId) {
+        showToast('請先開啟一位病人檔案');
+        return;
+      }
+      await runGenerateAttendanceSheetPdf_({ patientId: currentPatientId });
+    }
+
+    async function runGenerateAttendanceSheetPdf_(params) {
+      setLoading(true, '正在生成 Attendance Sheet PDF...');
+      try {
+        const res = await apiPost(Object.assign({ action: 'generate_attendance_sheet_pdf' }, params));
+        setLoading(false);
+        showToast(`已生成 Attendance Sheet（共 ${res.sessionCount || 1} 節）`);
+        if (res.pdfBase64) {
+          openPdfFromBase64(res.pdfBase64, res.fileName || 'Attendance_Sheet.pdf', true);
+        } else if (res.url) {
+          window.open(res.url, '_blank');
+        }
+      } catch (err) {
+        setLoading(false);
+        showToast(err.message);
+      }
     }
 
     async function openAddNoteFromTimetableModal() {
