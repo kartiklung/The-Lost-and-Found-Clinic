@@ -711,6 +711,7 @@
                 <button onclick="switchDetailTab('appts')" id="tab-btn-appts" class="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-600 cursor-pointer">Appointments</button>
                 <button onclick="switchDetailTab('notes')" id="tab-btn-notes" class="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-600 cursor-pointer">Clinical Notes</button>
                 <button onclick="switchDetailTab('teledoc')" id="tab-btn-teledoc" class="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-600 cursor-pointer">Tele-Doctor</button>
+                <button onclick="switchDetailTab('attendance')" id="tab-btn-attendance" class="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-600 cursor-pointer">Attendance Sheet</button>
               </div>
               <div id="detail-tab-content" class="text-sm text-slate-600">Loading...</div>
             </div>
@@ -1477,6 +1478,82 @@
     </div>
   </div>
 
+  <!-- ================= Attendance Sheet 編輯預覽彈窗 ================= -->
+  <div id="modal-attendance-editor" class="fixed inset-0 bg-slate-900/55 hidden items-center justify-center p-3 sm:p-4 z-50">
+    <div class="bg-white rounded-2xl max-w-3xl w-full p-5 sm:p-6 max-h-[92vh] overflow-y-auto space-y-4 border border-sky-100 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div>
+          <h3 class="text-lg font-bold brand-text">📋 編輯及預覽 Attendance Sheet</h3>
+          <div class="text-xs text-slate-500 mt-0.5">確認或修改資料無誤後，再按底部按鈕儲存及生成 PDF 列印。</div>
+        </div>
+        <button type="button" onclick="closeAttendanceEditorModal()" class="text-slate-400 hover:text-slate-700 text-2xl leading-none cursor-pointer">&times;</button>
+      </div>
+
+      <form id="form-attendance-editor" onsubmit="submitAttendanceEditorModal(event)" class="space-y-4 text-sm">
+        <input type="hidden" id="att-ed-patient-id" value="" />
+        <input type="hidden" id="att-ed-diagnosis" value="" />
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">文件抬頭 (Heading)</label>
+          <input id="att-ed-heading" type="text" value="ATTENDANCE CERTIFICATE" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-bold brand-text tracking-wide" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Patient Name *</label>
+            <input id="att-ed-patient-name" type="text" required class="w-full px-3 py-2 border border-slate-300 rounded-xl font-semibold" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">HKID</label>
+            <input id="att-ed-hkid" type="text" placeholder="e.g. A123456(7)" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-mono uppercase" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Date of Issue *</label>
+            <input id="att-ed-issue-date" type="date" required class="w-full px-3 py-2 border border-slate-300 rounded-xl" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Practitioner</label>
+            <input id="att-ed-practitioner" type="text" value="Mr Tsz Yin Lung (PT102961)" class="w-full px-3 py-2 border border-slate-300 rounded-xl" />
+          </div>
+        </div>
+
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <label class="block text-xs font-semibold text-slate-600">證明內文及診斷 (Certificate Statement &amp; Diagnosis)</label>
+            <button type="button" onclick="resetAttendanceEditorIntroText()" class="px-2.5 py-1 bg-sky-50 hover:bg-sky-100 text-[#163a70] border border-sky-200 rounded-lg text-[11px] font-semibold cursor-pointer">🔄 重套用上方姓名/HKID</button>
+          </div>
+          <textarea id="att-ed-intro" rows="4" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs leading-relaxed"></textarea>
+        </div>
+
+        <div class="space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <label class="block text-xs font-bold brand-text">出席紀錄明細 (Sessions Table)</label>
+            <button type="button" onclick="addAttendanceEditorRow()" class="px-3 py-1 bg-sky-50 hover:bg-sky-100 text-[#0d6c87] border border-sky-200 rounded-lg text-xs font-bold cursor-pointer">+ 新增一行出席紀錄</button>
+          </div>
+          <div class="overflow-x-auto border border-slate-200 rounded-xl">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-slate-50 text-slate-600 border-b border-slate-200">
+                  <th class="py-2 px-2.5 w-10 text-center">#</th>
+                  <th class="py-2 px-2.5 w-48">Date（自動顯示星期）</th>
+                  <th class="py-2 px-2.5 w-28 text-center">AM / PM</th>
+                  <th class="py-2 px-2.5">Treatment / Service</th>
+                  <th class="py-2 px-2 w-10 text-center"></th>
+                </tr>
+              </thead>
+              <tbody id="att-ed-rows-tbody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap justify-end gap-2 pt-3 border-t border-slate-100">
+          <button type="button" onclick="closeAttendanceEditorModal()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 rounded-xl font-medium cursor-pointer">Cancel</button>
+          <button type="submit" class="px-5 py-2 brand-bg brand-bg-hover text-white rounded-xl font-semibold cursor-pointer shadow-xs">🖨️ 儲存並生成 PDF / 列印</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- ================= Body Chart 檢視彈窗 ================= -->
   <div id="modal-bc-viewer" class="fixed inset-0 bg-slate-900/70 hidden items-center justify-center p-4 z-50" onclick="if(event.target===this) closeBodyChartViewer()">
     <div class="bg-white rounded-2xl max-w-lg w-full p-4 space-y-3 shadow-2xl">
@@ -1703,6 +1780,7 @@
           else if (mid === 'modal-patient') closePatientModal();
           else if (mid === 'modal-pricing') closePricingConfigModal();
           else if (mid === 'modal-clinical-note') closeClinicalNoteModal();
+          else if (mid === 'modal-attendance-editor') closeAttendanceEditorModal();
         }
       });
 
@@ -2264,7 +2342,7 @@
     }
 
     function switchDetailTab(tab) {
-      ['teledoc', 'tx', 'appts', 'notes'].forEach(t => {
+      ['teledoc', 'tx', 'appts', 'notes', 'attendance'].forEach(t => {
         const btn = document.getElementById('tab-btn-' + t);
         if (t === tab) {
           btn.className = 'px-3 py-1.5 rounded-lg brand-bg text-white cursor-pointer';
@@ -2414,6 +2492,50 @@
             </div>
           `;
         }).join('');
+      } else if (tab === 'attendance') {
+        const docs = (d.documents || []).filter(doc => !doc.Doc_Type || doc.Doc_Type === 'Attendance Sheet');
+        const headerBar = `
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div class="text-xs text-slate-500">共 ${docs.length} 份已生成 Attendance Sheet</div>
+            <button type="button" onclick="generateAttendanceSheetForCurrentPatient()" class="px-3.5 py-1.5 bg-amber-500 hover:bg-amber-600 text-white rounded-xl text-xs font-semibold cursor-pointer shadow-xs">
+              + 新增 / 編輯 Attendance Sheet
+            </button>
+          </div>
+        `;
+        if (!docs.length) {
+          box.innerHTML = headerBar + '<div class="text-slate-400 py-6 text-center bg-slate-50 rounded-xl border border-dashed border-slate-200">暫未有 Attendance Sheet 紀錄，撳右上角建立第一份。</div>';
+          return;
+        }
+        box.innerHTML = headerBar + `
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs border-collapse">
+              <thead>
+                <tr class="border-b border-slate-200 text-slate-500">
+                  <th class="py-2 pr-3">Issued Date</th>
+                  <th class="py-2 pr-3">Doc ID</th>
+                  <th class="py-2 pr-3">Attendance Date(s)</th>
+                  <th class="py-2 pr-3">Diagnosis</th>
+                  <th class="py-2 text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                ${docs.map(doc => `
+                  <tr class="hover:bg-sky-50/40">
+                    <td class="py-2.5 pr-3 whitespace-nowrap">${escapeHtml(doc.Created_At || '-')}</td>
+                    <td class="py-2.5 pr-3 font-mono">${escapeHtml(doc.Doc_ID || '')}</td>
+                    <td class="py-2.5 pr-3 font-semibold brand-text">${escapeHtml(doc.Session_Dates || '-')}</td>
+                    <td class="py-2.5 pr-3 text-slate-600 max-w-xs truncate">${escapeHtml(doc.Diagnosis || '-')}</td>
+                    <td class="py-2.5 text-right space-x-2 whitespace-nowrap">
+                      <button type="button" onclick="openDocumentPdf('${escapeHtml(doc.Doc_ID)}', false)" class="brand-sky-text hover:underline font-semibold cursor-pointer">📄 開啟</button>
+                      <button type="button" onclick="openDocumentPdf('${escapeHtml(doc.Doc_ID)}', true)" class="text-emerald-700 hover:underline font-semibold cursor-pointer">🖨️ 列印</button>
+                      <button type="button" onclick="deleteDocumentRecord('${escapeHtml(doc.Doc_ID)}')" class="text-red-500 hover:underline font-semibold cursor-pointer">刪除</button>
+                    </td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        `;
       }
     }
 
@@ -3507,52 +3629,284 @@
       await openPatientDetail(patientId);
     }
 
+    let attEditorRows = [];
+
+    function detectAmPmFromHm_(hm) {
+      const s = String(hm || '').trim();
+      if (/^PM$/i.test(s)) return 'PM';
+      if (/^AM$/i.test(s)) return 'AM';
+      const m = s.match(/^(\d{1,2}):(\d{2})(?:\s*(AM|PM))?/i);
+      if (m) {
+        if (m[3]) return m[3].toUpperCase();
+        return Number(m[1]) >= 12 ? 'PM' : 'AM';
+      }
+      return 'AM';
+    }
+
+    function getWeekdayShort_(ymd) {
+      const m = String(ymd || '').trim().match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+      if (!m) return '';
+      const dt = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]), 12, 0, 0);
+      const w = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+      return `(${w[dt.getDay()]})`;
+    }
+
+    function buildDefaultAttendanceIntro_(pName, hkidVal, dxVal) {
+      let tplBody = 'This is to certify that {{patientName}} (HKID: {{hkid}}) has attended physiotherapy consultation and treatment sessions at The Lost and Found Clinic (悠也治療中心) on the date listed below.\n\nDiagnosis: {{diagnosis}}';
+      if (Array.isArray(cmsTemplates) && cmsTemplates.length) {
+        const found = cmsTemplates.find(t => t.Template_Key === 'attendance_sheet');
+        if (found && found.Body) {
+          tplBody = String(found.Body)
+            .replace(/on the dates listed below\./gi, 'on the date listed below.')
+            .replace(/\n?Practitioner\s*:.*$/gim, '')
+            .replace(/\n?Clinic Address\s*:.*$/gim, '')
+            .replace(/\n?Contact\s*:.*$/gim, '')
+            .trim();
+        }
+      }
+      return tplBody
+        .replace(/\{\{patientName\}\}/g, pName || '')
+        .replace(/\{\{hkid\}\}/g, hkidVal || '-')
+        .replace(/\{\{diagnosis\}\}/g, dxVal || '-');
+    }
+
+    function resetAttendanceEditorIntroText() {
+      const pName = document.getElementById('att-ed-patient-name').value.trim();
+      const hkidVal = document.getElementById('att-ed-hkid').value.trim() || '-';
+      const dxVal = document.getElementById('att-ed-diagnosis').value.trim() || '-';
+      document.getElementById('att-ed-intro').value = buildDefaultAttendanceIntro_(pName, hkidVal, dxVal);
+    }
+
+    function renderAttendanceEditorRows_() {
+      const tbody = document.getElementById('att-ed-rows-tbody');
+      if (!tbody) return;
+      tbody.innerHTML = attEditorRows.map((r, idx) => {
+        const wk = getWeekdayShort_(r.date);
+        return `
+          <tr>
+            <td class="py-2 px-2.5 text-center font-semibold text-slate-500">${idx + 1}</td>
+            <td class="py-2 px-2.5">
+              <div class="flex items-center gap-1.5">
+                <input type="date" value="${escapeHtml(r.date || '')}"
+                  onchange="attEditorRows[${idx}].date = this.value; renderAttendanceEditorRows_();"
+                  class="px-2 py-1.5 border border-slate-300 rounded-lg text-xs" />
+                <span class="text-[11px] font-bold text-[#0d6c87] whitespace-nowrap">${wk}</span>
+              </div>
+            </td>
+            <td class="py-2 px-2.5 text-center">
+              <select onchange="attEditorRows[${idx}].ampm = this.value;"
+                class="px-2.5 py-1.5 border border-slate-300 rounded-lg bg-white text-xs font-bold text-slate-700">
+                <option value="AM" ${r.ampm === 'AM' ? 'selected' : ''}>AM</option>
+                <option value="PM" ${r.ampm === 'PM' ? 'selected' : ''}>PM</option>
+              </select>
+            </td>
+            <td class="py-2 px-2.5">
+              <input type="text" value="${escapeHtml(r.service || '')}"
+                oninput="attEditorRows[${idx}].service = this.value;"
+                class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg text-xs" />
+            </td>
+            <td class="py-2 px-2 text-center">
+              ${attEditorRows.length > 1
+                ? `<button type="button" onclick="removeAttendanceEditorRow(${idx})" class="text-red-500 hover:bg-red-50 rounded px-1.5 py-1 font-bold cursor-pointer" title="刪除此行">✕</button>`
+                : ''}
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function addAttendanceEditorRow() {
+      attEditorRows.push({
+        date: fmtHKDate(new Date()),
+        ampm: 'AM',
+        service: 'Physiotherapy consultation and treatment'
+      });
+      renderAttendanceEditorRows_();
+    }
+
+    function removeAttendanceEditorRow(idx) {
+      if (attEditorRows.length <= 1) return;
+      attEditorRows.splice(idx, 1);
+      renderAttendanceEditorRows_();
+    }
+
+    async function openAttendanceEditorModal_(opts) {
+      const o = opts || {};
+      const patient = o.patient || null;
+      const patientId = (patient && patient.Patient_ID) || o.patientId || '';
+      const titlePrefix = (patient && patient.Title) ? (patient.Title + ' ') : '';
+      const coreName = patient ? formatPatientDisplayName(patient) : (o.fallbackClientName || '');
+      const fullPatientName = `${titlePrefix}${coreName}`.trim();
+      const dx = (patient && (patient.Medical_Notes || patient.Injury_Location)) || o.diagnosis || '-';
+
+      let fullHkid = '';
+      if (patientId) {
+        if (currentPatientId === patientId && hkidRevealed) {
+          fullHkid = document.getElementById('det-hkid').textContent.trim();
+        } else {
+          setLoading(true, '載入病人資料...');
+          try {
+            const hRes = await apiPost({ action: 'reveal_hkid', patientId: patientId });
+            if (hRes && hRes.hkid) fullHkid = hRes.hkid;
+          } catch (e) {}
+          setLoading(false);
+        }
+      }
+      if (!fullHkid && patient && patient.HKID_Masked && !patient.HKID_Masked.includes('*')) {
+        fullHkid = patient.HKID_Masked;
+      }
+
+      document.getElementById('att-ed-patient-id').value = patientId;
+      document.getElementById('att-ed-diagnosis').value = dx;
+      document.getElementById('att-ed-heading').value = 'ATTENDANCE CERTIFICATE';
+      document.getElementById('att-ed-patient-name').value = fullPatientName;
+      document.getElementById('att-ed-hkid').value = fullHkid || '-';
+      document.getElementById('att-ed-issue-date').value = fmtHKDate(new Date());
+      document.getElementById('att-ed-practitioner').value = 'Mr Tsz Yin Lung (PT102961)';
+      document.getElementById('att-ed-intro').value = buildDefaultAttendanceIntro_(fullPatientName, fullHkid || '-', dx);
+
+      if (Array.isArray(o.rows) && o.rows.length) {
+        attEditorRows = o.rows.map(r => ({
+          date: r.date || fmtHKDate(new Date()),
+          ampm: detectAmPmFromHm_(r.ampm || r.startTime || ''),
+          service: r.service || 'Physiotherapy consultation and treatment'
+        }));
+      } else {
+        attEditorRows = [{
+          date: o.date || fmtHKDate(new Date()),
+          ampm: detectAmPmFromHm_(o.startTime || ''),
+          service: 'Physiotherapy consultation and treatment'
+        }];
+      }
+      renderAttendanceEditorRows_();
+
+      document.getElementById('modal-attendance-editor').classList.remove('hidden');
+      document.getElementById('modal-attendance-editor').classList.add('flex');
+    }
+
+    function closeAttendanceEditorModal() {
+      document.getElementById('modal-attendance-editor').classList.add('hidden');
+      document.getElementById('modal-attendance-editor').classList.remove('flex');
+    }
+
     async function generateAttendanceSheetFromTimetableModal() {
       const evId = document.getElementById('tt-ev-id').value.trim();
       const source = document.getElementById('tt-ev-orig-source').value || 'main';
       const item = ttItems.find(it => it.source === source && it.eventId === evId);
       const matched = selectedTtPatient || (item ? resolvePatientForTimetableItem_(item) : null);
-      const patientId = matched && matched.Patient_ID ? matched.Patient_ID : '';
       const rawTitle = document.getElementById('tt-ev-title').value.trim().replace(/^(?:✅|✓|\s)+/g, '').trim();
-      const fallbackDate = document.getElementById('tt-ev-date').value || (item && item.date) || '';
+      const dateStr = document.getElementById('tt-ev-date').value || (item && item.date) || fmtHKDate(new Date());
       const sTime = document.getElementById('tt-ev-start').value || (item && item.startTime) || '';
-      const eTime = document.getElementById('tt-ev-end').value || (item && item.endTime) || '';
-      const fallbackTime = (sTime && eTime) ? `${sTime} – ${eTime}` : sTime;
 
-      if (!patientId && !rawTitle) {
+      if (!matched && !rawTitle) {
         showToast('請先配對病人檔案或輸入姓名');
         return;
       }
-      await runGenerateAttendanceSheetPdf_({
-        patientId: patientId,
-        fallbackDate: fallbackDate,
-        fallbackTime: fallbackTime,
-        fallbackClientName: rawTitle
+      await openAttendanceEditorModal_({
+        patient: matched,
+        fallbackClientName: rawTitle,
+        date: dateStr,
+        startTime: sTime
       });
     }
 
     async function generateAttendanceSheetForCurrentPatient() {
-      if (!currentPatientId) {
+      if (!currentPatientId || !currentPatientDetail) {
         showToast('請先開啟一位病人檔案');
         return;
       }
-      await runGenerateAttendanceSheetPdf_({ patientId: currentPatientId });
+      const p = currentPatientDetail.patient;
+      let defaultDate = fmtHKDate(new Date());
+      let defaultAmPm = 'AM';
+      if (Array.isArray(currentPatientDetail.transactions) && currentPatientDetail.transactions.length) {
+        defaultDate = currentPatientDetail.transactions[0].Date || defaultDate;
+      }
+      await openAttendanceEditorModal_({
+        patient: p,
+        date: defaultDate,
+        startTime: defaultAmPm
+      });
     }
 
-    async function runGenerateAttendanceSheetPdf_(params) {
+    async function submitAttendanceEditorModal(e) {
+      e.preventDefault();
+      const patientId = document.getElementById('att-ed-patient-id').value.trim();
+      const heading = document.getElementById('att-ed-heading').value.trim() || 'ATTENDANCE CERTIFICATE';
+      const patientName = document.getElementById('att-ed-patient-name').value.trim();
+      const hkid = document.getElementById('att-ed-hkid').value.trim();
+      const issueDate = document.getElementById('att-ed-issue-date').value;
+      const practitioner = document.getElementById('att-ed-practitioner').value.trim();
+      const introText = document.getElementById('att-ed-intro').value;
+      const diagnosis = document.getElementById('att-ed-diagnosis').value.trim();
+
+      if (!patientName) {
+        showToast('請輸入 Patient Name');
+        return;
+      }
+
       setLoading(true, '正在生成 Attendance Sheet PDF...');
       try {
-        const res = await apiPost(Object.assign({ action: 'generate_attendance_sheet_pdf' }, params));
+        const res = await apiPost({
+          action: 'generate_attendance_sheet_pdf',
+          data: {
+            patientId: patientId,
+            heading: heading,
+            patientName: patientName,
+            hkid: hkid,
+            issueDate: issueDate,
+            practitioner: practitioner,
+            introText: introText,
+            diagnosis: diagnosis,
+            rows: attEditorRows
+          }
+        });
+        closeAttendanceEditorModal();
         setLoading(false);
-        showToast(`已生成 Attendance Sheet（共 ${res.sessionCount || 1} 節）`);
+        showToast('已生成 Attendance Sheet 並存檔');
         if (res.pdfBase64) {
           openPdfFromBase64(res.pdfBase64, res.fileName || 'Attendance_Sheet.pdf', true);
+        } else if (res.url) {
+          window.open(res.url, '_blank');
+        }
+        if (currentPatientId && patientId === currentPatientId) {
+          openPatientDetail(currentPatientId).then(() => switchDetailTab('attendance')).catch(() => {});
+        }
+      } catch (err) {
+        setLoading(false);
+        showToast(err.message);
+      }
+    }
+
+    async function openDocumentPdf(docId, autoPrint) {
+      setLoading(true, '正在讀取 PDF...');
+      try {
+        const res = await apiPost({ action: 'get_document_pdf', docId });
+        setLoading(false);
+        if (res.pdfBase64) {
+          openPdfFromBase64(res.pdfBase64, res.fileName || 'Attendance_Sheet.pdf', Boolean(autoPrint));
         } else if (res.url) {
           window.open(res.url, '_blank');
         }
       } catch (err) {
         setLoading(false);
         showToast(err.message);
+      }
+    }
+
+    async function deleteDocumentRecord(docId) {
+      if (!confirm('確定要刪除此份 Attendance Sheet 紀錄及 Drive 檔案嗎？')) return;
+      setLoading(true, '正在刪除紀錄...');
+      try {
+        await apiPost({ action: 'delete_document', docId });
+        showToast('已刪除 Attendance Sheet 紀錄');
+        if (currentPatientId) {
+          await openPatientDetail(currentPatientId);
+          switchDetailTab('attendance');
+        }
+      } catch (err) {
+        showToast(err.message);
+      } finally {
+        setLoading(false);
       }
     }
 
