@@ -1287,11 +1287,20 @@
           </div>
         </div>
         <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2.5">
-          <div class="text-xs font-bold text-slate-700">Extra 收客錢（額外收費項目）</div>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="text-xs font-bold text-slate-700">Extra 收客錢（額外收費項目）</div>
+            <div class="flex flex-wrap gap-1">
+              <button type="button" onclick="pickExtraTapePreset('White Rigid Tape')" class="px-2 py-0.5 bg-white hover:bg-sky-50 text-slate-700 border border-slate-300 rounded-lg text-[11px] font-semibold cursor-pointer">White Rigid Tape</button>
+              <button type="button" onclick="pickExtraTapePreset('KT Tape')" class="px-2 py-0.5 bg-white hover:bg-sky-50 text-slate-700 border border-slate-300 rounded-lg text-[11px] font-semibold cursor-pointer">KT Tape</button>
+              <button type="button" onclick="pickExtraTapePreset('細 Lite EAB')" class="px-2 py-0.5 bg-white hover:bg-sky-50 text-slate-700 border border-slate-300 rounded-lg text-[11px] font-semibold cursor-pointer">細 Lite EAB</button>
+              <button type="button" onclick="pickExtraTapePreset('中 Lite EAB')" class="px-2 py-0.5 bg-white hover:bg-sky-50 text-slate-700 border border-slate-300 rounded-lg text-[11px] font-semibold cursor-pointer">中 Lite EAB</button>
+              <button type="button" onclick="pickExtraTapePreset('大 Lite EAB')" class="px-2 py-0.5 bg-white hover:bg-sky-50 text-slate-700 border border-slate-300 rounded-lg text-[11px] font-semibold cursor-pointer">大 Lite EAB</button>
+            </div>
+          </div>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
             <div class="sm:col-span-2">
               <label class="block text-[11px] font-medium text-slate-600 mb-1">額外項目名稱 / 備註</label>
-              <input id="tx-extra-notes" type="text" placeholder="例如：膠布 / 護具 / 額外治療" oninput="recalcTxPreview()" class="w-full px-3 py-1.5 border border-slate-300 rounded-xl bg-white text-xs" />
+              <input id="tx-extra-notes" type="text" placeholder="點選上方 Tape 或輸入名稱，例如：KT Tape" oninput="recalcTxPreview()" class="w-full px-3 py-1.5 border border-slate-300 rounded-xl bg-white text-xs" />
             </div>
             <div>
               <label class="block text-[11px] font-medium text-slate-600 mb-1">Extra 金額 ($)</label>
@@ -3674,6 +3683,9 @@
         closeTimetableModal();
         showToast(res.message || '已儲存預約');
         await loadTimetable();
+        if (!evId && !document.getElementById('rep-view-schedule').classList.contains('hidden')) {
+          loadMonthlyScheduleReport();
+        }
       } catch (err) {
         showToast(err.message);
       } finally {
@@ -4176,6 +4188,22 @@
       recalcTxPreview();
     }
 
+    function pickExtraTapePreset(tapeName) {
+      const inp = document.getElementById('tx-extra-notes');
+      if (!inp) return;
+      const cur = inp.value.trim();
+      const parts = cur ? cur.split(',').map(s => s.trim()).filter(Boolean) : [];
+      if (parts.includes(tapeName)) {
+        const next = parts.filter(s => s !== tapeName);
+        inp.value = next.join(', ');
+      } else {
+        parts.push(tapeName);
+        inp.value = parts.join(', ');
+      }
+      txManualPriceMode = false;
+      recalcTxPreview();
+    }
+
     function onPatientPriceManualChange() {
       txManualPriceMode = true;
       recalcTxPreview();
@@ -4576,6 +4604,9 @@
         const res = await apiPost({ action: 'create_timetable_event', data: payloadData });
         showToast(res.message || `已 Paste 至 ${slot.date} ${slot.startHm}–${slot.endHm}`);
         await loadTimetable();
+        if (!document.getElementById('rep-view-schedule').classList.contains('hidden')) {
+          loadMonthlyScheduleReport();
+        }
       } catch (err) {
         showToast(err.message);
       } finally {
