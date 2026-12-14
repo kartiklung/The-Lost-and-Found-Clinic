@@ -1695,6 +1695,20 @@
         if (ttDd && ttInp && !ttInp.contains(e.target) && !ttDd.contains(e.target)) {
           ttDd.classList.add('hidden');
         }
+
+        if (_modalMouseDownTarget === e.target && e.target && e.target.id) {
+          const mid = e.target.id;
+          if (mid === 'modal-tt-event') closeTimetableModal();
+          else if (mid === 'modal-tx') closeTxModal();
+          else if (mid === 'modal-patient') closePatientModal();
+          else if (mid === 'modal-pricing') closePricingConfigModal();
+          else if (mid === 'modal-clinical-note') closeClinicalNoteModal();
+        }
+      });
+
+      let _modalMouseDownTarget = null;
+      document.addEventListener('mousedown', (e) => {
+        _modalMouseDownTarget = e.target;
       });
 
       if (!getToken()) {
