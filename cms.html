@@ -1095,7 +1095,10 @@
           <!-- 左欄：搜尋病人、Calendar、Date、Title / Client Name、Phone (WhatsApp 超連結) -->
           <div class="md:col-span-7 space-y-2.5">
             <div id="tt-quick-patient-wrap">
-              <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">搜尋現有病人（名稱／電話／編號）</label>
+              <div class="flex items-center justify-between mb-0.5">
+                <label class="block text-[11px] font-semibold text-slate-600">搜尋現有病人（名稱／電話／編號）</label>
+                <button type="button" id="tt-patient-file-link" onclick="openMatchedTtPatientFile_()" class="hidden text-[11px] font-bold text-[#0d6c87] hover:text-[#009fe3] underline cursor-pointer"></button>
+              </div>
               <div class="relative">
                 <input id="tt-patient-search" type="text" placeholder="輸入姓名、電話或 P0001..."
                   oninput="handleTtPatientSearchInput()"
@@ -1103,10 +1106,7 @@
                   class="w-full px-3 py-1.5 border border-slate-300 rounded-xl text-xs" />
                 <div id="tt-patient-dropdown" class="hidden absolute left-0 right-0 mt-1 bg-white border border-sky-200 rounded-xl shadow-xl z-50 max-h-48 overflow-y-auto"></div>
               </div>
-              <div id="tt-selected-patient-card" class="hidden mt-1.5 px-2.5 py-1.5 bg-sky-50 border border-sky-200 rounded-xl text-[11px] text-slate-700 flex items-center justify-between gap-2">
-                <div id="tt-selected-patient-info" class="leading-snug truncate"></div>
-                <button type="button" onclick="clearTtSelectedPatient()" class="text-slate-400 hover:text-slate-700 font-bold px-1 cursor-pointer shrink-0">✕</button>
-              </div>
+
             </div>
 
             <div class="grid grid-cols-2 gap-2">
@@ -3157,12 +3157,28 @@
       }
     }
 
+    function syncTtPatientLink_() {
+      const linkBtn = document.getElementById('tt-patient-file-link');
+      if (!linkBtn) return;
+      if (selectedTtPatient && selectedTtPatient.Patient_ID) {
+        linkBtn.textContent = `👤 ${formatPatientDisplayName(selectedTtPatient)} (${selectedTtPatient.Patient_ID}) →`;
+        linkBtn.classList.remove('hidden');
+      } else {
+        linkBtn.textContent = '';
+        linkBtn.classList.add('hidden');
+      }
+    }
+
+    async function openMatchedTtPatientFile_() {
+      if (!selectedTtPatient || !selectedTtPatient.Patient_ID) return;
+      const pid = selectedTtPatient.Patient_ID;
+      closeTimetableModal();
+      await jumpToPatientFileFromTimetable(pid);
+    }
+
     function clearTtSelectedPatient() {
       selectedTtPatient = null;
-      const card = document.getElementById('tt-selected-patient-card');
-      const info = document.getElementById('tt-selected-patient-info');
-      if (card) card.classList.add('hidden');
-      if (info) info.innerHTML = '';
+      syncTtPatientLink_();
       updateTtWhatsappLink_();
     }
 
@@ -3177,20 +3193,7 @@
       document.getElementById('tt-ev-email').value = p.Email || '';
       document.getElementById('tt-patient-search').value = `${dispName} (${p.Patient_ID})`;
       document.getElementById('tt-patient-dropdown').classList.add('hidden');
-      const card = document.getElementById('tt-selected-patient-card');
-      const info = document.getElementById('tt-selected-patient-info');
-      if (card && info) {
-        const parts = [
-          `<strong>${escapeHtml(dispName)}</strong> (${escapeHtml(p.Patient_ID)})`,
-          p.Preferred_Name ? `慣稱：${escapeHtml(p.Preferred_Name)}` : '',
-          p.Phone_WhatsApp ? `電話：${escapeHtml(p.Phone_WhatsApp)}` : '',
-          p.HKID_Masked ? `HKID：${escapeHtml(p.HKID_Masked)}` : '',
-          p.Injury_Location ? `傷患：${escapeHtml(p.Injury_Location)}` : '',
-          p.Medical_Notes ? `Dx/備註：${escapeHtml(p.Medical_Notes)}` : ''
-        ].filter(Boolean);
-        info.innerHTML = parts.join(' · ');
-        card.classList.remove('hidden');
-      }
+      syncTtPatientLink_();
     }
 
     function handleTtPatientSearchInput() {
@@ -3424,18 +3427,15 @@
       document.getElementById('tt-patient-search').value = '';
       clearTtSelectedPatient();
 
-      if (item.patientId) {
-        const matched = currentPatients.find(p => p.Patient_ID === item.patientId);
-        if (matched) {
-          selectedTtPatient = matched;
-          document.getElementById('tt-patient-search').value = `${formatPatientDisplayName(matched)} (${matched.Patient_ID})`;
-          const card = document.getElementById('tt-selected-patient-card');
-          const info = document.getElementById('tt-selected-patient-info');
-          if (card && info) {
-            info.innerHTML = `<span class="font-bold brand-text">${escapeHtml(formatPatientDisplayName(matched))} (${escapeHtml(matched.Patient_ID)})</span>`;
-            card.classList.remove('hidden');
-          }
-        }
+      const autoMatched = item.patientId
+        ? currentPatients.find(p => p.Patient_ID === item.patientId)
+        : resolvePatientForTimetableItem_(item);
+      if (autoMatched) {
+        selectedTtPatient = autoMatched;
+        document.getElementById('tt-patient-search').value = `${formatPatientDisplayName(autoMatched)} (${autoMatched.Patient_ID})`;
+        syncTtPatientLink_();
+      } else {
+        syncTtPatientLink_();
       }
 
       const hasEx = Boolean(item.hasExercise);
