@@ -599,7 +599,7 @@
                   <span>Eddie Exercise</span>
                 </label>
                 <div class="pt-2 border-t border-slate-100 text-[10px] text-slate-400 leading-relaxed">
-                  💡 空白位按住往下拉可拉出預約時長（單按預設1小時）；鬆手後可拖拉移位或拉底邊調時長。
+                  💡 空白位單按（預設1小時）或按住往下拉出時長，一鬆手即直接彈出視窗填寫預約資料。
                 </div>
               </div>
             </aside>
@@ -2992,6 +2992,13 @@
         // 單按一下無拉動：預設 1 小時
         ttDraftEvent.endTime = minsToHm_(sel.anchorMins + 60);
         ttDraftEvent.durationMins = 60;
+      }
+      if (ttDraftEvent) {
+        const d = ttDraftEvent;
+        ttDraftEvent = null;
+        renderTimetableGrid_();
+        openCreateTimetableModal(d.date, d.startTime, d.endTime);
+        return;
       }
       renderTimetableGrid_();
     });
