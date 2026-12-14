@@ -680,7 +680,6 @@
                 <button onclick="generateAttendanceSheetForCurrentPatient()" class="px-3.5 py-2 bg-amber-50 text-amber-900 border border-amber-300 hover:bg-amber-100 rounded-xl text-xs font-semibold transition cursor-pointer">📋 Attendance Sheet</button>
                 <button onclick="generatePrefillLink()" class="px-3.5 py-2 bg-teal-50 text-teal-800 border border-teal-200 hover:bg-teal-100 rounded-xl text-xs font-semibold transition cursor-pointer">🔗 Copy 舊客預填視像醫生連結</button>
                 <button onclick="openEditPatientModal()" class="px-4 py-2 bg-white border border-slate-300 hover:bg-slate-50 rounded-xl text-xs font-semibold text-slate-700 transition cursor-pointer">Edit Profile</button>
-                <button onclick="openFollowupSessionForCurrentPatient()" class="px-4 py-2 bg-sky-50 text-[#163a70] border border-sky-300 hover:bg-sky-100 rounded-xl text-xs font-semibold transition cursor-pointer">📅 + Follow-up Session</button>
                 <button onclick="openTxModalForCurrentPatient()" class="px-4 py-2 brand-sky-bg text-white rounded-xl text-xs font-semibold transition cursor-pointer">+ Record Payment</button>
               </div>
             </div>
@@ -1205,8 +1204,9 @@
         </div>
 
         <div class="flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t border-slate-100">
-          <!-- 左側：Arrive + 付款 / Attendance Sheet / Notes -->
+          <!-- 左側：+ Follow-up / Arrive + 付款 / Attendance Sheet / Notes -->
           <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" id="tt-btn-followup" onclick="scheduleFollowupFromTimetableModal()" class="hidden px-3 py-1.5 bg-sky-50 hover:bg-sky-100 text-[#163a70] border border-sky-300 rounded-xl text-xs font-bold cursor-pointer">📅 + Follow-up</button>
             <button type="button" id="tt-btn-arrive-pay" onclick="arriveAndOpenPaymentFromModal()" class="hidden px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold cursor-pointer shadow-xs">💳 Arrive + 付款</button>
             <button type="button" id="tt-btn-attendance" data-base-label="📋 Attendance Sheet" onclick="generateAttendanceSheetFromTimetableModal()" class="hidden px-3 py-1.5 bg-amber-500 hover:bg-amber-600 text-white rounded-xl text-xs font-bold cursor-pointer shadow-xs">📋 Attendance Sheet</button>
             <button type="button" id="tt-btn-add-note" data-base-label="📝 Notes" onclick="openAddNoteFromTimetableModal()" class="hidden px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold cursor-pointer shadow-xs">📝 Notes</button>
@@ -1595,6 +1595,13 @@
     </div>
   </div>
 
+  <!-- ================= Appointment 右鍵選單 (Copy) ================= -->
+  <div id="tt-context-menu" class="fixed hidden bg-white border border-slate-200 rounded-xl shadow-xl py-1.5 z-[120] min-w-[155px] text-xs font-semibold text-slate-700">
+    <button type="button" id="tt-ctx-copy-btn" onclick="copyContextTimetableEvent()"
+      class="w-full px-3.5 py-2 text-left hover:bg-sky-50 hover:text-[#163a70] flex items-center gap-2 cursor-pointer">
+      <span>📋</span><span>Copy</span>
+    </button>
+  </div>
   <script>
     const CMS_API_URL = 'https://script.google.com/macros/s/AKfycbze3JTi661N90oVWml2tFFItPZcdIG0ZX7BUbQrE_aEmLfaNAADuICE0tow1KvZHSTN/exec';
     const DOCTOR_PAYMENT_QR_URL = 'https://kartiklung.github.io/The-Lost-and-Found-Clinic/Doctor%20Payment.jpeg';
@@ -1808,6 +1815,10 @@
         const ttDd = document.getElementById('tt-patient-dropdown');
         if (ttDd && ttInp && !ttInp.contains(e.target) && !ttDd.contains(e.target)) {
           ttDd.classList.add('hidden');
+        }
+        const ctxMenu = document.getElementById('tt-context-menu');
+        if (ctxMenu && !ctxMenu.classList.contains('hidden') && !ctxMenu.contains(e.target)) {
+          hideTtContextMenu_();
         }
 
         if (_modalMouseDownTarget === e.target && e.target && e.target.id) {
@@ -2301,17 +2312,22 @@
         document.getElementById('det-name').textContent = `${titlePrefix}${en || zh || p.Patient_ID}`;
         document.getElementById('det-name-sub').textContent = (en && zh) ? `中文姓名：${zh}` : '';
 
-        const phoneClean = String(p.Phone_WhatsApp || '').replace(/\D/g, '');
+        const phoneRaw = String(p.Phone_WhatsApp || '').trim();
+        const phoneClean = phoneRaw.replace(/\D/g, '');
         const waPhone = phoneClean.startsWith('852') ? phoneClean : (phoneClean ? '852' + phoneClean : '');
-        const waBtn = waPhone
-          ? `<a href="https://wa.me/${waPhone}" target="_blank" class="inline-flex items-center gap-1 px-2.5 py-0.5 bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 rounded-full text-xs font-semibold">💬 WhatsApp</a>`
+        const phoneLinkHtml = phoneRaw
+          ? (waPhone
+            ? `<a href="https://wa.me/${waPhone}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-emerald-700 hover:text-emerald-800 font-bold underline decoration-emerald-400">💬 ${escapeHtml(phoneRaw)}</a>`
+            : `<span>${escapeHtml(phoneRaw)}</span>`)
           : '';
         const prefText = p.Preferred_Name ? ` · 慣稱：${escapeHtml(p.Preferred_Name)}` : '';
+        const emailText = p.Email ? ` · ${escapeHtml(p.Email)}` : '';
         document.getElementById('det-sub').innerHTML =
-          `<span>${escapeHtml(p.Phone_WhatsApp || '')} · ${escapeHtml(p.Email || '')}${prefText}</span>${waBtn}`;
+          `<span class="inline-flex flex-wrap items-center gap-1.5">${phoneLinkHtml}${emailText}${prefText}</span>`;
 
+        const dobOnlyStr = String(p.DOB || '').trim().slice(0, 10);
         const dobGenderParts = [];
-        if (p.DOB) dobGenderParts.push(`出生日期：${p.DOB}`);
+        if (dobOnlyStr) dobGenderParts.push(`出生日期：${dobOnlyStr}`);
         if (p.Gender) dobGenderParts.push(`性別：${p.Gender}`);
         document.getElementById('det-dob-gender').textContent = dobGenderParts.join(' | ');
         document.getElementById('det-hkid').textContent = p.HKID_Masked || '-';
@@ -2978,6 +2994,7 @@
           bodyHtml += `<div draggable="true"
             style="top:${topPx}px;height:${heightPx}px;left:${leftCss};width:${widthCss};background-color:${bg};color:#ffffff;"
             class="tt-event-card"
+            oncontextmenu="onTtEventContextMenu(event, '${escapeHtml(ev.source)}','${encId}')"
             title="${escapeHtml(ev.title)} (${escapeHtml(ev.startTime)}–${escapeHtml(ev.endTime)})"
             ondragstart="onTtEventDragStart(event, '${escapeHtml(ev.source)}','${encId}')"
             ondragend="onTtEventDragEnd(event)"
@@ -3405,6 +3422,8 @@
       document.getElementById('tt-notify-client').checked = false;
       document.getElementById('tt-paid-summary-box').classList.add('hidden');
       document.getElementById('tt-btn-delete').classList.add('hidden');
+      const fuBtnCreate = document.getElementById('tt-btn-followup');
+      if (fuBtnCreate) fuBtnCreate.classList.add('hidden');
       document.getElementById('tt-btn-attendance').classList.add('hidden');
       document.getElementById('tt-btn-add-note').classList.add('hidden');
       document.getElementById('tt-btn-arrive-pay').classList.add('hidden');
@@ -3477,6 +3496,10 @@
       document.getElementById('tt-btn-delete').classList.remove('hidden');
       const isPaidEvent = item.source === 'main' && /^(?:✅|✓)/.test(String(item.title || '').trim());
       const paidBox = document.getElementById('tt-paid-summary-box');
+      const fuBtn = document.getElementById('tt-btn-followup');
+      if (fuBtn) {
+        fuBtn.classList.toggle('hidden', item.source !== 'main');
+      }
       const attBtn = document.getElementById('tt-btn-attendance');
       if (attBtn) {
         attBtn.classList.toggle('hidden', item.source !== 'main');
@@ -4430,17 +4453,88 @@
       openTxModal({ patient: p });
     }
 
-    function openFollowupSessionForCurrentPatient() {
-      const p = currentPatientDetail && currentPatientDetail.patient ? currentPatientDetail.patient : null;
-      switchMainSection('timetable', { skipInitialLoad: true, skipHistory: true });
-      const todayStr = fmtHKDate(new Date());
-      const startHm = '10:00';
-      openCreateTimetableModal(todayStr, startHm, addMinutesToHm_(startHm, 60));
+    let _contextTtItem = null;
+
+    function hideTtContextMenu_() {
+      const menu = document.getElementById('tt-context-menu');
+      if (menu) menu.classList.add('hidden');
+      _contextTtItem = null;
+    }
+
+    function onTtEventContextMenu(e, source, encId) {
+      e.preventDefault();
+      e.stopPropagation();
+      const eventId = decodeURIComponent(encId);
+      const item = ttItems.find(it => it.source === source && it.eventId === eventId);
+      if (!item) return;
+      _contextTtItem = item;
+      const menu = document.getElementById('tt-context-menu');
+      if (!menu) return;
+      menu.classList.remove('hidden');
+      const menuW = menu.offsetWidth || 160;
+      const menuH = menu.offsetHeight || 44;
+      const left = Math.min(window.innerWidth - menuW - 8, Math.max(8, e.clientX));
+      const top = Math.min(window.innerHeight - menuH - 8, Math.max(8, e.clientY));
+      menu.style.left = left + 'px';
+      menu.style.top = top + 'px';
+    }
+
+    function copyContextTimetableEvent() {
+      const item = _contextTtItem;
+      hideTtContextMenu_();
+      if (!item) return;
+      const cleanTitle = cleanBookingCheckPrefix_(item.title || '');
+      const matched = resolvePatientForTimetableItem_(item);
+      const phone = item.phone || (matched && matched.Phone_WhatsApp) || '';
+      const lines = [
+        cleanTitle,
+        `${item.date} ${item.startTime}–${item.endTime}`,
+        phone ? `Phone: ${phone}` : ''
+      ].filter(Boolean);
+      const text = lines.join('
+');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast('已複製預約資料')).catch(() => fallbackCopyText_(text));
+      } else {
+        fallbackCopyText_(text);
+      }
+    }
+
+    function fallbackCopyText_(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.cssText = 'position:fixed;left:-9999px;top:-9999px;';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); showToast('已複製預約資料'); } catch (e) {}
+      ta.remove();
+    }
+
+    function scheduleFollowupFromTimetableModal() {
+      const evId = document.getElementById('tt-ev-id').value.trim();
+      const source = document.getElementById('tt-ev-orig-source').value || 'main';
+      const item = ttItems.find(it => it.source === source && it.eventId === evId);
+      const matched = selectedTtPatient || (item ? resolvePatientForTimetableItem_(item) : null);
+      const rawTitle = document.getElementById('tt-ev-title').value.trim().replace(/^(?:✅|✓|\s)+/g, '').trim();
+      const phoneVal = document.getElementById('tt-ev-phone').value.trim();
+      const emailVal = document.getElementById('tt-ev-email').value.trim();
+      const baseDate = document.getElementById('tt-ev-date').value || (item && item.date) || fmtHKDate(new Date());
+      const startHm = document.getElementById('tt-ev-start').value || (item && item.startTime) || '10:00';
+      const nextDate = addDaysYmd(baseDate, 7);
+
+      closeTimetableModal();
+      openCreateTimetableModal(nextDate, startHm, addMinutesToHm_(startHm, 60));
       document.getElementById('tt-ev-source').value = 'main';
       onTtSourceOrStartChange();
-      if (p) {
-        applyTtPatientSelection(p);
+      if (matched) {
+        applyTtPatientSelection(matched);
+      } else {
+        document.getElementById('tt-ev-title').value = rawTitle;
+        document.getElementById('tt-ev-phone').value = phoneVal;
+        updateTtWhatsappLink_();
+        document.getElementById('tt-ev-email').value = emailVal;
       }
+      showToast(`已帶入 Follow-up（預設下週 ${nextDate} ${startHm}），請確認或改期`);
     }
 
     function openTxModal(opts) {
