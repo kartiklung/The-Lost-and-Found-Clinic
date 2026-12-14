@@ -1222,14 +1222,14 @@
     </div>
   </div>
 
-  <!-- ================= 收費 / 編輯單據彈窗 ================= -->
-  <div id="modal-tx" class="fixed inset-0 bg-slate-900/50 hidden items-center justify-center p-4 z-50">
-    <div class="bg-white rounded-2xl max-w-xl w-full p-6 max-h-[92vh] overflow-y-auto space-y-4 border border-sky-100 shadow-2xl">
-      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-        <h3 id="modal-tx-title" class="text-lg font-bold brand-text">Record Payment</h3>
-        <button onclick="closeTxModal()" class="text-slate-400 hover:text-slate-700 text-xl cursor-pointer">&times;</button>
+  <!-- ================= 收費 / 編輯單據彈窗（一版過排位） ================= -->
+  <div id="modal-tx" class="fixed inset-0 bg-slate-900/50 hidden items-center justify-center p-2.5 sm:p-4 z-50">
+    <div class="bg-white rounded-2xl max-w-4xl w-full p-4 sm:p-5 max-h-[96vh] overflow-y-auto space-y-2.5 border border-sky-100 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+        <h3 id="modal-tx-title" class="text-base sm:text-lg font-bold brand-text">Record Payment</h3>
+        <button onclick="closeTxModal()" class="text-slate-400 hover:text-slate-700 text-xl leading-none cursor-pointer">&times;</button>
       </div>
-      <form id="form-tx" onsubmit="submitTransaction(event)" class="space-y-4 text-sm">
+      <form id="form-tx" onsubmit="submitTransaction(event)" class="space-y-2.5 text-xs">
         <input type="hidden" id="tx-mode" value="create" />
         <input type="hidden" id="tx-edit-id" value="" />
         <input type="hidden" id="tx-appt-date" value="" />
@@ -1237,108 +1237,116 @@
         <input type="hidden" id="tx-appt-end" value="" />
         <input type="hidden" id="tx-main-ev-id" value="" />
         <input type="hidden" id="tx-nap-ev-id" value="" />
-        <div id="tx-patient-search-wrap" class="bg-sky-50/70 border border-sky-200 rounded-xl p-3 space-y-2">
-          <div class="flex items-center justify-between">
-            <label class="text-xs font-bold brand-text">搜尋病人（輸入姓名、電話、HKID 或 P0001）*</label>
-            <span id="tx-patient-badge" class="text-[11px] font-semibold text-emerald-700"></span>
-          </div>
-          <div class="relative">
-            <input id="tx-patient-search" type="text" placeholder="打字搜尋病人，例如：陳大文 / 91234567 / P0001..."
-              oninput="handleTxPatientSearchInput()"
-              onfocus="renderTxPatientDropdown()"
-              class="w-full px-3 py-2 border border-slate-300 rounded-xl bg-white text-sm" />
-            <div id="tx-patient-dropdown" class="hidden absolute left-0 right-0 mt-1 bg-white border border-sky-200 rounded-xl shadow-xl z-50 max-h-56 overflow-y-auto"></div>
-          </div>
-          <input type="hidden" id="tx-patient-id" />
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">單據日期 (Receipt Date)</label>
-            <input id="tx-date" type="date" required class="w-full px-3 py-2 border border-slate-300 rounded-xl" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">診斷 / 病情摘要 (Dx)</label>
-            <input id="tx-dx" type="text" placeholder="例如：Right ankle sprain" class="w-full px-3 py-2 border border-slate-300 rounded-xl" />
-          </div>
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1.5">服務項目 (Service)</label>
-          <div id="tx-service-buttons" class="flex flex-wrap gap-2"></div>
-          <input type="hidden" id="tx-service-name" value="Physiotherapy consultation and treatment" />
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">原價 (Original Fee $)</label>
-            <input id="tx-orig-fee" type="number" step="1" min="0" value="900" oninput="onOrigFeeChange()" class="w-full px-3 py-2 border border-slate-300 rounded-xl bg-white text-sm font-semibold" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">折扣優惠 (Discount)</label>
-            <select id="tx-discount-select" onchange="onDiscountDropdownChange()" class="w-full px-3 py-2 border border-slate-300 rounded-xl bg-white text-sm"></select>
-            <input type="hidden" id="tx-discount-val" value="0" />
-            <input type="hidden" id="tx-discount-label" value="" />
-          </div>
-          <div class="sm:col-span-3 bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2">
-            <div class="flex items-center justify-between">
-              <label class="text-xs font-bold text-slate-700">付款方式及分拆金額 (Payment Method &amp; Split)</label>
-              <button type="button" onclick="addPaymentSplitRow()" class="px-2.5 py-1 bg-sky-100 hover:bg-sky-200 text-[#163a70] rounded-lg text-xs font-bold cursor-pointer">+ 分拆付款</button>
+        <input type="hidden" id="tx-service-name" value="Physiotherapy consultation and treatment" />
+        <input type="hidden" id="tx-discount-val" value="0" />
+        <input type="hidden" id="tx-discount-label" value="" />
+        <select id="tx-method" class="hidden"></select>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-start">
+          <!-- 左欄：病人、日期/Dx、服務、原價/折扣、付款方式 -->
+          <div class="lg:col-span-6 space-y-2">
+            <div id="tx-patient-search-wrap" class="bg-sky-50/70 border border-sky-200 rounded-xl p-2.5 space-y-1.5">
+              <div class="flex items-center justify-between">
+                <label class="text-[11px] font-bold brand-text">搜尋病人 *</label>
+                <span id="tx-patient-badge" class="text-[11px] font-semibold text-emerald-700"></span>
+              </div>
+              <div class="relative">
+                <input id="tx-patient-search" type="text" placeholder="姓名、電話、HKID 或 P0001..."
+                  oninput="handleTxPatientSearchInput()"
+                  onfocus="renderTxPatientDropdown()"
+                  class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg bg-white text-xs" />
+                <div id="tx-patient-dropdown" class="hidden absolute left-0 right-0 mt-1 bg-white border border-sky-200 rounded-xl shadow-xl z-50 max-h-44 overflow-y-auto"></div>
+              </div>
+              <input type="hidden" id="tx-patient-id" />
             </div>
-            <div id="tx-payment-splits-list" class="space-y-2"></div>
-            <select id="tx-method" class="hidden"></select>
-          </div>
-        </div>
-        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2.5">
-          <div class="flex items-center justify-between">
-            <div class="text-xs font-bold text-slate-700">Extra 收客錢（Tape / 額外收費項目）</div>
-            <span id="tx-tape-subtotal-badge" class="text-[11px] font-semibold text-[#0d6c87]"></span>
-          </div>
-          <div id="tx-extra-tapes-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-1.5"></div>
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1 border-t border-slate-200/80">
-            <div class="sm:col-span-2">
-              <label class="block text-[11px] font-medium text-slate-600 mb-1">額外項目明細 / 備註（自動填入或手動補充）</label>
-              <input id="tx-extra-notes" type="text" placeholder="例如：White Rigid Tape x1" oninput="recalcTxPreview()" class="w-full px-3 py-1.5 border border-slate-300 rounded-xl bg-white text-xs" />
+
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">單據日期</label>
+                <input id="tx-date" type="date" required class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg text-xs" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">診斷 (Dx)</label>
+                <input id="tx-dx" type="text" placeholder="例如：Right ankle sprain" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg text-xs" />
+              </div>
             </div>
-            <div>
-              <label class="block text-[11px] font-medium text-slate-600 mb-1">Extra 總金額 ($)</label>
-              <input id="tx-extra-amount" type="number" step="1" min="0" value="0" oninput="onExtraAmountChange()" class="w-full px-3 py-1.5 border border-slate-300 rounded-xl bg-white text-xs font-bold brand-text" />
+
+            <div class="flex items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5">
+              <span class="text-[11px] font-semibold text-slate-600">服務：</span>
+              <div id="tx-service-buttons" class="flex flex-wrap gap-1.5"></div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">原價 ($)</label>
+                <input id="tx-orig-fee" type="number" step="1" min="0" value="900" oninput="onOrigFeeChange()" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg bg-white text-xs font-semibold" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">折扣優惠</label>
+                <select id="tx-discount-select" onchange="onDiscountDropdownChange()" class="w-full px-2 py-1.5 border border-slate-300 rounded-lg bg-white text-xs"></select>
+              </div>
+            </div>
+
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 space-y-1.5">
+              <div class="flex items-center justify-between">
+                <label class="text-[11px] font-bold text-slate-700">付款方式及分拆</label>
+                <button type="button" onclick="addPaymentSplitRow()" class="px-2 py-0.5 bg-sky-100 hover:bg-sky-200 text-[#163a70] rounded-md text-[11px] font-bold cursor-pointer">+ 分拆</button>
+              </div>
+              <div id="tx-payment-splits-list" class="space-y-1.5"></div>
             </div>
           </div>
-        </div>
-        <div class="grid grid-cols-3 gap-2 pt-1">
-          <button type="button" id="btn-toggle-ex" onclick="toggleTxFlag('ex')" class="opt-btn opt-btn-sky py-2 px-2 rounded-xl text-xs text-center cursor-pointer">
-            🏃‍♂️ 客付 Exercise (+$150)
-          </button>
-          <button type="button" id="btn-toggle-sw" onclick="toggleTxFlag('sw')" class="opt-btn opt-btn-sky py-2 px-2 rounded-xl text-xs text-center cursor-pointer">
-            ⚡ Shockwave (-$50)
-          </button>
-          <button type="button" id="btn-toggle-coach" onclick="toggleTxFlag('coach')" class="opt-btn opt-btn-sky py-2 px-2 rounded-xl text-xs text-center cursor-pointer">
-            🏋️ 教練費 (-$120)
-          </button>
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">客人實付總額 (Patient Price $)</label>
-            <input id="tx-patient-price" type="number" step="1" min="0" oninput="onPatientPriceManualChange()" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-bold brand-text" />
+
+          <!-- 右欄：Extra Tape 數量、旗標、實付總額及結算預覽 -->
+          <div class="lg:col-span-6 space-y-2">
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 space-y-1.5">
+              <div class="flex items-center justify-between">
+                <div class="text-[11px] font-bold text-slate-700">Extra 收客錢（Tape 數量）</div>
+                <span id="tx-tape-subtotal-badge" class="text-[11px] font-semibold text-[#0d6c87]"></span>
+              </div>
+              <div id="tx-extra-tapes-grid" class="grid grid-cols-2 gap-1"></div>
+              <div class="grid grid-cols-3 gap-2 pt-1 border-t border-slate-200/80">
+                <div class="col-span-2">
+                  <input id="tx-extra-notes" type="text" placeholder="Tape 明細或額外項目備註" oninput="recalcTxPreview()" class="w-full px-2 py-1 border border-slate-300 rounded-lg bg-white text-[11px]" />
+                </div>
+                <div>
+                  <input id="tx-extra-amount" type="number" step="1" min="0" value="0" oninput="onExtraAmountChange()" placeholder="Extra $" class="w-full px-2 py-1 border border-slate-300 rounded-lg bg-white text-[11px] font-bold brand-text" />
+                </div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-1.5">
+              <button type="button" id="btn-toggle-ex" onclick="toggleTxFlag('ex')" class="opt-btn opt-btn-sky py-1.5 px-1.5 rounded-lg text-[11px] text-center cursor-pointer">
+                🏃‍♂️ Ex (+$150)
+              </button>
+              <button type="button" id="btn-toggle-sw" onclick="toggleTxFlag('sw')" class="opt-btn opt-btn-sky py-1.5 px-1.5 rounded-lg text-[11px] text-center cursor-pointer">
+                ⚡ SW (-$50)
+              </button>
+              <button type="button" id="btn-toggle-coach" onclick="toggleTxFlag('coach')" class="opt-btn opt-btn-sky py-1.5 px-1.5 rounded-lg text-[11px] text-center cursor-pointer">
+                🏋️ 教練 (-$120)
+              </button>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <label class="text-[11px] font-bold text-slate-700 shrink-0">客人實付總額 ($)</label>
+              <input id="tx-patient-price" type="number" step="1" min="0" oninput="onPatientPriceManualChange()" class="flex-1 px-2.5 py-1.5 border border-slate-300 rounded-lg text-xs font-bold brand-text" />
+            </div>
+
+            <div class="bg-sky-50/70 border border-sky-200 rounded-xl p-2.5 text-[11px] space-y-1">
+              <div class="flex justify-between"><span>客人實收 (Net Fee)：</span><span id="prev-net" class="font-bold brand-text">$900</span></div>
+              <div class="flex justify-between"><span>NAP 租場費 (20%, 最低 $150)：</span><span id="prev-nap" class="font-semibold text-amber-700">$180</span></div>
+              <div class="flex justify-between"><span>SW / 教練 / 手續費 (<span id="prev-pm-rate">0%</span>)：</span><span><strong id="prev-sw">$0</strong> · <strong id="prev-coach" class="text-orange-700">$0</strong> · <strong id="prev-pm-fee" class="text-rose-600">$0</strong></span></div>
+              <div class="flex justify-between border-t border-sky-200 pt-1 text-xs"><span>診所淨袋 (Net Income)：</span><span id="prev-income" class="font-bold text-emerald-700">$720</span></div>
+            </div>
           </div>
-          <div class="flex flex-col justify-end">
-            <div class="text-[11px] text-slate-500">原價 − 折扣 + 客付 Exercise (+$150) + Extra 金額（亦可手動輸入實收）</div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
+          <input id="tx-notes" type="text" placeholder="備註 (Notes)..." class="flex-1 min-w-[180px] px-2.5 py-1.5 border border-slate-300 rounded-lg text-xs" />
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" onclick="closeTxModal()" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 rounded-xl font-medium cursor-pointer">Cancel</button>
+            <button type="submit" data-gen-pdf="0" class="px-3.5 py-1.5 bg-slate-700 hover:bg-slate-800 text-white rounded-xl font-semibold cursor-pointer">Save Only</button>
+            <button type="submit" data-gen-pdf="1" class="px-4 py-1.5 brand-bg brand-bg-hover text-white rounded-xl font-semibold cursor-pointer">Save &amp; PDF</button>
           </div>
-        </div>
-        <div class="bg-sky-50/70 border border-sky-200 rounded-xl p-3.5 text-xs space-y-1.5">
-          <div class="flex justify-between"><span>客人實收 (Net Fee)：</span><span id="prev-net" class="font-bold brand-text">$900</span></div>
-          <div class="flex justify-between"><span>NAP 租場費 (20%, 最低 $150)：</span><span id="prev-nap" class="font-semibold text-amber-700">$180</span></div>
-          <div class="flex justify-between"><span>Shockwave 成本：</span><span id="prev-sw" class="font-semibold text-slate-700">$0</span></div>
-          <div class="flex justify-between"><span>教練費：</span><span id="prev-coach" class="font-semibold text-orange-700">$0</span></div>
-          <div class="flex justify-between"><span>付款手續費 (<span id="prev-pm-rate">0%</span>)：</span><span id="prev-pm-fee" class="font-semibold text-rose-600">$0</span></div>
-          <div class="flex justify-between border-t border-sky-200 pt-1.5 text-sm"><span>診所淨袋 (Net Income)：</span><span id="prev-income" class="font-bold text-emerald-700">$720</span></div>
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">備註 (Notes)</label>
-          <input id="tx-notes" type="text" class="w-full px-3 py-2 border border-slate-300 rounded-xl" />
-        </div>
-        <div class="flex flex-wrap justify-end gap-2 pt-2">
-          <button type="button" onclick="closeTxModal()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 rounded-xl font-medium cursor-pointer">Cancel</button>
-          <button type="submit" data-gen-pdf="0" class="px-4 py-2 bg-slate-700 hover:bg-slate-800 text-white rounded-xl font-semibold cursor-pointer">Save Only</button>
-          <button type="submit" data-gen-pdf="1" class="px-5 py-2 brand-bg brand-bg-hover text-white rounded-xl font-semibold cursor-pointer">Save &amp; Generate PDF Receipt</button>
         </div>
       </form>
     </div>
@@ -4551,6 +4559,34 @@
     let _contextTtSlot = null;
     let _copiedTtBooking = null;
 
+    function saveCopiedBookingToStore_(obj) {
+      _copiedTtBooking = obj;
+      window.__TLFC_COPIED_BOOKING__ = obj;
+      try { sessionStorage.setItem('TLFC_COPIED_TT_BOOKING_V1', JSON.stringify(obj)); } catch (e) {}
+      try { localStorage.setItem('TLFC_COPIED_TT_BOOKING_V1', JSON.stringify(obj)); } catch (e) {}
+    }
+
+    function getCopiedTtBooking_() {
+      if (_copiedTtBooking && _copiedTtBooking.title) return _copiedTtBooking;
+      if (window.__TLFC_COPIED_BOOKING__ && window.__TLFC_COPIED_BOOKING__.title) {
+        _copiedTtBooking = window.__TLFC_COPIED_BOOKING__;
+        return _copiedTtBooking;
+      }
+      for (const store of [sessionStorage, localStorage]) {
+        try {
+          const raw = store.getItem('TLFC_COPIED_TT_BOOKING_V1');
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && parsed.title) {
+              _copiedTtBooking = parsed;
+              return _copiedTtBooking;
+            }
+          }
+        } catch (e) {}
+      }
+      return null;
+    }
+
     function hideTtContextMenu_() {
       const menu = document.getElementById('tt-context-menu');
       if (menu) menu.classList.add('hidden');
@@ -4566,11 +4602,11 @@
       const deleteBtn = document.getElementById('tt-ctx-delete-btn');
       const pasteLbl = document.getElementById('tt-ctx-paste-label');
       const isBlankSlot = !_contextTtItem && Boolean(_contextTtSlot);
+      const copiedObj = getCopiedTtBooking_();
 
       if (copyBtn) copyBtn.classList.toggle('hidden', !_contextTtItem);
       if (deleteBtn) deleteBtn.classList.toggle('hidden', !_contextTtItem);
       if (pasteBtn) {
-        const copiedObj = getCopiedTtBooking_();
         const canPaste = Boolean(copiedObj && _contextTtSlot && isBlankSlot);
         pasteBtn.classList.toggle('hidden', !canPaste);
         if (canPaste && pasteLbl) {
@@ -4578,7 +4614,7 @@
           pasteLbl.textContent = `Paste "${cleanName}" (${_contextTtSlot.startHm})`;
         }
       }
-      if (!_contextTtItem && !(getCopiedTtBooking_() && _contextTtSlot)) {
+      if (!_contextTtItem && !(copiedObj && _contextTtSlot)) {
         menu.classList.add('hidden');
         showToast('請先喺預約色塊按右鍵 Copy Appointment，再去空白位按右鍵 Paste');
         return;
@@ -4650,10 +4686,10 @@
 
     (function bindTimetableContextMenuCapture_() {
       document.addEventListener('contextmenu', function (e) {
-        const grid = document.getElementById('tt-grid-container');
-        if (!grid || !grid.contains(e.target)) return;
+        const sec = document.getElementById('section-timetable');
+        if (!sec || sec.classList.contains('hidden') || !sec.contains(e.target)) return;
         const evCard = e.target.closest('.tt-event-card');
-        if (evCard) return; // Handled by onTtEventContextMenu
+        if (evCard) return;
         e.preventDefault();
         e.stopPropagation();
 
@@ -4672,24 +4708,14 @@
             const relY = Math.max(0, e.clientY - rect.top);
             const rawMins = TT_START_HOUR * 60 + Math.floor(relY / (TT_ROW_HEIGHT / 4)) * 15;
             slotMins = Math.min(TT_END_HOUR * 60 - 15, Math.max(TT_START_HOUR * 60, rawMins));
+          } else {
+            const range = getTimetableRangeDates_();
+            ymd = (range && range.days && range.days[0]) || ttAnchorDate || fmtHKDate(new Date());
           }
         }
-        if (!ymd) return;
         onTtSlotContextMenu(e, ymd, slotMins);
       }, true);
     })();
-
-    function getCopiedTtBooking_() {
-      if (_copiedTtBooking) return _copiedTtBooking;
-      try {
-        const raw = sessionStorage.getItem('TLFC_COPIED_TT_BOOKING_V1');
-        if (raw) {
-          _copiedTtBooking = JSON.parse(raw);
-          return _copiedTtBooking;
-        }
-      } catch (e) {}
-      return null;
-    }
 
     function copyContextTimetableEvent() {
       const item = _contextTtItem;
@@ -4702,7 +4728,7 @@
       const durationMins = Math.max(15, (eh * 60 + em) - (sh * 60 + sm));
       const cleanNotes = String(item.description || '').replace(/\n?\[CMS_META\][\s\S]*$/g, '').trim();
 
-      _copiedTtBooking = {
+      const copiedObj = {
         source: item.source || 'main',
         title: cleanTitle,
         phone: item.phone || (matched && matched.Phone_WhatsApp) || '',
@@ -4711,7 +4737,7 @@
         notes: cleanNotes,
         durationMins: durationMins
       };
-      try { sessionStorage.setItem('TLFC_COPIED_TT_BOOKING_V1', JSON.stringify(_copiedTtBooking)); } catch (e) {}
+      saveCopiedBookingToStore_(copiedObj);
       showToast(`已 Copy「${cleanTitle}」，去其他日子／時間右鍵即可 Paste`);
     }
 
@@ -4719,7 +4745,10 @@
       const copied = getCopiedTtBooking_();
       const slot = _contextTtSlot;
       hideTtContextMenu_();
-      if (!copied || !slot) return;
+      if (!copied || !slot) {
+        showToast('未搵到已複製嘅預約，請重新 Copy Appointment');
+        return;
+      }
 
       const payloadData = {
         source: copied.source || 'main',
