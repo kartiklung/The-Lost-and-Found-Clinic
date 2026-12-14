@@ -4555,6 +4555,10 @@
       openTxModal({ patient: p });
     }
 
+    function cleanBookingCheckPrefix_(title) {
+      return String(title || '').replace(/^(?:✅|✓|\s)+/g, '').trim();
+    }
+
     let _contextTtItem = null;
     let _contextTtSlot = null;
     let _copiedTtBooking = null;
