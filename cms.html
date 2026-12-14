@@ -1222,7 +1222,7 @@
     </div>
   </div>
 
-    <!-- ================= 收費 / 編輯單據彈窗（一版過排位） ================= -->
+      <!-- ================= 收費 / 編輯單據彈窗（一版過排位） ================= -->
   <div id="modal-tx" class="fixed inset-0 bg-slate-900/50 hidden items-center justify-center p-2.5 sm:p-4 z-50">
     <div class="bg-white rounded-2xl max-w-4xl w-full p-4 sm:p-5 max-h-[96vh] overflow-y-auto space-y-2.5 border border-sky-100 shadow-2xl">
       <div class="flex items-center justify-between border-b border-slate-100 pb-2">
@@ -1243,7 +1243,7 @@
         <select id="tx-method" class="hidden"></select>
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-start">
-          <!-- 左欄：病人、日期/Dx、服務、原價/折扣、Ex / SW / 教練 -->
+          <!-- 左欄：病人、日期/Dx、服務、原價/折扣、Ex/SW/教練、Extra 收客錢（Tape 數量） -->
           <div class="lg:col-span-6 space-y-2">
             <div id="tx-patient-search-wrap" class="bg-sky-50/70 border border-sky-200 rounded-xl p-2.5 space-y-1.5">
               <div class="flex items-center justify-between">
@@ -1298,10 +1298,7 @@
                 🏋️ 教練 (-$120)
               </button>
             </div>
-          </div>
 
-          <!-- 右欄：Extra 收客錢（Tape 數量）、付款方式、客人實付總額及結算預覽 -->
-          <div class="lg:col-span-6 space-y-2">
             <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 space-y-1.5">
               <div class="flex items-center justify-between">
                 <div class="text-[11px] font-bold text-slate-700">Extra 收客錢（Tape 數量）</div>
@@ -1317,7 +1314,10 @@
                 </div>
               </div>
             </div>
+          </div>
 
+          <!-- 右欄：付款方式、客人實付總額及結算預覽 -->
+          <div class="lg:col-span-6 space-y-2">
             <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 space-y-1.5">
               <div class="flex items-center justify-between">
                 <label class="text-[11px] font-bold text-slate-700">付款方式及分拆</label>
@@ -4697,6 +4697,19 @@
     }
 
     (function bindTimetableContextMenuCapture_() {
+      const copyBtn = document.getElementById('tt-ctx-copy-btn');
+      const deleteBtn = document.getElementById('tt-ctx-delete-btn');
+      const pasteBtn = document.getElementById('tt-ctx-paste-btn');
+      if (copyBtn) {
+        copyBtn.addEventListener('mousedown', function (ev) { ev.stopPropagation(); });
+      }
+      if (deleteBtn) {
+        deleteBtn.addEventListener('mousedown', function (ev) { ev.stopPropagation(); });
+      }
+      if (pasteBtn) {
+        pasteBtn.addEventListener('mousedown', function (ev) { ev.stopPropagation(); });
+      }
+
       document.addEventListener('contextmenu', function (e) {
         const sec = document.getElementById('section-timetable');
         if (!sec || sec.classList.contains('hidden') || !sec.contains(e.target)) return;
