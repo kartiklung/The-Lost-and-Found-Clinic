@@ -1153,7 +1153,7 @@
                 </div>
                 <div>
                   <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">End *</label>
-                  <input id="tt-ev-end" type="time" required class="w-full px-2 py-1.5 border border-slate-300 rounded-xl bg-white text-xs" />
+                  <input id="tt-ev-end" type="time" required onchange="onTtEndChange()" class="w-full px-2 py-1.5 border border-slate-300 rounded-xl bg-white text-xs" />
                 </div>
               </div>
               <label class="flex items-center gap-2 text-xs font-bold text-emerald-900 cursor-pointer pt-0.5">
@@ -1167,7 +1167,7 @@
                 </div>
                 <div>
                   <label class="block text-[10px] font-semibold text-slate-600">開始</label>
-                  <input id="tt-eddie-start" type="time" class="w-full px-1.5 py-1 border border-slate-300 rounded-lg bg-white text-[11px]" />
+                  <input id="tt-eddie-start" type="time" onchange="onTtEddieStartChange()" class="w-full px-1.5 py-1 border border-slate-300 rounded-lg bg-white text-[11px]" />
                 </div>
                 <div>
                   <label class="block text-[10px] font-semibold text-slate-600">結束</label>
@@ -1299,6 +1299,10 @@
               </button>
             </div>
             <div id="tx-eddie-time-box" class="bg-emerald-50/80 border border-emerald-200 rounded-xl p-2 space-y-1.5">
+              <div class="flex items-center justify-between gap-2 bg-white/80 border border-emerald-200/80 rounded-lg px-2 py-1">
+                <span class="text-[10px] font-semibold text-slate-600">📅 Appointment 時間：</span>
+                <span id="tx-appt-time-display" class="text-[11px] font-bold brand-text">-</span>
+              </div>
               <div class="flex items-center justify-between gap-2">
                 <span class="text-[11px] font-bold text-emerald-900">🏃‍♂️ 運動時間（同步 Eddie Exercise）</span>
                 <label class="flex items-center gap-1 text-[11px] font-bold text-emerald-800 cursor-pointer">
@@ -3260,22 +3264,34 @@
       document.getElementById('tt-ev-end').value = addMinutesToHm_(startHm, minsToAdd);
     }
 
+    function onTtEddieStartChange() {
+      const sInp = document.getElementById('tt-eddie-start');
+      const eInp = document.getElementById('tt-eddie-end');
+      if (sInp && eInp && sInp.value) {
+        eInp.value = addMinutesToHm_(sInp.value, 30);
+      }
+    }
+
     function toggleTtEddieFields() {
       const checked = document.getElementById('tt-add-eddie').checked;
       const box = document.getElementById('tt-eddie-fields');
       if (!box) return;
       box.classList.toggle('hidden', !checked);
       if (checked) {
-        const startHm = document.getElementById('tt-ev-start').value || '10:00';
-        if (!document.getElementById('tt-eddie-arrival').value) {
-          document.getElementById('tt-eddie-arrival').value = startHm;
-        }
-        if (!document.getElementById('tt-eddie-start').value) {
-          document.getElementById('tt-eddie-start').value = startHm;
-        }
-        if (!document.getElementById('tt-eddie-end').value) {
-          document.getElementById('tt-eddie-end').value = addMinutesToHm_(document.getElementById('tt-eddie-start').value, 30);
-        }
+        const clientStartHm = document.getElementById('tt-ev-start').value || '10:00';
+        const clientEndHm = document.getElementById('tt-ev-end').value || addMinutesToHm_(clientStartHm, 60);
+        document.getElementById('tt-eddie-arrival').value = clientStartHm;
+        document.getElementById('tt-eddie-start').value = clientEndHm;
+        document.getElementById('tt-eddie-end').value = addMinutesToHm_(clientEndHm, 30);
+      }
+    }
+
+    function onTtEndChange() {
+      const chk = document.getElementById('tt-add-eddie');
+      if (chk && chk.checked) {
+        const clientEndHm = document.getElementById('tt-ev-end').value || '11:00';
+        document.getElementById('tt-eddie-start').value = clientEndHm;
+        document.getElementById('tt-eddie-end').value = addMinutesToHm_(clientEndHm, 30);
       }
     }
 
@@ -3283,9 +3299,16 @@
       const src = document.getElementById('tt-ev-source').value;
       const startHm = document.getElementById('tt-ev-start').value || '09:00';
       const defaultDur = 60;
-      document.getElementById('tt-ev-end').value = addMinutesToHm_(startHm, defaultDur);
+      const endHm = addMinutesToHm_(startHm, defaultDur);
+      document.getElementById('tt-ev-end').value = endHm;
       const eddieBox = document.getElementById('tt-eddie-option-box');
       if (eddieBox) eddieBox.classList.toggle('hidden', src !== 'main');
+      const chk = document.getElementById('tt-add-eddie');
+      if (chk && chk.checked) {
+        document.getElementById('tt-eddie-arrival').value = startHm;
+        document.getElementById('tt-eddie-start').value = endHm;
+        document.getElementById('tt-eddie-end').value = addMinutesToHm_(endHm, 30);
+      }
     }
 
     function updateTtWhatsappLink_() {
@@ -3529,9 +3552,10 @@
       }
       document.getElementById('tt-add-eddie').checked = false;
       document.getElementById('tt-eddie-fields').classList.add('hidden');
+      const cEndInit = endHm || addMinutesToHm_(sHm, dur);
       document.getElementById('tt-eddie-arrival').value = sHm;
-      document.getElementById('tt-eddie-start').value = sHm;
-      document.getElementById('tt-eddie-end').value = addMinutesToHm_(sHm, 30);
+      document.getElementById('tt-eddie-start').value = cEndInit;
+      document.getElementById('tt-eddie-end').value = addMinutesToHm_(cEndInit, 30);
       document.getElementById('tt-eddie-option-box').classList.toggle('hidden', defaultSrc !== 'main');
 
       const napOptWrap = document.getElementById('tt-nap-option-wrap');
@@ -3591,9 +3615,10 @@
       const eddieBox = document.getElementById('tt-eddie-option-box');
       document.getElementById('tt-add-eddie').checked = false;
       document.getElementById('tt-eddie-fields').classList.add('hidden');
+      const itemEndSafe = item.endTime || addMinutesToHm_(item.startTime, 60);
       document.getElementById('tt-eddie-arrival').value = item.startTime;
-      document.getElementById('tt-eddie-start').value = item.startTime;
-      document.getElementById('tt-eddie-end').value = addMinutesToHm_(item.startTime, 30);
+      document.getElementById('tt-eddie-start').value = itemEndSafe;
+      document.getElementById('tt-eddie-end').value = addMinutesToHm_(itemEndSafe, 30);
 
       if (item.source === 'main' && hasEx) {
         if (linkedBadge) {
@@ -4401,23 +4426,67 @@
       }
     }
 
-    function syncTxEddieTimesWithAppt_(apptDate, startHm, endHm, hasEx) {
+    function syncTxEddieTimesWithAppt_(apptDate, startHm, endHm, hasEx, patientId, patientName) {
       const sInp = document.getElementById('tx-eddie-start');
       const eInp = document.getElementById('tx-eddie-end');
       const syncChk = document.getElementById('tx-sync-eddie');
-      const baseStart = startHm || '10:00';
-      let exStart = baseStart;
-      let exEnd = addMinutesToHm_(baseStart, 30);
+      const apptDisp = document.getElementById('tx-appt-time-display');
+
+      let resolvedStart = startHm || '';
+      let resolvedEnd = endHm || '';
+      const pNorm = cleanBookingCheckPrefix_(patientName || '').toLowerCase();
+
+      if (apptDate && Array.isArray(ttItems) && (!resolvedStart || !resolvedEnd)) {
+        const matchedMain = ttItems.find(it => {
+          if (it.source !== 'main' || it.date !== apptDate) return false;
+          if (patientId && it.patientId === patientId) return true;
+          const mNorm = cleanBookingCheckPrefix_(it.title || '').toLowerCase();
+          return pNorm && (mNorm.includes(pNorm) || pNorm.includes(mNorm));
+        });
+        if (matchedMain) {
+          if (!resolvedStart) resolvedStart = matchedMain.startTime || '';
+          if (!resolvedEnd) resolvedEnd = matchedMain.endTime || '';
+          const startHidden = document.getElementById('tx-appt-start');
+          const endHidden = document.getElementById('tx-appt-end');
+          const mainIdHidden = document.getElementById('tx-main-ev-id');
+          if (startHidden && !startHidden.value) startHidden.value = resolvedStart;
+          if (endHidden && !endHidden.value) endHidden.value = resolvedEnd;
+          if (mainIdHidden && !mainIdHidden.value) mainIdHidden.value = matchedMain.eventId || '';
+        }
+      }
+
+      if (apptDisp) {
+        if (apptDate && resolvedStart && resolvedEnd) {
+          apptDisp.textContent = `${apptDate} · ${resolvedStart} – ${resolvedEnd}`;
+        } else if (apptDate) {
+          apptDisp.textContent = `${apptDate}${resolvedStart ? ' · ' + resolvedStart : ''}`;
+        } else {
+          apptDisp.textContent = '-';
+        }
+      }
+
+      const defaultExStart = resolvedEnd || (resolvedStart ? addMinutesToHm_(resolvedStart, 60) : '11:00');
+      let exStart = defaultExStart;
+      let exEnd = addMinutesToHm_(defaultExStart, 30);
+      let foundMainEx = false;
+
       if (apptDate && Array.isArray(ttItems)) {
-        const foundEx = ttItems.find(it => it.source === 'eddie' && it.date === apptDate && (!startHm || (it.title || '').includes(startHm)));
+        const foundEx = ttItems.find(it => {
+          if (it.source !== 'eddie' || it.date !== apptDate) return false;
+          if (patientId && it.patientId === patientId) return true;
+          if (resolvedStart && (it.title || '').includes(resolvedStart)) return true;
+          const eNorm = cleanBookingCheckPrefix_(it.title || '').toLowerCase();
+          return pNorm && eNorm.includes(pNorm);
+        });
         if (foundEx) {
+          foundMainEx = true;
           exStart = foundEx.startTime || exStart;
           exEnd = foundEx.endTime || addMinutesToHm_(exStart, 30);
         }
       }
       if (sInp) sInp.value = exStart;
       if (eInp) eInp.value = exEnd;
-      if (syncChk) syncChk.checked = Boolean(hasEx);
+      if (syncChk) syncChk.checked = Boolean(hasEx || foundMainEx);
     }
 
     function toggleTxFlag(flag) {
@@ -4776,6 +4845,8 @@
         if (document.getElementById('tx-mode').value === 'create') {
           const latestDx = (p.Medical_Notes || p.Injury_Location || '').trim();
           document.getElementById('tx-dx').value = latestDx;
+          const curDate = document.getElementById('tx-appt-date').value || document.getElementById('tx-date').value;
+          syncTxEddieTimesWithAppt_(curDate, document.getElementById('tx-appt-start').value, document.getElementById('tx-appt-end').value, txHasExercise, p.Patient_ID, formatPatientDisplayName(p));
         }
         document.getElementById('tx-patient-dropdown').classList.add('hidden');
       }
@@ -5112,7 +5183,7 @@
       txNapReportManualMode = false;
       const napRepInit = document.getElementById('tx-nap-report-amount');
       if (napRepInit) napRepInit.value = '';
-      syncTxEddieTimesWithAppt_(o.apptDate || o.dateStr || '', o.apptStartTime || '', o.apptEndTime || '', txHasExercise);
+      syncTxEddieTimesWithAppt_(o.apptDate || o.dateStr || '', o.apptStartTime || '', o.apptEndTime || '', txHasExercise, p ? p.Patient_ID : '', formatPatientDisplayName(p));
       syncTxFlagButtons();
       recalcTxPreview();
 
@@ -5208,7 +5279,7 @@
       const napRepEdit = document.getElementById('tx-nap-report-amount');
       if (napRepEdit) napRepEdit.value = String(savedNapBase);
       txNapReportManualMode = true;
-      syncTxEddieTimesWithAppt_(tx.Appointment_Date || tx.Date || '', '', '', txHasExercise);
+      syncTxEddieTimesWithAppt_(tx.Appointment_Date || tx.Date || '', '', '', txHasExercise, tx.Patient_ID || '', tx.Patient_Name || '');
       syncTxFlagButtons();
       recalcTxPreview();
 
@@ -5311,7 +5382,7 @@
           const shouldKeepOrSyncNap = Boolean(txUseNap && (!syncNapChk || syncNapChk.checked));
           const napRepRaw = document.getElementById('tx-nap-report-amount') ? document.getElementById('tx-nap-report-amount').value : '';
           const napAmountNum = napRepRaw !== '' ? Math.max(0, Number(napRepRaw || 0)) : Math.max(0, Number(origFee || 0) - Number(discount || 0));
-          const seSuffix = `${txUseSw ? 'S' : ''}${txHasExercise ? 'E' : ''}`;
+          const seSuffix = `${txUseSw ? 'S' : ''}${txUseCoach ? 'E' : ''}`;
           const napTitle = `${napAmountNum}${seSuffix}`;
 
           let targetNapEv = null;
@@ -5398,7 +5469,7 @@
                   date: apptD,
                   startTime: exStartHm,
                   endTime: exEndHm,
-                  title: `E ${apptS || exStartHm} ${cleanCaseName}`,
+                  title: `E ${apptS || exStartHm} ${cleanCaseName} ${exStartHm}-${exEndHm}`,
                   phone: '',
                   email: '',
                   patientId: patientId,
@@ -5415,7 +5486,7 @@
                   date: apptD,
                   startTime: exStartHm,
                   endTime: exEndHm,
-                  title: `E ${apptS || exStartHm} ${cleanCaseName}`,
+                  title: `E ${apptS || exStartHm} ${cleanCaseName} ${exStartHm}-${exEndHm}`,
                   phone: '',
                   email: '',
                   patientId: patientId,
