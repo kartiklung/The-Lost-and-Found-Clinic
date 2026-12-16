@@ -1333,7 +1333,7 @@
               </div>
               <div>
                 <label class="block text-[11px] font-bold text-amber-800 mb-0.5">NAP Kartik</label>
-                <input id="tx-nap-report-amount" type="number" step="1" min="0" oninput="onNapReportAmountManualChange()" placeholder="預設跟客人實付" class="w-full px-2.5 py-1.5 border border-amber-300 bg-amber-50/50 rounded-lg text-xs font-bold text-amber-900" />
+                <input id="tx-nap-report-amount" type="number" step="1" min="0" oninput="onNapReportAmountManualChange()" placeholder="預設原價減折扣" class="w-full px-2.5 py-1.5 border border-amber-300 bg-amber-50/50 rounded-lg text-xs font-bold text-amber-900" />
               </div>
             </div>
 
@@ -5165,7 +5165,7 @@
         NAP_Event_Id: document.getElementById('tx-nap-ev-id').value,
         NAP_Report_Amount: document.getElementById('tx-nap-report-amount') && document.getElementById('tx-nap-report-amount').value !== ''
           ? Math.max(0, Number(document.getElementById('tx-nap-report-amount').value || 0))
-          : patientPrice
+          : Math.max(0, origFee - discount)
       };
       if (mode === 'edit' && editTxId) {
         payloadData.Tx_ID = editTxId;
@@ -5179,7 +5179,7 @@
           generatePdf: generatePdf
         });
 
-        // 找數後自動同步更新對應 NAP Kartik 日曆事件（實收金額、Shockwave / Exercise 標記）
+        // 找數後自動同步更新對應 NAP Kartik 日曆事件（以 NAP Kartik 格作準 + S/E）
         try {
           const apptD = payloadData.Appt_Date || payloadData.Date || '';
           const apptS = payloadData.Appt_Start_Time || '';
