@@ -4393,6 +4393,7 @@
 
     function onNapReportAmountManualChange() {
       txNapReportManualMode = true;
+      recalcTxPreview();
     }
 
     function getFeeRateByMethodName_(name) {
@@ -4550,8 +4551,10 @@
       if (napRepInput && (!txNapReportManualMode || napRepInput.value === '')) {
         napRepInput.value = String(net);
       }
-      const physioNetForRent = Math.max(0, net - exClientFee - extraAmt);
-      const nap = txUseNap ? Math.max(150, Math.round(physioNetForRent * 0.2)) : 0;
+      const napBaseAmt = napRepInput && napRepInput.value !== ''
+        ? Math.max(0, Number(napRepInput.value || 0))
+        : net;
+      const nap = txUseNap ? Math.max(150, Math.round(napBaseAmt * 0.2)) : 0;
       const sw = txUseSw ? 50 : 0;
       const coach = txUseCoach ? 120 : 0;
       const splitRowEls = Array.from(document.querySelectorAll('#tx-payment-splits-list .tx-split-row'));
@@ -5158,7 +5161,10 @@
         Appt_Start_Time: document.getElementById('tx-appt-start').value,
         Appt_End_Time: document.getElementById('tx-appt-end').value,
         Main_Event_Id: linkedMainEvId,
-        NAP_Event_Id: document.getElementById('tx-nap-ev-id').value
+        NAP_Event_Id: document.getElementById('tx-nap-ev-id').value,
+        NAP_Report_Amount: document.getElementById('tx-nap-report-amount') && document.getElementById('tx-nap-report-amount').value !== ''
+          ? Math.max(0, Number(document.getElementById('tx-nap-report-amount').value || 0))
+          : patientPrice
       };
       if (mode === 'edit' && editTxId) {
         payloadData.Tx_ID = editTxId;
