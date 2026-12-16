@@ -1177,6 +1177,12 @@
             </div>
 
             <div class="flex flex-wrap items-center justify-between gap-2 px-1">
+              <div id="tt-first-case-wrap">
+                <label class="flex items-center gap-1.5 text-xs font-bold text-cyan-800 cursor-pointer">
+                  <input type="checkbox" id="tt-is-first-case" class="rounded accent-cyan-600" />
+                  <span>🆕 新症 (First Case)</span>
+                </label>
+              </div>
               <div id="tt-nap-option-wrap">
                 <label class="flex items-center gap-1.5 text-xs font-bold text-amber-950 cursor-pointer">
                   <input type="checkbox" id="tt-add-nap" class="rounded accent-amber-600" />
@@ -3584,6 +3590,10 @@
       document.getElementById('tt-eddie-end').value = addMinutesToHm_(cEndInit, 30);
       document.getElementById('tt-eddie-option-box').classList.toggle('hidden', defaultSrc !== 'main');
 
+      const firstCaseChk = document.getElementById('tt-is-first-case');
+      const firstCaseWrap = document.getElementById('tt-first-case-wrap');
+      if (firstCaseWrap) firstCaseWrap.classList.toggle('hidden', defaultSrc !== 'main');
+      if (firstCaseChk) firstCaseChk.checked = (defaultSrc === 'main');
       const napOptWrap = document.getElementById('tt-nap-option-wrap');
       const napOptChk = document.getElementById('tt-add-nap');
       if (napOptWrap) napOptWrap.classList.remove('hidden');
@@ -3674,6 +3684,10 @@
         if (eddieBox) eddieBox.classList.toggle('hidden', item.source !== 'main');
       }
 
+      const firstCaseChkEdit = document.getElementById('tt-is-first-case');
+      const firstCaseWrapEdit = document.getElementById('tt-first-case-wrap');
+      if (firstCaseWrapEdit) firstCaseWrapEdit.classList.toggle('hidden', item.source !== 'main');
+      if (firstCaseChkEdit) firstCaseChkEdit.checked = Boolean(item.isFirstCase || /First time seeing Kartik[：:]\s*(是|yes|true)/i.test(String(item.description || '')));
       const napOptWrapEdit = document.getElementById('tt-nap-option-wrap');
       if (napOptWrapEdit) napOptWrapEdit.classList.add('hidden');
       document.getElementById('tt-notify-client-wrap').classList.add('hidden');
@@ -3825,8 +3839,10 @@
       }
 
       const addToNapKartik = !evId && document.getElementById('tt-add-nap') ? document.getElementById('tt-add-nap').checked : false;
+      const isFirstCaseChecked = document.getElementById('tt-is-first-case') ? document.getElementById('tt-is-first-case').checked : false;
       const payloadData = {
         source: source,
+        isFirstCase: isFirstCaseChecked,
         date: dateStr,
         startTime: startTime,
         endTime: endTime,
