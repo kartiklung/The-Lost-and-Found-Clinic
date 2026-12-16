@@ -1298,6 +1298,25 @@
                 🏋️ 教練 (-$120)
               </button>
             </div>
+            <div id="tx-eddie-time-box" class="bg-emerald-50/80 border border-emerald-200 rounded-xl p-2 space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] font-bold text-emerald-900">🏃‍♂️ 運動時間（同步 Eddie Exercise）</span>
+                <label class="flex items-center gap-1 text-[11px] font-bold text-emerald-800 cursor-pointer">
+                  <input type="checkbox" id="tx-sync-eddie" class="rounded accent-emerald-600" />
+                  <span>同步去 Eddie Exercise</span>
+                </label>
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="block text-[10px] font-semibold text-slate-600">運動開始</label>
+                  <input id="tx-eddie-start" type="time" onchange="onTxEddieStartChange()" class="w-full px-2 py-1 border border-slate-300 rounded-lg bg-white text-[11px]" />
+                </div>
+                <div>
+                  <label class="block text-[10px] font-semibold text-slate-600">運動結束</label>
+                  <input id="tx-eddie-end" type="time" class="w-full px-2 py-1 border border-slate-300 rounded-lg bg-white text-[11px]" />
+                </div>
+              </div>
+            </div>
 
             <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 space-y-1.5">
               <div class="flex items-center justify-between">
@@ -3572,10 +3591,24 @@
 
       if (item.source === 'main' && hasEx) {
         if (linkedBadge) {
-          linkedBadge.textContent = `✅ 此預約已加 Exercise Session${item.exerciseInfo ? '（' + item.exerciseInfo + '）' : ''}`;
+          linkedBadge.textContent = `✅ 此預約已加 Exercise Session${item.exerciseInfo ? '（' + item.exerciseInfo + '）' : ''} — 可勾選下方修改時間並同步`;
           linkedBadge.classList.remove('hidden');
         }
-        if (eddieBox) eddieBox.classList.add('hidden');
+        if (eddieBox) eddieBox.classList.remove('hidden');
+        document.getElementById('tt-add-eddie').checked = true;
+        document.getElementById('tt-eddie-fields').classList.remove('hidden');
+        if (item.exerciseInfo && item.exerciseInfo.includes('–')) {
+          const parts = item.exerciseInfo.split('–');
+          const exS = (parts[0] || '').trim();
+          const exE = (parts[1] || '').trim();
+          if (/^\d{2}:\d{2}$/.test(exS)) {
+            document.getElementById('tt-eddie-arrival').value = exS;
+            document.getElementById('tt-eddie-start').value = exS;
+          }
+          if (/^\d{2}:\d{2}$/.test(exE)) {
+            document.getElementById('tt-eddie-end').value = exE;
+          }
+        }
       } else {
         if (linkedBadge) {
           linkedBadge.classList.add('hidden');
@@ -4354,11 +4387,40 @@
       recalcTxPreview();
     }
 
+    function onTxEddieStartChange() {
+      const sInp = document.getElementById('tx-eddie-start');
+      const eInp = document.getElementById('tx-eddie-end');
+      if (sInp && eInp && sInp.value) {
+        eInp.value = addMinutesToHm_(sInp.value, 30);
+      }
+    }
+
+    function syncTxEddieTimesWithAppt_(apptDate, startHm, endHm, hasEx) {
+      const sInp = document.getElementById('tx-eddie-start');
+      const eInp = document.getElementById('tx-eddie-end');
+      const syncChk = document.getElementById('tx-sync-eddie');
+      const baseStart = startHm || '10:00';
+      let exStart = baseStart;
+      let exEnd = addMinutesToHm_(baseStart, 30);
+      if (apptDate && Array.isArray(ttItems)) {
+        const foundEx = ttItems.find(it => it.source === 'eddie' && it.date === apptDate && (!startHm || (it.title || '').includes(startHm)));
+        if (foundEx) {
+          exStart = foundEx.startTime || exStart;
+          exEnd = foundEx.endTime || addMinutesToHm_(exStart, 30);
+        }
+      }
+      if (sInp) sInp.value = exStart;
+      if (eInp) eInp.value = exEnd;
+      if (syncChk) syncChk.checked = Boolean(hasEx);
+    }
+
     function toggleTxFlag(flag) {
       if (flag === 'nap') txUseNap = !txUseNap;
       if (flag === 'ex') {
         txHasExercise = !txHasExercise;
         txManualPriceMode = false;
+        const syncChk = document.getElementById('tx-sync-eddie');
+        if (syncChk && txHasExercise) syncChk.checked = true;
       }
       if (flag === 'sw') txUseSw = !txUseSw;
       if (flag === 'coach') txUseCoach = !txUseCoach;
@@ -5006,6 +5068,7 @@
       txNapReportManualMode = false;
       const napRepInit = document.getElementById('tx-nap-report-amount');
       if (napRepInit) napRepInit.value = '';
+      syncTxEddieTimesWithAppt_(o.apptDate || o.dateStr || '', o.apptStartTime || '', o.apptEndTime || '', txHasExercise);
       syncTxFlagButtons();
       recalcTxPreview();
 
@@ -5098,6 +5161,7 @@
       txNapReportManualMode = false;
       const napRepEdit = document.getElementById('tx-nap-report-amount');
       if (napRepEdit) napRepEdit.value = String(Number(tx.Net_Fee || 0));
+      syncTxEddieTimesWithAppt_(tx.Appointment_Date || tx.Date || '', '', '', txHasExercise);
       syncTxFlagButtons();
       recalcTxPreview();
 
@@ -5221,6 +5285,59 @@
             });
           }
         } catch (napSyncErr) {}
+
+        // 同步運動時間至 Eddie Exercise 日曆
+        try {
+          const syncEddieChk = document.getElementById('tx-sync-eddie');
+          const exStartHm = document.getElementById('tx-eddie-start') ? document.getElementById('tx-eddie-start').value : '';
+          const exEndHm = document.getElementById('tx-eddie-end') ? document.getElementById('tx-eddie-end').value : '';
+          const apptD = payloadData.Appt_Date || payloadData.Date || '';
+          const apptS = payloadData.Appt_Start_Time || '';
+          const apptE = payloadData.Appt_End_Time || '';
+          if (syncEddieChk && syncEddieChk.checked && apptD && exStartHm && exEndHm && exEndHm > exStartHm) {
+            const cleanCaseName = cleanBookingCheckPrefix_(patientName);
+            const existingEx = ttItems.find(it =>
+              it.source === 'eddie' &&
+              it.date === apptD &&
+              (it.startTime === exStartHm || (apptS && (it.title || '').includes(apptS)) || (cleanCaseName && (it.title || '').toLowerCase().includes(cleanCaseName.toLowerCase())))
+            );
+            if (existingEx) {
+              await apiPost({
+                action: 'update_timetable_event',
+                data: {
+                  source: 'eddie',
+                  eventId: existingEx.eventId,
+                  date: apptD,
+                  startTime: exStartHm,
+                  endTime: exEndHm,
+                  title: `E ${apptS || exStartHm} ${cleanCaseName}`,
+                  phone: '',
+                  email: '',
+                  patientId: patientId,
+                  notes: '',
+                  location: existingEx.location || '',
+                  notifyClient: false
+                }
+              });
+            } else {
+              await apiPost({
+                action: 'create_timetable_event',
+                data: {
+                  source: 'eddie',
+                  date: apptD,
+                  startTime: exStartHm,
+                  endTime: exEndHm,
+                  title: `E ${apptS || exStartHm} ${cleanCaseName}`,
+                  phone: '',
+                  email: '',
+                  patientId: patientId,
+                  notes: '',
+                  notifyClient: false
+                }
+              });
+            }
+          }
+        } catch (exSyncErr) {}
 
         // 即時更新本地病人最新 Dx，確保下一張單自動沿用今次 Dx（直至手動更改）
         if (payloadData.Dx && pObj) {
