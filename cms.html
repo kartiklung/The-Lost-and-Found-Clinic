@@ -2702,10 +2702,78 @@
       }
       setLoading(true, '儲存病人檔案...');
       try {
+        const prevPatient = (currentPatientDetail && currentPatientDetail.patient) ? Object.assign({}, currentPatientDetail.patient) : null;
         const res = await apiPost({ action: 'save_patient', data: payload });
         closePatientModal();
-        showToast('已儲存病人檔案');
+
+        let syncedCalendarCount = 0;
+        if (prevPatient && payload.Patient_ID) {
+          const newPref = (payload.Preferred_Name || '').trim();
+          const newDisp = formatPatientDisplayName(payload).trim();
+          const newTargetTitle = newPref || newDisp;
+          const oldCandidates = [
+            (prevPatient.Preferred_Name || '').trim(),
+            formatPatientDisplayName(prevPatient).trim(),
+            (prevPatient.English_Name || '').trim(),
+            (prevPatient.Chinese_Name || '').trim()
+          ].filter(Boolean).map(s => s.toLowerCase());
+
+          const oldPhoneDigits = String(prevPatient.Phone_WhatsApp || '').replace(/\D/g, '').slice(-8);
+          const newPhoneVal = (payload.Phone_WhatsApp || '').trim();
+          const newEmailVal = (payload.Email || '').trim();
+
+          if (newTargetTitle) {
+            try {
+              const apptsRes = await apiPost({ action: 'get_patient_appointments', patientId: payload.Patient_ID });
+              const appts = (apptsRes && apptsRes.appointments) || [];
+              const todayStr = fmtHKDate(new Date());
+              const candidateAppts = appts.filter(a => {
+                if (a.date && a.date < todayStr) return false;
+                const cleanTitle = cleanBookingCheckPrefix_(a.title || '').toLowerCase();
+                const byPid = a.patientId && a.patientId === payload.Patient_ID;
+                const byOldName = oldCandidates.some(c => cleanTitle === c || cleanTitle.includes(c));
+                const byOldPhone = oldPhoneDigits.length === 8 && String(a.title || '').replace(/\D/g, '').endsWith(oldPhoneDigits);
+                return Boolean(byPid || byOldName || byOldPhone);
+              });
+
+              for (const ev of candidateAppts) {
+                const rawEvTitle = String(ev.title || '').trim();
+                const hasCheck = /^(?:✅|✓)/.test(rawEvTitle);
+                const cleanEvTitle = cleanBookingCheckPrefix_(rawEvTitle);
+                const nextTitleCore = newTargetTitle || cleanEvTitle;
+                const finalTitle = hasCheck ? ('✅ ' + nextTitleCore) : nextTitleCore;
+                const cleanNotes = String(ev.description || '').replace(/\n?\[CMS_META\][\s\S]*$/g, '').trim();
+
+                await apiPost({
+                  action: 'update_timetable_event',
+                  data: {
+                    source: ev.source || 'main',
+                    eventId: ev.eventId,
+                    date: ev.date,
+                    startTime: ev.startTime,
+                    endTime: ev.endTime,
+                    title: finalTitle,
+                    phone: newPhoneVal || ev.phone || '',
+                    email: newEmailVal || ev.email || '',
+                    patientId: payload.Patient_ID,
+                    notes: cleanNotes,
+                    location: ev.location || '',
+                    notifyClient: false
+                  }
+                });
+                syncedCalendarCount++;
+              }
+            } catch (syncErr) {}
+          }
+        }
+
+        showToast(syncedCalendarCount > 0
+          ? `已儲存病人檔案並自動更新 ${syncedCalendarCount} 筆日曆預約顯示名稱`
+          : '已儲存病人檔案');
         await refreshAllPatients();
+        if (syncedCalendarCount > 0) {
+          await loadTimetable();
+        }
         if (currentPatientId) {
           await openPatientDetail(currentPatientId);
         } else if (res.patientId) {
@@ -5044,6 +5112,56 @@
           data: payloadData,
           generatePdf: generatePdf
         });
+
+        // 找數後自動同步更新對應 NAP Kartik 日曆事件（實收金額、Shockwave / Exercise 標記）
+        try {
+          const apptD = payloadData.Appt_Date || payloadData.Date || '';
+          const apptS = payloadData.Appt_Start_Time || '';
+          const apptE = payloadData.Appt_End_Time || '';
+          let targetNapEv = null;
+          if (payloadData.NAP_Event_Id) {
+            targetNapEv = ttItems.find(it => it.source === 'nap' && it.eventId === payloadData.NAP_Event_Id) || null;
+          }
+          if (!targetNapEv && apptD) {
+            const pNorm = cleanBookingCheckPrefix_(patientName).toLowerCase();
+            targetNapEv = ttItems.find(it => {
+              if (it.source !== 'nap' || it.date !== apptD) return false;
+              if (apptS && it.startTime === apptS) return true;
+              const tNorm = cleanBookingCheckPrefix_(it.title || '').toLowerCase();
+              return pNorm && (tNorm.includes(pNorm) || pNorm.includes(tNorm));
+            }) || null;
+          }
+          if (targetNapEv) {
+            const flags = [];
+            if (txUseSw) flags.push('SW');
+            if (txHasExercise) flags.push('Ex');
+            const flagTag = flags.length ? ` [${flags.join('+')}]` : '';
+            const napTitle = `✅ ${cleanBookingCheckPrefix_(patientName)} $${Number(patientPrice || 0)}${flagTag}`;
+            const napNotes = [
+              `Tx: ${res.txId || editTxId || ''}`,
+              `Paid: $${Number(patientPrice || 0)} (${payloadData.Payment_Method || 'FPS'})`,
+              `Shockwave: ${txUseSw ? 'Yes (S)' : 'No'}`,
+              `Exercise: ${txHasExercise ? 'Yes' : 'No'}`
+            ].filter(Boolean).join(' | ');
+            await apiPost({
+              action: 'update_timetable_event',
+              data: {
+                source: 'nap',
+                eventId: targetNapEv.eventId,
+                date: targetNapEv.date,
+                startTime: apptS || targetNapEv.startTime,
+                endTime: apptE || targetNapEv.endTime,
+                title: napTitle,
+                phone: (pObj && pObj.Phone_WhatsApp) || targetNapEv.phone || '',
+                email: (pObj && pObj.Email) || targetNapEv.email || '',
+                patientId: patientId,
+                notes: napNotes,
+                location: targetNapEv.location || '',
+                notifyClient: false
+              }
+            });
+          }
+        } catch (napSyncErr) {}
 
         // 即時更新本地病人最新 Dx，確保下一張單自動沿用今次 Dx（直至手動更改）
         if (payloadData.Dx && pObj) {
