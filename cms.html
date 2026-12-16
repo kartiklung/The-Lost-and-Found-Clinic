@@ -3113,9 +3113,14 @@
           const bg = ev.calendarColor || ttCalendarColors[ev.source] || '#0284c7';
           const encId = encodeURIComponent(ev.eventId);
           const matchedP = resolvePatientForTimetableItem_(ev);
+          let displayEvTitle = ev.title;
+          if (ev.source === 'main' && matchedP && String(matchedP.Preferred_Name || '').trim()) {
+            const hasTick = /^(?:✅|✓)\s*/.test(String(ev.title || ''));
+            displayEvTitle = (hasTick ? '✅ ' : '') + String(matchedP.Preferred_Name).trim();
+          }
           const titleInnerHtml = matchedP
-            ? `<span onclick="event.stopPropagation(); jumpToPatientFileFromTimetable('${escapeHtml(matchedP.Patient_ID)}')" class="underline decoration-white/75 hover:text-sky-100 cursor-pointer" title="直接開啟 ${escapeHtml(formatPatientDisplayName(matchedP))} 病人檔案">${escapeHtml(ev.title)}</span>`
-            : `${escapeHtml(ev.title)}`;
+            ? `<span onclick="event.stopPropagation(); jumpToPatientFileFromTimetable('${escapeHtml(matchedP.Patient_ID)}')" class="underline decoration-white/75 hover:text-sky-100 cursor-pointer" title="直接開啟 ${escapeHtml(formatPatientDisplayName(matchedP))} 病人檔案">${escapeHtml(displayEvTitle)}</span>`
+            : `${escapeHtml(displayEvTitle)}`;
           bodyHtml += `<div draggable="true"
             style="top:${topPx}px;height:${heightPx}px;left:${leftCss};width:${widthCss};background-color:${bg};color:#ffffff;"
             class="tt-event-card"
@@ -4436,7 +4441,7 @@
       let resolvedEnd = endHm || '';
       const pNorm = cleanBookingCheckPrefix_(patientName || '').toLowerCase();
 
-      if (apptDate && Array.isArray(ttItems) && (!resolvedStart || !resolvedEnd)) {
+      if (apptDate && Array.isArray(ttItems)) {
         const matchedMain = ttItems.find(it => {
           if (it.source !== 'main' || it.date !== apptDate) return false;
           if (patientId && it.patientId === patientId) return true;
@@ -4465,9 +4470,10 @@
         }
       }
 
-      const defaultExStart = resolvedEnd || (resolvedStart ? addMinutesToHm_(resolvedStart, 60) : '11:00');
-      let exStart = defaultExStart;
-      let exEnd = addMinutesToHm_(defaultExStart, 30);
+      // 運動時間預填：以 Client end time 開始，結束為開始 + 30 分鐘
+      const clientEndBase = resolvedEnd || (resolvedStart ? addMinutesToHm_(resolvedStart, 60) : '11:00');
+      let exStart = clientEndBase;
+      let exEnd = addMinutesToHm_(clientEndBase, 30);
       let foundMainEx = false;
 
       if (apptDate && Array.isArray(ttItems)) {
@@ -5175,15 +5181,98 @@
       document.getElementById('tx-extra-amount').value = o.extraAmount !== undefined ? String(o.extraAmount) : '0';
       document.getElementById('tx-notes').value = o.notes || '';
 
-      applyTxNapState_(o.useNap !== undefined ? Boolean(o.useNap) : true);
-      txHasExercise = Boolean(o.hasExercise);
-      txUseSw = Boolean(o.hasShockwave);
-      txUseCoach = Boolean(o.hasExercise);
+      const targetDateForPrefill = o.apptDate || o.dateStr || '';
+      let prevMatchTx = null;
+      if (p && p.Patient_ID) {
+        const pNameLow = formatPatientDisplayName(p).toLowerCase();
+        const pool = [].concat(
+          (currentPatientDetail && currentPatientDetail.patient && currentPatientDetail.patient.Patient_ID === p.Patient_ID && Array.isArray(currentPatientDetail.transactions))
+            ? currentPatientDetail.transactions : [],
+          Array.isArray(currentTransactions) ? currentTransactions : []
+        );
+        prevMatchTx = pool.find(t => {
+          const samePid = t.Patient_ID && t.Patient_ID === p.Patient_ID;
+          const sameName = !t.Patient_ID && pNameLow && String(t.Patient_Name || '').toLowerCase().includes(pNameLow);
+          if (!samePid && !sameName) return false;
+          if (targetDateForPrefill && (t.Appointment_Date || t.Date)) {
+            return String(t.Appointment_Date || t.Date).slice(0, 10) === targetDateForPrefill;
+          }
+          return true;
+        }) || null;
+      }
+
+      let ttMatchItem = null;
+      if (targetDateForPrefill && Array.isArray(ttItems)) {
+        const pNameLow = p ? formatPatientDisplayName(p).toLowerCase() : '';
+        ttMatchItem = ttItems.find(it => {
+          if (it.source !== 'main' || it.date !== targetDateForPrefill) return false;
+          if (o.mainEventId && it.eventId === o.mainEventId) return true;
+          if (p && p.Patient_ID && it.patientId === p.Patient_ID) return true;
+          if (o.apptStartTime && it.startTime === o.apptStartTime) return true;
+          const tLow = cleanBookingCheckPrefix_(it.title || '').toLowerCase();
+          return pNameLow && tLow && (tLow.includes(pNameLow) || pNameLow.includes(tLow));
+        }) || null;
+      }
+
+      const initUseNap = o.useNap !== undefined
+        ? Boolean(o.useNap)
+        : (prevMatchTx ? (Number(prevMatchTx.NAP_Rent || 0) > 0 || prevMatchTx.Use_NAP === 'Yes') : true);
+      applyTxNapState_(initUseNap);
+
+      const prevHasEx = prevMatchTx
+        ? (Number(prevMatchTx.Exercise_Client_Charge || 0) > 0 || String(prevMatchTx.Exercise_Option || '').startsWith('Yes'))
+        : false;
+      const prevHasSw = prevMatchTx
+        ? (prevMatchTx.Shockwave === 'S' || Number(prevMatchTx.Shockwave_Cost || 0) > 0)
+        : false;
+      const prevHasCoach = prevMatchTx
+        ? (Number(prevMatchTx.Coach_Fee || 0) > 0 || prevMatchTx.Use_Coach === 'Yes')
+        : false;
+
+      txHasExercise = Boolean(o.hasExercise || (ttMatchItem && ttMatchItem.hasExercise) || prevHasEx);
+      txUseSw = Boolean(o.hasShockwave || (ttMatchItem && ttMatchItem.hasShockwave) || prevHasSw);
+      txUseCoach = Boolean(o.hasCoach || prevHasCoach || txHasExercise);
+
+      if (prevMatchTx) {
+        if (prevMatchTx.Service_Type) {
+          document.getElementById('tx-service-name').value = prevMatchTx.Service_Type;
+        }
+        if (prevMatchTx.Original_Fee !== undefined) {
+          document.getElementById('tx-orig-fee').value = Number(prevMatchTx.Original_Fee || 900);
+        }
+        const discAmt = Number(prevMatchTx.Discount || 0);
+        document.getElementById('tx-discount-val').value = String(discAmt);
+        const discSel = document.getElementById('tx-discount-select');
+        const matchedOpt = Array.from(discSel.options).find(opt => Number(opt.value) === discAmt);
+        if (matchedOpt) {
+          discSel.value = matchedOpt.value;
+          document.getElementById('tx-discount-label').value = matchedOpt.getAttribute('data-label') || '';
+        }
+        if (prevMatchTx.Extra_Items_Amount !== undefined) {
+          document.getElementById('tx-extra-amount').value = String(Number(prevMatchTx.Extra_Items_Amount || 0));
+        }
+        if (prevMatchTx.Extra_Items_Notes) {
+          document.getElementById('tx-extra-notes').value = prevMatchTx.Extra_Items_Notes;
+        }
+        if (prevMatchTx.Payment_Method) {
+          const pmStr = String(prevMatchTx.Payment_Method).trim();
+          document.getElementById('tx-method').value = pmStr;
+          resetPaymentSplitRows_(pmStr, Number(prevMatchTx.Net_Fee || 0));
+        }
+      }
+
       txManualPriceMode = false;
       txNapReportManualMode = false;
       const napRepInit = document.getElementById('tx-nap-report-amount');
       if (napRepInit) napRepInit.value = '';
-      syncTxEddieTimesWithAppt_(o.apptDate || o.dateStr || '', o.apptStartTime || '', o.apptEndTime || '', txHasExercise, p ? p.Patient_ID : '', formatPatientDisplayName(p));
+      syncTxEddieTimesWithAppt_(
+        targetDateForPrefill,
+        o.apptStartTime || (ttMatchItem && ttMatchItem.startTime) || '',
+        o.apptEndTime || (ttMatchItem && ttMatchItem.endTime) || '',
+        txHasExercise,
+        p ? p.Patient_ID : '',
+        formatPatientDisplayName(p)
+      );
       syncTxFlagButtons();
       recalcTxPreview();
 
