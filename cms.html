@@ -3032,13 +3032,13 @@
       const c = String(raw || '').trim().toUpperCase();
       if (/^#[0-9A-F]{3,8}$/i.test(c)) return c;
       const m = {
-        '1': '#7986cb', 'LAVENDER': '#7986cb',
-        '2': '#33b679', 'SAGE': '#33b679',
-        '3': '#8e24aa', 'GRAPE': '#8e24aa',
-        '4': '#e67c73', 'FLAMINGO': '#e67c73',
-        '5': '#f6bf26', 'BANANA': '#f6bf26',
-        '6': '#f4511e', 'TANGERINE': '#f4511e',
-        '7': '#039be5', 'PEACOCK': '#039be5', 'CYAN': '#06b6d4',
+        '1': '#4f46e5', 'LAVENDER': '#4f46e5',
+        '2': '#059669', 'SAGE': '#059669',
+        '3': '#9333ea', 'GRAPE': '#9333ea',
+        '4': '#e11d48', 'FLAMINGO': '#e11d48',
+        '5': '#d97706', 'BANANA': '#d97706',
+        '6': '#ea580c', 'TANGERINE': '#ea580c',
+        '7': '#0891b2', 'PEACOCK': '#0891b2', 'CYAN': '#0891b2',
         '8': '#616161', 'GRAPHITE': '#616161',
         '9': '#3f51b5', 'BLUEBERRY': '#3f51b5',
         '10': '#0b8043', 'BASIL': '#0b8043',
@@ -3130,7 +3130,7 @@
           const leftCss = `calc(${(item.col / item.totalCols) * 100}% + 2px)`;
           const widthCss = `calc(${100 / item.totalCols}% - 4px)`;
           const isFirstFallback = (ev.source === 'main') && (ev.isFirstCase || /First time seeing Kartik[：:]\s*(是|yes|true)/i.test(String(ev.description || '')) || Boolean(String(ev.eventColor || '').trim()));
-          const bg = isFirstFallback ? mapGCalColorClient_(ev.firstCaseColor || ev.eventColor, '#06b6d4') : (ev.calendarColor || ttCalendarColors[ev.source] || '#0284c7');
+          const bg = isFirstFallback ? mapGCalColorClient_(ev.firstCaseColor || ev.eventColor, '#0891b2') : (ev.calendarColor || ttCalendarColors[ev.source] || '#0284c7');
           const encId = encodeURIComponent(ev.eventId);
           const matchedP = resolvePatientForTimetableItem_(ev);
           let displayEvTitle = ev.title;
@@ -3141,8 +3141,9 @@
           const titleInnerHtml = matchedP
             ? `<span onclick="event.stopPropagation(); jumpToPatientFileFromTimetable('${escapeHtml(matchedP.Patient_ID)}')" class="underline decoration-white/75 hover:text-sky-100 cursor-pointer" title="直接開啟 ${escapeHtml(formatPatientDisplayName(matchedP))} 病人檔案">${escapeHtml(displayEvTitle)}</span>`
             : `${escapeHtml(displayEvTitle)}`;
+          const firstRingCss = isFirstFallback ? 'box-shadow:0 0 0 2px #ffffff, 0 4px 12px rgba(15,23,42,0.25);outline:2px solid #0f172a;' : '';
           bodyHtml += `<div draggable="true"
-            style="top:${topPx}px;height:${heightPx}px;left:${leftCss};width:${widthCss};background-color:${bg};color:#ffffff;"
+            style="top:${topPx}px;height:${heightPx}px;left:${leftCss};width:${widthCss};background-color:${bg};color:#ffffff;${firstRingCss}"
             class="tt-event-card"
             oncontextmenu="onTtEventContextMenu(event, '${escapeHtml(ev.source)}','${encId}')"
             title="${escapeHtml(ev.title)} (${escapeHtml(ev.startTime)}–${escapeHtml(ev.endTime)})"
