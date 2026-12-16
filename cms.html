@@ -1119,7 +1119,6 @@
         <select id="tt-ev-source" class="hidden"><option value="main" selected>Main Booking</option></select>
         <input type="hidden" id="tt-patient-search" />
         <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-start">
-          <!-- 左欄：合併搜尋病人及 Preferred Name + Date / Start / End + WhatsApp 直連 -->
           <div class="md:col-span-7 space-y-2.5">
             <div>
               <div class="flex items-center justify-between mb-0.5">
@@ -1160,7 +1159,6 @@
             </div>
           </div>
 
-          <!-- 右欄：運動時間 + First Assessment + 入唔入 NAP Kartik + 通知 Client -->
           <div class="md:col-span-5 space-y-2.5">
             <div id="tt-eddie-linked-badge" class="hidden bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-1.5 text-xs font-bold text-emerald-800"></div>
             <div id="tt-eddie-option-box" class="bg-emerald-50/70 border border-emerald-200 rounded-xl px-3 py-2.5 space-y-2">
@@ -1263,7 +1261,6 @@
         <input type="hidden" id="tx-patient-price" value="0" />
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-start">
-          <!-- 左欄：合併病人搜尋及 Preferred Name + 單據日期/Dx + 原價/折扣/NAP Kartik 同行 + Ex/SW/教練 + 運動時間 -->
           <div class="lg:col-span-6 space-y-2">
             <div id="tx-patient-search-wrap" class="bg-sky-50/70 border border-sky-200 rounded-xl p-2 space-y-1">
               <div class="flex items-center justify-between">
@@ -1346,7 +1343,6 @@
             </div>
           </div>
 
-          <!-- 右欄：3格 Dropdown Extra Tape/Product (+ 可加多行)、付款方式及結算預覽 -->
           <div class="lg:col-span-6 space-y-2">
             <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 space-y-2">
               <div class="flex items-center justify-between">
@@ -7479,7 +7475,6 @@
       }
     }
 
-    // 編輯單據：合併搜尋並顯示 Preferred Name
     function selectTxPatientById(patientId) {
       const p = currentPatients.find(item => item.Patient_ID === patientId);
       if (p) {
@@ -7498,7 +7493,6 @@
       }
     }
 
-    // Extra Tape / 產品：3格 dropdown + 「+」加多行
     let txExtraRowsState = [];
     function getTapePrice_(tapeName) {
       const svcs = (pricingConfig && pricingConfig.services) || DEFAULT_PRICING.services;
@@ -7573,7 +7567,6 @@
       recalcTxPreview();
     }
 
-    // 直接上下拖拉已建立 Booking 底部拉長／縮短
     let _resizingExistingEv = null;
     function onExistingEvResizeStart(e, source, encId) {
       e.preventDefault();
@@ -7639,7 +7632,6 @@
       }
     });
 
-    // Products + Stocking（存貨、成本、扣存貨、直接扣存作贈送／自用）
     let stockingItems = [];
     async function loadStockingItems_() {
       try {
