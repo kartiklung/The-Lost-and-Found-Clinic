@@ -504,6 +504,30 @@
         </nav>
       </div>
 
+      <div class="px-2.5 pb-2.5 pt-2 border-t border-white/15 space-y-1.5">
+        <div class="text-[10px] font-bold uppercase tracking-wider text-sky-200 px-1">快捷表單</div>
+        <div class="flex items-center gap-1">
+          <button type="button" onclick="openPublicFormInTab('intake')"
+            class="flex-1 py-1.5 px-2.5 bg-white/15 hover:bg-white/25 text-white rounded-lg text-xs font-semibold cursor-pointer text-left truncate">
+            📝 新朋友問卷
+          </button>
+          <button type="button" onclick="copyFormLink('intake')" title="複製新朋友問卷連結"
+            class="py-1.5 px-2 bg-white/10 hover:bg-white/20 text-sky-100 rounded-lg text-[11px] font-bold cursor-pointer">
+            📋
+          </button>
+        </div>
+        <div class="flex items-center gap-1">
+          <button type="button" onclick="openPublicFormInTab('teledoc')"
+            class="flex-1 py-1.5 px-2.5 bg-white/15 hover:bg-white/25 text-white rounded-lg text-xs font-semibold cursor-pointer text-left truncate">
+            🩺 視像醫生預約表格
+          </button>
+          <button type="button" onclick="copyFormLink('teledoc')" title="複製視像醫生預約表格連結"
+            class="py-1.5 px-2 bg-white/10 hover:bg-white/20 text-sky-100 rounded-lg text-[11px] font-bold cursor-pointer">
+            📋
+          </button>
+        </div>
+      </div>
+
       <div class="hidden md:flex flex-col gap-2 p-3 border-t border-white/15">
         <button onclick="openNewPatientModal()"
           class="w-full py-2 px-3 bg-white text-[#0d6c87] hover:bg-sky-50 text-xs font-bold rounded-xl transition cursor-pointer shadow-xs">
@@ -735,6 +759,7 @@
             </button>
           </div>
           <div id="products-overview-grid" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+          <div id="stocking-panel-box"></div>
         </section>
 
         <!-- ================= Invoices & Accounts ================= -->
@@ -1091,74 +1116,57 @@
         <input type="hidden" id="tt-ev-email" />
         <textarea id="tt-ev-notes" class="hidden"></textarea>
 
+        <select id="tt-ev-source" class="hidden"><option value="main" selected>Main Booking</option></select>
+        <input type="hidden" id="tt-patient-search" />
         <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-start">
-          <!-- 左欄：搜尋病人、Calendar、Date、Title / Client Name、Phone (WhatsApp 超連結) -->
+          <!-- 左欄：合併搜尋病人及 Preferred Name + Date / Start / End + WhatsApp 直連 -->
           <div class="md:col-span-7 space-y-2.5">
-            <div id="tt-quick-patient-wrap">
+            <div>
               <div class="flex items-center justify-between mb-0.5">
-                <label class="block text-[11px] font-semibold text-slate-600">搜尋現有病人（名稱／電話／編號）</label>
+                <label class="block text-[11px] font-semibold text-slate-600">病人／搜尋現有病人（名稱／電話／編號） *</label>
                 <button type="button" id="tt-patient-file-link" onclick="openMatchedTtPatientFile_()" class="hidden text-[11px] font-bold text-[#0d6c87] hover:text-[#009fe3] underline cursor-pointer"></button>
               </div>
               <div class="relative">
-                <input id="tt-patient-search" type="text" placeholder="輸入姓名、電話或 P0001..."
-                  oninput="handleTtPatientSearchInput()"
+                <input id="tt-ev-title" type="text" required placeholder="搜尋現有病人或輸入名稱..."
+                  oninput="handleTtMergedTitleInput()"
                   onfocus="renderTtPatientDropdown()"
-                  class="w-full px-3 py-1.5 border border-slate-300 rounded-xl text-xs" />
+                  class="w-full px-3 py-1.5 border border-slate-300 rounded-xl text-xs font-semibold" />
                 <div id="tt-patient-dropdown" class="hidden absolute left-0 right-0 mt-1 bg-white border border-sky-200 rounded-xl shadow-xl z-50 max-h-48 overflow-y-auto"></div>
               </div>
-
             </div>
 
-            <div class="grid grid-cols-2 gap-2">
-              <div>
-                <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Calendar</label>
-                <select id="tt-ev-source" onchange="onTtSourceOrStartChange()" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-xl bg-white text-xs">
-                  <option value="main">Main Booking</option>
-                  <option value="kartik">Kartik's Schedule</option>
-                  <option value="nap">NAP Kartik</option>
-                  <option value="eddie">Eddie Exercise</option>
-                </select>
-              </div>
+            <div class="grid grid-cols-3 gap-2">
               <div>
                 <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Date *</label>
-                <input id="tt-ev-date" type="date" required class="w-full px-2.5 py-1.5 border border-slate-300 rounded-xl text-xs" />
+                <input id="tt-ev-date" type="date" required class="w-full px-2 py-1.5 border border-slate-300 rounded-xl text-xs" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Start *</label>
+                <input id="tt-ev-start" type="time" required onchange="onTtSourceOrStartChange()" class="w-full px-2 py-1.5 border border-slate-300 rounded-xl bg-white text-xs" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">End *</label>
+                <input id="tt-ev-end" type="time" required onchange="onTtEndChange()" class="w-full px-2 py-1.5 border border-slate-300 rounded-xl bg-white text-xs" />
               </div>
             </div>
 
-            <div>
-              <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Title / Client Name *</label>
-              <input id="tt-ev-title" type="text" required placeholder="例如：陳大文 / 91234567" class="w-full px-3 py-1.5 border border-slate-300 rounded-xl text-xs" />
-            </div>
-
-            <div>
-              <div class="flex items-center justify-between mb-0.5">
-                <label class="block text-[11px] font-semibold text-slate-600">Phone (WhatsApp)</label>
-                <a id="tt-whatsapp-link" href="#" target="_blank" rel="noopener noreferrer"
-                  class="hidden inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-[11px] font-bold transition">
-                  💬 開啟 WhatsApp
-                </a>
-              </div>
-              <input id="tt-ev-phone" type="text" placeholder="8位數字或852..." oninput="updateTtWhatsappLink_()" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-xl text-xs" />
+            <div class="flex items-center justify-between gap-2 bg-emerald-50/60 border border-emerald-200 rounded-xl px-3 py-2">
+              <input id="tt-ev-phone" type="hidden" />
+              <a id="tt-whatsapp-link" href="#" target="_blank" rel="noopener noreferrer"
+                class="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-700 hover:text-emerald-900 underline">
+                💬 WhatsApp 聯絡客人
+              </a>
+              <span id="tt-wa-phone-display" class="text-xs font-mono text-slate-600">未有電話</span>
             </div>
           </div>
 
-          <!-- 右欄：附加 Exercise Session（連同 Start / End 時間放埋一齊）及 NAP / 通知 / 已入帳紀錄 -->
+          <!-- 右欄：運動時間 + First Assessment + 入唔入 NAP Kartik + 通知 Client -->
           <div class="md:col-span-5 space-y-2.5">
             <div id="tt-eddie-linked-badge" class="hidden bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-1.5 text-xs font-bold text-emerald-800"></div>
             <div id="tt-eddie-option-box" class="bg-emerald-50/70 border border-emerald-200 rounded-xl px-3 py-2.5 space-y-2">
-              <div class="grid grid-cols-2 gap-2">
-                <div>
-                  <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Start *</label>
-                  <input id="tt-ev-start" type="time" required onchange="onTtSourceOrStartChange()" class="w-full px-2 py-1.5 border border-slate-300 rounded-xl bg-white text-xs" />
-                </div>
-                <div>
-                  <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">End *</label>
-                  <input id="tt-ev-end" type="time" required onchange="onTtEndChange()" class="w-full px-2 py-1.5 border border-slate-300 rounded-xl bg-white text-xs" />
-                </div>
-              </div>
-              <label class="flex items-center gap-2 text-xs font-bold text-emerald-900 cursor-pointer pt-0.5">
+              <label class="flex items-center gap-2 text-xs font-bold text-emerald-900 cursor-pointer">
                 <input type="checkbox" id="tt-add-eddie" onchange="toggleTtEddieFields()" class="rounded accent-emerald-600" />
-                <span>附加 Exercise Session</span>
+                <span>運動時間</span>
               </label>
               <div id="tt-eddie-fields" class="hidden grid grid-cols-3 gap-1.5 pt-0.5">
                 <div>
@@ -1176,7 +1184,7 @@
               </div>
             </div>
 
-            <div class="flex flex-wrap items-center justify-between gap-2 px-1">
+            <div class="flex flex-wrap items-center gap-2 px-1">
               <div id="tt-first-case-wrap">
                 <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-cyan-300 bg-cyan-50 hover:bg-cyan-100 text-xs font-bold text-cyan-900 cursor-pointer select-none">
                   <input type="checkbox" id="tt-is-first-case" class="rounded accent-cyan-700" />
@@ -1184,19 +1192,19 @@
                 </label>
               </div>
               <div id="tt-nap-option-wrap">
-                <label class="flex items-center gap-1.5 text-xs font-bold text-amber-950 cursor-pointer">
+                <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-amber-300 bg-amber-50 hover:bg-amber-100 text-xs font-bold text-amber-950 cursor-pointer select-none">
                   <input type="checkbox" id="tt-add-nap" class="rounded accent-amber-600" />
-                  <span>同時加入 NAP Kartik</span>
+                  <span>入 NAP Kartik</span>
                 </label>
               </div>
               <div id="tt-notify-client-wrap">
-                <label class="flex items-center gap-1.5 text-xs font-semibold text-slate-700 cursor-pointer">
+                <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-sky-300 bg-sky-50 hover:bg-sky-100 text-xs font-bold text-[#163a70] cursor-pointer select-none">
                   <input type="checkbox" id="tt-notify-client" class="rounded accent-[#009fe3]" />
-                  <span>通知客人</span>
+                  <span>通知 Client</span>
                 </label>
               </div>
             </div>
-            <div id="tt-notify-auto-note" class="hidden text-[11px] text-slate-500 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 leading-snug">ℹ️ 更改時間或刪除後，系統將於 5 分鐘無變動後自動寄電郵通知客人。</div>
+            <div id="tt-notify-auto-note" class="hidden"></div>
 
             <div id="tt-paid-summary-box" class="hidden bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2 text-[11px] text-emerald-950 space-y-1">
               <div class="flex items-center justify-between gap-2">
@@ -1248,19 +1256,25 @@
         <input type="hidden" id="tx-discount-label" value="" />
         <select id="tx-method" class="hidden"></select>
 
+        <div id="tx-service-buttons" class="hidden"></div>
+        <div id="tx-extra-tapes-grid" class="hidden"></div>
+        <input type="hidden" id="tx-extra-notes" value="" />
+        <input type="hidden" id="tx-extra-amount" value="0" />
+        <input type="hidden" id="tx-patient-price" value="0" />
+
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-start">
-          <!-- 左欄：病人、日期/Dx、服務、原價/折扣、Ex/SW/教練及運動時間 -->
+          <!-- 左欄：合併病人搜尋及 Preferred Name + 單據日期/Dx + 原價/折扣/NAP Kartik 同行 + Ex/SW/教練 + 運動時間 -->
           <div class="lg:col-span-6 space-y-2">
-            <div id="tx-patient-search-wrap" class="bg-sky-50/70 border border-sky-200 rounded-xl p-2.5 space-y-1.5">
+            <div id="tx-patient-search-wrap" class="bg-sky-50/70 border border-sky-200 rounded-xl p-2 space-y-1">
               <div class="flex items-center justify-between">
-                <label class="text-[11px] font-bold brand-text">搜尋病人 *</label>
+                <label class="text-[11px] font-bold brand-text">病人／搜尋現有病人 *</label>
                 <span id="tx-patient-badge" class="text-[11px] font-semibold text-emerald-700"></span>
               </div>
               <div class="relative">
-                <input id="tx-patient-search" type="text" placeholder="姓名、電話、HKID 或 P0001..."
+                <input id="tx-patient-search" type="text" placeholder="搜尋病人或輸入名稱..."
                   oninput="handleTxPatientSearchInput()"
                   onfocus="renderTxPatientDropdown()"
-                  class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg bg-white text-xs" />
+                  class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg bg-white text-xs font-semibold" />
                 <div id="tx-patient-dropdown" class="hidden absolute left-0 right-0 mt-1 bg-white border border-sky-200 rounded-xl shadow-xl z-50 max-h-44 overflow-y-auto"></div>
               </div>
               <input type="hidden" id="tx-patient-id" />
@@ -1277,19 +1291,21 @@
               </div>
             </div>
 
-            <div class="flex items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5">
-              <span class="text-[11px] font-semibold text-slate-600">服務：</span>
-              <div id="tx-service-buttons" class="flex flex-wrap gap-1.5"></div>
-            </div>
-
-            <div class="grid grid-cols-2 gap-2">
+            <div class="grid grid-cols-3 gap-2">
               <div>
                 <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">原價 ($)</label>
-                <input id="tx-orig-fee" type="number" step="1" min="0" value="900" oninput="onOrigFeeChange()" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg bg-white text-xs font-semibold" />
+                <input id="tx-orig-fee" type="number" step="1" min="0" value="900" oninput="onOrigFeeChange()" class="w-full px-2 py-1.5 border border-slate-300 rounded-lg bg-white text-xs font-semibold" />
               </div>
               <div>
                 <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">折扣優惠</label>
                 <select id="tx-discount-select" onchange="onDiscountDropdownChange()" class="w-full px-2 py-1.5 border border-slate-300 rounded-lg bg-white text-xs"></select>
+              </div>
+              <div id="tx-nap-field-box">
+                <label for="tx-nap-report-amount" class="flex items-center justify-between text-[11px] font-bold text-amber-800 mb-0.5">
+                  <span>NAP Kartik</span>
+                  <input type="checkbox" id="tx-sync-nap" checked onchange="onTxSyncNapToggle()" title="同步 NAP Event" class="rounded accent-amber-600" />
+                </label>
+                <input id="tx-nap-report-amount" type="number" step="1" min="0" oninput="onNapReportAmountManualChange()" placeholder="NAP $" class="w-full px-2 py-1.5 border border-amber-300 bg-amber-50/50 rounded-lg text-xs font-bold text-amber-900" />
               </div>
             </div>
 
@@ -1304,13 +1320,14 @@
                 🏋️ 教練 (-$120)
               </button>
             </div>
+
             <div id="tx-eddie-time-box" class="bg-emerald-50/80 border border-emerald-200 rounded-xl p-2 space-y-1.5">
               <div class="flex items-center justify-between gap-2 bg-white/80 border border-emerald-200/80 rounded-lg px-2 py-1">
                 <span class="text-[10px] font-semibold text-slate-600">📅 Appointment 時間：</span>
                 <span id="tx-appt-time-display" class="text-[11px] font-bold brand-text">-</span>
               </div>
               <div class="flex items-center justify-between gap-2">
-                <span class="text-[11px] font-bold text-emerald-900">🏃‍♂️ 運動時間（同步 Eddie Exercise）</span>
+                <span class="text-[11px] font-bold text-emerald-900">🏃‍♂️ 運動時間</span>
                 <label class="flex items-center gap-1 text-[11px] font-bold text-emerald-800 cursor-pointer">
                   <input type="checkbox" id="tx-sync-eddie" class="rounded accent-emerald-600" />
                   <span>同步去 Eddie Exercise</span>
@@ -1329,22 +1346,17 @@
             </div>
           </div>
 
-          <!-- 右欄：Extra 收客錢（Tape 數量）、付款方式、NAP Kartik 及結算預覽 -->
+          <!-- 右欄：3格 Dropdown Extra Tape/Product (+ 可加多行)、付款方式及結算預覽 -->
           <div class="lg:col-span-6 space-y-2">
-            <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 space-y-1.5">
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 space-y-2">
               <div class="flex items-center justify-between">
-                <div class="text-[11px] font-bold text-slate-700">Extra 收客錢（Tape 數量）</div>
-                <span id="tx-tape-subtotal-badge" class="text-[11px] font-semibold text-[#0d6c87]"></span>
-              </div>
-              <div id="tx-extra-tapes-grid" class="grid grid-cols-2 gap-1"></div>
-              <div class="grid grid-cols-3 gap-2 pt-1 border-t border-slate-200/80">
-                <div class="col-span-2">
-                  <input id="tx-extra-notes" type="text" placeholder="Tape 明細或額外項目備註" oninput="recalcTxPreview()" class="w-full px-2 py-1 border border-slate-300 rounded-lg bg-white text-[11px]" />
-                </div>
-                <div>
-                  <input id="tx-extra-amount" type="number" step="1" min="0" value="0" oninput="onExtraAmountChange()" placeholder="Extra $" class="w-full px-2 py-1 border border-slate-300 rounded-lg bg-white text-[11px] font-bold brand-text" />
+                <div class="text-[11px] font-bold text-slate-700">Extra 收客錢（Tape / 產品）</div>
+                <div class="flex items-center gap-2">
+                  <span id="tx-tape-subtotal-badge" class="text-[11px] font-semibold text-[#0d6c87]"></span>
+                  <button type="button" onclick="addExtraTapeRow()" class="px-2.5 py-0.5 bg-sky-600 hover:bg-sky-700 text-white rounded-md text-xs font-bold cursor-pointer" title="新增一行 Extra">+</button>
                 </div>
               </div>
+              <div id="tx-extra-rows-list" class="space-y-1.5"></div>
             </div>
 
             <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 space-y-1.5">
@@ -1353,23 +1365,6 @@
                 <button type="button" onclick="addPaymentSplitRow()" class="px-2 py-0.5 bg-sky-100 hover:bg-sky-200 text-[#163a70] rounded-md text-[11px] font-bold cursor-pointer">+ 分拆</button>
               </div>
               <div id="tx-payment-splits-list" class="space-y-1.5"></div>
-            </div>
-
-            <div class="grid grid-cols-2 gap-2">
-              <div>
-                <label class="block text-[11px] font-bold text-slate-700 mb-0.5">客人實付總額 ($)</label>
-                <input id="tx-patient-price" type="number" step="1" min="0" oninput="onPatientPriceManualChange()" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg text-xs font-bold brand-text" />
-              </div>
-              <div id="tx-nap-field-box">
-                <div class="flex items-center justify-between gap-1 mb-0.5">
-                  <label for="tx-nap-report-amount" class="block text-[11px] font-bold text-amber-800">NAP Kartik</label>
-                  <label id="tx-nap-sync-wrap" class="inline-flex items-center gap-1 text-[11px] font-bold text-amber-900 cursor-pointer">
-                    <input type="checkbox" id="tx-sync-nap" checked onchange="onTxSyncNapToggle()" class="rounded accent-amber-600" />
-                    <span>保留／同步 Event</span>
-                  </label>
-                </div>
-                <input id="tx-nap-report-amount" type="number" step="1" min="0" oninput="onNapReportAmountManualChange()" placeholder="預設原價減折扣" class="w-full px-2.5 py-1.5 border border-amber-300 bg-amber-50/50 rounded-lg text-xs font-bold text-amber-900" />
-              </div>
             </div>
 
             <div class="bg-sky-50/70 border border-sky-200 rounded-xl p-2.5 text-[11px] space-y-1">
@@ -2116,6 +2111,7 @@
         if (!currentPatients.length) refreshAllPatients();
       } else if (section === 'products') {
         renderProductsOverview_();
+        loadStockingItems_();
       } else if (section === 'accounting' || section === 'invoices') {
         if (!document.getElementById('acc-start').value) setAccountingThisMonth();
         loadAccounting();
@@ -3160,6 +3156,8 @@
             onclick="event.stopPropagation(); openEditTimetableEventById('${escapeHtml(ev.source)}',decodeURIComponent('${encId}'))">
             <div class="font-bold truncate">${titleInnerHtml}</div>
             <div class="text-[10px] opacity-90 truncate">${escapeHtml(ev.startTime)}–${escapeHtml(ev.endTime)}</div>
+            <div title="上下拖拉調整時長" onmousedown="onExistingEvResizeStart(event, '${escapeHtml(ev.source)}', '${encId}')"
+              style="position:absolute;left:0;right:0;bottom:0;height:6px;cursor:ns-resize;background:rgba(255,255,255,0.22);"></div>
           </div>`;
         });
         if (ttDraftEvent && ttDraftEvent.date === ymd) {
@@ -7393,6 +7391,357 @@
           }
         } catch (e) {}
         showToast(res.message || '已儲存範本');
+      } catch (err) {
+        showToast(err.message);
+      } finally {
+        setLoading(false);
+      }
+    }
+
+
+    function openPublicFormInTab(formType) {
+      setLoading(true, formType === 'teledoc' ? '開啟視像醫生預約表格...' : '開啟新朋友問卷...');
+      const url = `${getBasePageUrl_()}?form=${encodeURIComponent(formType)}`;
+      window.open(url, '_blank');
+      setTimeout(() => setLoading(false), 300);
+    }
+
+    function handleTtMergedTitleInput() {
+      const titleVal = document.getElementById('tt-ev-title').value.trim();
+      const sInp = document.getElementById('tt-patient-search');
+      if (sInp) sInp.value = titleVal;
+      selectedTtPatient = null;
+      syncTtPatientLink_();
+      renderTtPatientDropdown();
+    }
+
+    function renderTtPatientDropdown() {
+      const inp = document.getElementById('tt-ev-title');
+      const dd = document.getElementById('tt-patient-dropdown');
+      if (!inp || !dd) return;
+      const q = inp.value.trim().toLowerCase();
+      const qClean = q.replace(/[\(\)\-\s]/g, '');
+      const matches = currentPatients.filter(p => {
+        if (!q) return true;
+        const hkidMasked = String(p.HKID_Masked || '').toLowerCase();
+        const hkidClean = hkidMasked.replace(/[\*\(\)\-\s]/g, '');
+        const hay = [
+          p.Patient_ID, p.English_Name, p.Chinese_Name, p.Preferred_Name,
+          p.Phone_WhatsApp, p.Email, hkidMasked
+        ].join(' ').toLowerCase();
+        return hay.includes(q) || (qClean && hkidClean.includes(qClean));
+      }).slice(0, 10);
+      if (!matches.length) {
+        dd.innerHTML = `<div class="px-3.5 py-2.5 text-xs text-slate-400">找不到符合「${escapeHtml(q)}」嘅病人（仍可直接輸入名稱）</div>`;
+        dd.classList.remove('hidden');
+        return;
+      }
+      dd.innerHTML = matches.map(p => {
+        const prefOrName = (p.Preferred_Name || '').trim() || formatPatientDisplayName(p);
+        const sub = [p.Phone_WhatsApp, p.Patient_ID].filter(Boolean).join(' · ');
+        return `
+          <div onclick="selectTtPatientById('${escapeHtml(p.Patient_ID)}')"
+            class="px-3.5 py-2 hover:bg-sky-50 cursor-pointer border-b border-slate-50 last:border-b-0">
+            <div class="text-xs font-bold brand-text">${escapeHtml(prefOrName)} <span class="font-normal text-slate-400">(${escapeHtml(formatPatientDisplayName(p))})</span></div>
+            <div class="text-[11px] text-slate-500">${escapeHtml(sub)}</div>
+          </div>
+        `;
+      }).join('');
+      dd.classList.remove('hidden');
+    }
+
+    function applyTtPatientSelection(p) {
+      if (!p) return;
+      selectedTtPatient = p;
+      const preferred = (p.Preferred_Name || '').trim() || formatPatientDisplayName(p);
+      document.getElementById('tt-ev-title').value = preferred;
+      document.getElementById('tt-ev-phone').value = p.Phone_WhatsApp || '';
+      updateTtWhatsappLink_();
+      document.getElementById('tt-ev-email').value = p.Email || '';
+      document.getElementById('tt-patient-dropdown').classList.add('hidden');
+      syncTtPatientLink_();
+    }
+
+    function updateTtWhatsappLink_() {
+      const linkEl = document.getElementById('tt-whatsapp-link');
+      const dispEl = document.getElementById('tt-wa-phone-display');
+      const phoneInp = document.getElementById('tt-ev-phone');
+      if (!linkEl || !phoneInp) return;
+      let digits = String(phoneInp.value || '').replace(/\D/g, '');
+      if (digits.length === 8) digits = '852' + digits;
+      if (digits.length >= 8) {
+        linkEl.href = `https://wa.me/${digits}`;
+        linkEl.classList.remove('hidden');
+        if (dispEl) dispEl.textContent = digits;
+      } else {
+        linkEl.href = '#';
+        if (dispEl) dispEl.textContent = '未有電話';
+      }
+    }
+
+    // 編輯單據：合併搜尋並顯示 Preferred Name
+    function selectTxPatientById(patientId) {
+      const p = currentPatients.find(item => item.Patient_ID === patientId);
+      if (p) {
+        selectedTxPatient = p;
+        const preferred = (p.Preferred_Name || '').trim() || formatPatientDisplayName(p);
+        document.getElementById('tx-patient-id').value = p.Patient_ID;
+        document.getElementById('tx-patient-search').value = preferred;
+        document.getElementById('tx-patient-badge').textContent = `✅ ${p.Patient_ID}`;
+        if (document.getElementById('tx-mode').value === 'create') {
+          const latestDx = (p.Medical_Notes || p.Injury_Location || '').trim();
+          document.getElementById('tx-dx').value = latestDx;
+          const curDate = document.getElementById('tx-appt-date').value || document.getElementById('tx-date').value;
+          syncTxEddieTimesWithAppt_(curDate, document.getElementById('tx-appt-start').value, document.getElementById('tx-appt-end').value, txHasExercise, p.Patient_ID, preferred);
+        }
+        document.getElementById('tx-patient-dropdown').classList.add('hidden');
+      }
+    }
+
+    // Extra Tape / 產品：3格 dropdown + 「+」加多行
+    let txExtraRowsState = [];
+    function getTapePrice_(tapeName) {
+      const svcs = (pricingConfig && pricingConfig.services) || DEFAULT_PRICING.services;
+      const found = svcs.find(s => String(s.name || '').trim().toLowerCase() === String(tapeName || '').trim().toLowerCase());
+      return found ? Number(found.price || 0) : 0;
+    }
+
+    function addExtraTapeRow(presetName, presetQty) {
+      const firstTape = presetName || EXTRA_TAPE_NAMES_[0];
+      const qty = Math.max(1, Number(presetQty || 1));
+      txExtraRowsState.push({ name: firstTape, qty: qty });
+      renderExtraTapeRows_();
+      syncExtraTapesFromRows_();
+    }
+
+    function removeExtraTapeRow(idx) {
+      txExtraRowsState.splice(idx, 1);
+      renderExtraTapeRows_();
+      syncExtraTapesFromRows_();
+    }
+
+    function renderExtraTapeRows_() {
+      const box = document.getElementById('tx-extra-rows-list');
+      if (!box) return;
+      if (!txExtraRowsState.length) {
+        box.innerHTML = '<div class="text-[11px] text-slate-400 py-1">未有加選 Extra Tape / 產品，按右上角「+」新增。</div>';
+        return;
+      }
+      box.innerHTML = txExtraRowsState.map((row, idx) => {
+        const unitP = getTapePrice_(row.name);
+        const lineTotal = unitP * Number(row.qty || 1);
+        const tapeOpts = EXTRA_TAPE_NAMES_.map(t =>
+          `<option value="${escapeHtml(t)}" ${t === row.name ? 'selected' : ''}>${escapeHtml(t)}</option>`
+        ).join('');
+        const qtyOpts = [1, 2, 3, 4, 5, 6, 8, 10].map(q =>
+          `<option value="${q}" ${q === Number(row.qty || 1) ? 'selected' : ''}>x${q}</option>`
+        ).join('');
+        return `
+          <div class="grid grid-cols-12 gap-1.5 items-center bg-white border border-slate-200 rounded-lg p-1.5">
+            <select onchange="txExtraRowsState[${idx}].name = this.value; renderExtraTapeRows_(); syncExtraTapesFromRows_();"
+              class="col-span-6 px-2 py-1 border border-slate-300 rounded-lg bg-white text-xs font-semibold">
+              ${tapeOpts}
+            </select>
+            <select onchange="txExtraRowsState[${idx}].qty = Number(this.value); renderExtraTapeRows_(); syncExtraTapesFromRows_();"
+              class="col-span-3 px-1.5 py-1 border border-slate-300 rounded-lg bg-white text-xs font-bold text-center">
+              ${qtyOpts}
+            </select>
+            <div class="col-span-2 text-right font-bold brand-text text-xs">$${lineTotal}</div>
+            <button type="button" onclick="removeExtraTapeRow(${idx})" class="col-span-1 text-red-500 hover:bg-red-50 rounded text-xs font-bold cursor-pointer text-center">✕</button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function syncExtraTapesFromRows_() {
+      txTapeQuantities = {};
+      let sumAmt = 0;
+      const parts = [];
+      txExtraRowsState.forEach(r => {
+        const q = Math.max(1, Number(r.qty || 1));
+        txTapeQuantities[r.name] = (txTapeQuantities[r.name] || 0) + q;
+        sumAmt += getTapePrice_(r.name) * q;
+        parts.push(`${r.name} x${q}`);
+      });
+      const notesEl = document.getElementById('tx-extra-notes');
+      const amtEl = document.getElementById('tx-extra-amount');
+      const badgeEl = document.getElementById('tx-tape-subtotal-badge');
+      if (notesEl) notesEl.value = parts.join(', ');
+      if (amtEl) amtEl.value = String(sumAmt);
+      if (badgeEl) badgeEl.textContent = sumAmt > 0 ? `Extra 小計：+$${sumAmt}` : '';
+      txManualPriceMode = false;
+      recalcTxPreview();
+    }
+
+    // 直接上下拖拉已建立 Booking 底部拉長／縮短
+    let _resizingExistingEv = null;
+    function onExistingEvResizeStart(e, source, encId) {
+      e.preventDefault();
+      e.stopPropagation();
+      const eventId = decodeURIComponent(encId);
+      const item = ttItems.find(it => it.source === source && it.eventId === eventId);
+      if (!item) return;
+      const [sh, sm] = String(item.startTime || '09:00').split(':').map(Number);
+      const [eh, em] = String(item.endTime || '10:00').split(':').map(Number);
+      _resizingExistingEv = {
+        item: item,
+        startY: e.clientY,
+        startMins: sh * 60 + sm,
+        origEndMins: eh * 60 + em,
+        nextEndMins: eh * 60 + em
+      };
+    }
+
+    window.addEventListener('mousemove', (e) => {
+      if (!_resizingExistingEv) return;
+      const dy = e.clientY - _resizingExistingEv.startY;
+      const qPx = TT_ROW_HEIGHT / 4;
+      const deltaQuarters = Math.round(dy / qPx);
+      const nextEnd = Math.max(_resizingExistingEv.startMins + 15, Math.min(23 * 60 + 45, _resizingExistingEv.origEndMins + deltaQuarters * 15));
+      _resizingExistingEv.nextEndMins = nextEnd;
+      _resizingExistingEv.item.endTime = minsToHm_(nextEnd);
+      renderTimetableGrid_();
+    });
+
+    window.addEventListener('mouseup', async () => {
+      if (!_resizingExistingEv) return;
+      const info = _resizingExistingEv;
+      _resizingExistingEv = null;
+      if (info.nextEndMins === info.origEndMins) return;
+      const newEndHm = minsToHm_(info.nextEndMins);
+      const cleanNotes = String(info.item.description || '').replace(/\n?[CMS_META][\s\S]*$/g, '').trim();
+      setLoading(true, `更新時長至 ${info.item.startTime}–${newEndHm}...`);
+      try {
+        await apiPost({
+          action: 'update_timetable_event',
+          data: {
+            source: info.item.source,
+            eventId: info.item.eventId,
+            date: info.item.date,
+            startTime: info.item.startTime,
+            endTime: newEndHm,
+            title: info.item.title,
+            phone: info.item.phone || '',
+            email: info.item.email || '',
+            patientId: info.item.patientId || '',
+            notes: cleanNotes,
+            location: info.item.location || '',
+            notifyClient: false
+          }
+        });
+        showToast(`已調整時間為 ${info.item.startTime}–${newEndHm}`);
+        await loadTimetable();
+      } catch (err) {
+        showToast(err.message);
+        await loadTimetable();
+      } finally {
+        setLoading(false);
+      }
+    });
+
+    // Products + Stocking（存貨、成本、扣存貨、直接扣存作贈送／自用）
+    let stockingItems = [];
+    async function loadStockingItems_() {
+      try {
+        const res = await apiPost({ action: 'get_stocking' });
+        if (res && Array.isArray(res.items)) {
+          stockingItems = res.items;
+          renderStockingTable_();
+        }
+      } catch (e) {}
+    }
+
+    function renderStockingTable_() {
+      const box = document.getElementById('stocking-panel-box');
+      if (!box) return;
+      const rowsHtml = stockingItems.map((it, idx) => `
+        <tr class="hover:bg-sky-50/40">
+          <td class="py-2.5 px-3 font-bold brand-text text-xs">${escapeHtml(it.name)}</td>
+          <td class="py-2.5 px-3 text-center text-xs font-bold">${Number(it.stockQty || 0)}</td>
+          <td class="py-2.5 px-3 text-right text-xs text-slate-600">$${Number(it.unitCost || 0)}</td>
+          <td class="py-2.5 px-3 text-xs text-slate-500">${escapeHtml(it.lastAction || '-')}</td>
+          <td class="py-2.5 px-3 text-right space-x-1.5 whitespace-nowrap">
+            <button type="button" onclick="directDeductStockPrompt(${idx}, '贈送')" class="px-2.5 py-1 bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 rounded-lg text-[11px] font-bold cursor-pointer">🎁 扣存（贈送）</button>
+            <button type="button" onclick="directDeductStockPrompt(${idx}, '自用')" class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 rounded-lg text-[11px] font-bold cursor-pointer">🙋 扣存（自用）</button>
+            <button type="button" onclick="editStockItemPrompt(${idx})" class="px-2.5 py-1 bg-sky-50 hover:bg-sky-100 text-[#0d6c87] border border-sky-200 rounded-lg text-[11px] font-bold cursor-pointer">✏️ 存貨/成本</button>
+          </td>
+        </tr>
+      `).join('');
+
+      box.innerHTML = `
+        <div class="brand-card rounded-2xl p-5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="font-bold brand-text text-base">📦 Tape &amp; 產品 Stocking（存貨、成本及直接扣存）</h3>
+              <p class="text-xs text-slate-500">顯示現有存貨與成本；贈送或自用可直接扣存貨，唔會計入賣出單據。</p>
+            </div>
+            <button type="button" onclick="addNewStockItemPrompt()" class="px-3.5 py-1.5 bg-[#0d6c87] hover:bg-[#09546a] text-white rounded-xl text-xs font-bold cursor-pointer">+ 新增存貨項目</button>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-sky-50/70 text-slate-600 border-b border-sky-100 uppercase">
+                  <th class="py-2.5 px-3">物品名稱</th>
+                  <th class="py-2.5 px-3 text-center">現有存貨</th>
+                  <th class="py-2.5 px-3 text-right">成本 ($)</th>
+                  <th class="py-2.5 px-3">最近紀錄</th>
+                  <th class="py-2.5 px-3 text-right">操作</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">${rowsHtml || '<tr><td colspan="5" class="py-4 text-center text-slate-400">載入中...</td></tr>'}</tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    async function directDeductStockPrompt(idx, reason) {
+      const it = stockingItems[idx];
+      if (!it) return;
+      const qtyStr = prompt(`直接扣減「${it.name}」（現有 ${it.stockQty}）作【${reason}】，輸入扣減數量：`, '1');
+      if (qtyStr === null) return;
+      const qty = Math.max(1, Number(qtyStr || 1));
+      setLoading(true, `正在扣減 ${it.name}（${reason}）...`);
+      try {
+        const res = await apiPost({ action: 'adjust_stocking', data: { name: it.name, delta: -qty, reason: reason } });
+        showToast(res.message || '已扣減存貨');
+        await loadStockingItems_();
+      } catch (err) {
+        showToast(err.message);
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    async function editStockItemPrompt(idx) {
+      const it = stockingItems[idx];
+      if (!it) return;
+      const nextQtyStr = prompt(`修改「${it.name}」現有存貨數量：`, String(it.stockQty));
+      if (nextQtyStr === null) return;
+      const nextCostStr = prompt(`修改「${it.name}」單位成本 ($)：`, String(it.unitCost));
+      if (nextCostStr === null) return;
+      setLoading(true, '正在更新存貨及成本...');
+      try {
+        await apiPost({ action: 'save_stocking_item', data: { name: it.name, stockQty: Number(nextQtyStr || 0), unitCost: Number(nextCostStr || 0) } });
+        showToast('已更新存貨及成本');
+        await loadStockingItems_();
+      } catch (err) {
+        showToast(err.message);
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    async function addNewStockItemPrompt() {
+      const name = prompt('輸入新 Tape / 產品名稱：', '');
+      if (!name || !name.trim()) return;
+      const qty = Number(prompt('輸入初始存貨數量：', '10') || 0);
+      const cost = Number(prompt('輸入單位成本 ($)：', '30') || 0);
+      setLoading(true, '正在新增存貨項目...');
+      try {
+        await apiPost({ action: 'save_stocking_item', data: { name: name.trim(), stockQty: qty, unitCost: cost } });
+        showToast('已新增存貨項目');
+        await loadStockingItems_();
       } catch (err) {
         showToast(err.message);
       } finally {
