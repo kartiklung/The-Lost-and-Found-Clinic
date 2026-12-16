@@ -4138,12 +4138,50 @@
       openClinicalNoteModal('', visitDate);
     }
 
-    function arriveAndOpenPaymentFromModal() {
+    async function arriveAndOpenPaymentFromModal() {
       const evId = document.getElementById('tt-ev-id').value.trim();
       const source = document.getElementById('tt-ev-orig-source').value || 'main';
       if (!evId) return;
       const item = ttItems.find(it => it.source === source && it.eventId === evId);
       if (!item) return;
+      const isPaidEvent = item.source === 'main' && /^(?:✅|✓)/.test(String(item.title || '').trim());
+      if (isPaidEvent) {
+        setLoading(true, '正在讀取已付款單據...');
+        try {
+          const res = await apiPost({
+            action: 'get_transactions',
+            startDate: item.date,
+            endDate: item.date,
+            patientId: item.patientId || ''
+          });
+          let list = (res && res.transactions) || [];
+          if (!list.length && item.patientId) {
+            const res2 = await apiPost({ action: 'get_transactions', startDate: item.date, endDate: item.date });
+            list = (res2 && res2.transactions) || [];
+          }
+          const cleanTitle = String(item.title || '').replace(/^(?:✅|✓|\s)+/g, '').trim().toLowerCase();
+          let matchedTx = item.patientId ? (list.find(t => t.Patient_ID === item.patientId) || null) : null;
+          if (!matchedTx && cleanTitle) {
+            matchedTx = list.find(t => {
+              const pName = String(t.Patient_Name || '').toLowerCase();
+              return pName && (pName.includes(cleanTitle) || cleanTitle.includes(pName));
+            }) || null;
+          }
+          if (!matchedTx && list.length === 1) matchedTx = list[0];
+          if (matchedTx) {
+            if (!currentTransactions.some(t => t.Tx_ID === matchedTx.Tx_ID)) {
+              currentTransactions.unshift(matchedTx);
+            }
+            closeTimetableModal();
+            openEditTxModal(matchedTx.Tx_ID);
+            return;
+          }
+        } catch (err) {
+          showToast('讀取舊單據失敗：' + err.message);
+        } finally {
+          setLoading(false);
+        }
+      }
       // 唔喺呢度提早加綠 ✅，等真正儲存好收據單據先加
       closeTimetableModal();
       openPaymentModalForTimetableItem(item);
