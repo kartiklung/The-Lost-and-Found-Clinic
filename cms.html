@@ -1915,7 +1915,7 @@
 
       // 先從快取即時畫出上次 Timetable，再與 get_bootstrap 並行同步，載入速度加快一倍
       try {
-        const ttCached = sessionStorage.getItem('TLFC_CMS_TT_CACHE_V1');
+        const ttCached = sessionStorage.getItem('TLFC_CMS_TT_CACHE_V2');
         if (ttCached) {
           const parsedTt = JSON.parse(ttCached);
           if (parsedTt && Array.isArray(parsedTt.items)) {
@@ -2950,7 +2950,7 @@
           endDate: range.endStr
         });
         ttItems = res.items || [];
-        try { sessionStorage.setItem('TLFC_CMS_TT_CACHE_V1', JSON.stringify({ items: ttItems })); } catch (e) {}
+        try { sessionStorage.setItem('TLFC_CMS_TT_CACHE_V2', JSON.stringify({ items: ttItems })); } catch (e) {}
         if (res.calendarColors) ttCalendarColors = Object.assign({}, ttCalendarColors, res.calendarColors);
         const warnEl = document.getElementById('tt-warnings');
         if (warnEl) {
@@ -3026,6 +3026,25 @@
         cluster.forEach(item => { item.totalCols = totalCols; });
       });
       return prepared;
+    }
+
+        function mapGCalColorClient_(raw, fallback) {
+      const c = String(raw || '').trim().toUpperCase();
+      if (/^#[0-9A-F]{3,8}$/i.test(c)) return c;
+      const m = {
+        '1': '#7986cb', 'LAVENDER': '#7986cb',
+        '2': '#33b679', 'SAGE': '#33b679',
+        '3': '#8e24aa', 'GRAPE': '#8e24aa',
+        '4': '#e67c73', 'FLAMINGO': '#e67c73',
+        '5': '#f6bf26', 'BANANA': '#f6bf26',
+        '6': '#f4511e', 'TANGERINE': '#f4511e',
+        '7': '#039be5', 'PEACOCK': '#039be5', 'CYAN': '#06b6d4',
+        '8': '#616161', 'GRAPHITE': '#616161',
+        '9': '#3f51b5', 'BLUEBERRY': '#3f51b5',
+        '10': '#0b8043', 'BASIL': '#0b8043',
+        '11': '#d50000', 'TOMATO': '#d50000'
+      };
+      return m[c] || fallback || '#06b6d4';
     }
 
     function renderTimetableGrid_() {
@@ -3110,7 +3129,8 @@
           const heightPx = Math.max(22, ((item.visualEnd - item.rawStart) / 60) * TT_ROW_HEIGHT - 2);
           const leftCss = `calc(${(item.col / item.totalCols) * 100}% + 2px)`;
           const widthCss = `calc(${100 / item.totalCols}% - 4px)`;
-          const bg = ev.calendarColor || ttCalendarColors[ev.source] || '#0284c7';
+          const isFirstFallback = (ev.source === 'main') && (ev.isFirstCase || /First time seeing Kartik[：:]\s*(是|yes|true)/i.test(String(ev.description || '')) || Boolean(String(ev.eventColor || '').trim()));
+          const bg = isFirstFallback ? mapGCalColorClient_(ev.firstCaseColor || ev.eventColor, '#06b6d4') : (ev.calendarColor || ttCalendarColors[ev.source] || '#0284c7');
           const encId = encodeURIComponent(ev.eventId);
           const matchedP = resolvePatientForTimetableItem_(ev);
           let displayEvTitle = ev.title;
