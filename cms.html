@@ -1178,9 +1178,9 @@
 
             <div class="flex flex-wrap items-center justify-between gap-2 px-1">
               <div id="tt-first-case-wrap">
-                <label class="flex items-center gap-1.5 text-xs font-bold text-cyan-800 cursor-pointer">
-                  <input type="checkbox" id="tt-is-first-case" class="rounded accent-cyan-600" />
-                  <span>🆕 新症 (First Case)</span>
+                <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-cyan-300 bg-cyan-50 hover:bg-cyan-100 text-xs font-bold text-cyan-900 cursor-pointer select-none">
+                  <input type="checkbox" id="tt-is-first-case" class="rounded accent-cyan-700" />
+                  <span>🩺 First Assessment</span>
                 </label>
               </div>
               <div id="tt-nap-option-wrap">
@@ -3595,7 +3595,7 @@
       const firstCaseChk = document.getElementById('tt-is-first-case');
       const firstCaseWrap = document.getElementById('tt-first-case-wrap');
       if (firstCaseWrap) firstCaseWrap.classList.toggle('hidden', defaultSrc !== 'main');
-      if (firstCaseChk) firstCaseChk.checked = (defaultSrc === 'main');
+      if (firstCaseChk) firstCaseChk.checked = false;
       const napOptWrap = document.getElementById('tt-nap-option-wrap');
       const napOptChk = document.getElementById('tt-add-nap');
       if (napOptWrap) napOptWrap.classList.remove('hidden');
@@ -3689,7 +3689,7 @@
       const firstCaseChkEdit = document.getElementById('tt-is-first-case');
       const firstCaseWrapEdit = document.getElementById('tt-first-case-wrap');
       if (firstCaseWrapEdit) firstCaseWrapEdit.classList.toggle('hidden', item.source !== 'main');
-      if (firstCaseChkEdit) firstCaseChkEdit.checked = Boolean(item.isFirstCase || /First time seeing Kartik[：:]\s*(是|yes|true)/i.test(String(item.description || '')));
+      if (firstCaseChkEdit) firstCaseChkEdit.checked = Boolean(item.isFirstCase || /First_Assessment:\s*(?:YES|是|true)/i.test(String(item.description || '')) || /First time seeing Kartik[：:]\s*(?:是|yes|true)/i.test(String(item.description || '')));
       const napOptWrapEdit = document.getElementById('tt-nap-option-wrap');
       if (napOptWrapEdit) napOptWrapEdit.classList.add('hidden');
       document.getElementById('tt-notify-client-wrap').classList.add('hidden');
