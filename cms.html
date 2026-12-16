@@ -1243,7 +1243,7 @@
         <select id="tx-method" class="hidden"></select>
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-start">
-          <!-- 左欄：病人、日期/Dx、服務、原價/折扣、Ex/SW/教練、Extra 收客錢（Tape 數量） -->
+          <!-- 左欄：病人、日期/Dx、服務、原價/折扣、Ex/SW/教練及運動時間 -->
           <div class="lg:col-span-6 space-y-2">
             <div id="tx-patient-search-wrap" class="bg-sky-50/70 border border-sky-200 rounded-xl p-2.5 space-y-1.5">
               <div class="flex items-center justify-between">
@@ -1317,7 +1317,10 @@
                 </div>
               </div>
             </div>
+          </div>
 
+          <!-- 右欄：Extra 收客錢（Tape 數量）、付款方式、NAP Kartik 及結算預覽 -->
+          <div class="lg:col-span-6 space-y-2">
             <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 space-y-1.5">
               <div class="flex items-center justify-between">
                 <div class="text-[11px] font-bold text-slate-700">Extra 收客錢（Tape 數量）</div>
@@ -1333,10 +1336,7 @@
                 </div>
               </div>
             </div>
-          </div>
 
-          <!-- 右欄：付款方式、客人實付總額及結算預覽 -->
-          <div class="lg:col-span-6 space-y-2">
             <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 space-y-1.5">
               <div class="flex items-center justify-between">
                 <label class="text-[11px] font-bold text-slate-700">付款方式及分拆</label>
@@ -1350,8 +1350,14 @@
                 <label class="block text-[11px] font-bold text-slate-700 mb-0.5">客人實付總額 ($)</label>
                 <input id="tx-patient-price" type="number" step="1" min="0" oninput="onPatientPriceManualChange()" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg text-xs font-bold brand-text" />
               </div>
-              <div>
-                <label class="block text-[11px] font-bold text-amber-800 mb-0.5">NAP Kartik</label>
+              <div id="tx-nap-field-box">
+                <div class="flex items-center justify-between gap-1 mb-0.5">
+                  <label for="tx-nap-report-amount" class="block text-[11px] font-bold text-amber-800">NAP Kartik</label>
+                  <label id="tx-nap-sync-wrap" class="inline-flex items-center gap-1 text-[11px] font-bold text-amber-900 cursor-pointer">
+                    <input type="checkbox" id="tx-sync-nap" checked onchange="onTxSyncNapToggle()" class="rounded accent-amber-600" />
+                    <span>保留／同步 Event</span>
+                  </label>
+                </div>
                 <input id="tx-nap-report-amount" type="number" step="1" min="0" oninput="onNapReportAmountManualChange()" placeholder="預設原價減折扣" class="w-full px-2.5 py-1.5 border border-amber-300 bg-amber-50/50 rounded-lg text-xs font-bold text-amber-900" />
               </div>
             </div>
@@ -4596,6 +4602,42 @@
       } catch (e) {}
     }
 
+    function onTxSyncNapToggle() {
+      const chk = document.getElementById('tx-sync-nap');
+      const amtInp = document.getElementById('tx-nap-report-amount');
+      if (chk && !chk.checked) {
+        if (amtInp) {
+          amtInp.disabled = true;
+          amtInp.classList.add('opacity-50', 'bg-slate-100');
+        }
+      } else {
+        if (amtInp) {
+          amtInp.disabled = false;
+          amtInp.classList.remove('opacity-50', 'bg-slate-100');
+        }
+      }
+      recalcTxPreview();
+    }
+
+    function applyTxNapState_(useNapFlag) {
+      txUseNap = Boolean(useNapFlag);
+      const fieldBox = document.getElementById('tx-nap-field-box');
+      const chk = document.getElementById('tx-sync-nap');
+      const amtInp = document.getElementById('tx-nap-report-amount');
+      if (fieldBox) {
+        fieldBox.classList.toggle('hidden', !txUseNap);
+      }
+      if (chk) {
+        chk.checked = txUseNap;
+      }
+      if (amtInp) {
+        amtInp.disabled = !txUseNap;
+        if (!txUseNap) {
+          amtInp.value = '';
+        }
+      }
+    }
+
     function recalcTxPreview() {
       const orig = Math.max(0, Number(document.getElementById('tx-orig-fee').value || 900));
       const disc = Math.max(0, Number(document.getElementById('tx-discount-val').value || 0));
@@ -4611,13 +4653,15 @@
       }
       const defaultNapAmt = Math.max(0, orig - disc);
       const napRepInput = document.getElementById('tx-nap-report-amount');
-      if (napRepInput && (!txNapReportManualMode || napRepInput.value === '')) {
+      if (napRepInput && !txNapReportManualMode && document.activeElement !== napRepInput) {
         napRepInput.value = String(defaultNapAmt);
       }
       const napBaseAmt = napRepInput && napRepInput.value !== ''
         ? Math.max(0, Number(napRepInput.value || 0))
         : net;
-      const nap = txUseNap ? Math.max(150, Math.round(napBaseAmt * 0.2)) : 0;
+      const syncNapChecked = document.getElementById('tx-sync-nap') ? document.getElementById('tx-sync-nap').checked : true;
+      const effectiveNapActive = txUseNap && syncNapChecked;
+      const nap = effectiveNapActive ? Math.max(150, Math.round(napBaseAmt * 0.2)) : 0;
       const sw = txUseSw ? 50 : 0;
       const coach = txUseCoach ? 120 : 0;
       const splitRowEls = Array.from(document.querySelectorAll('#tx-payment-splits-list .tx-split-row'));
@@ -5060,7 +5104,7 @@
       document.getElementById('tx-extra-amount').value = o.extraAmount !== undefined ? String(o.extraAmount) : '0';
       document.getElementById('tx-notes').value = o.notes || '';
 
-      txUseNap = o.useNap !== undefined ? Boolean(o.useNap) : true;
+      applyTxNapState_(o.useNap !== undefined ? Boolean(o.useNap) : true);
       txHasExercise = Boolean(o.hasExercise);
       txUseSw = Boolean(o.hasShockwave);
       txUseCoach = Boolean(o.hasExercise);
@@ -5153,14 +5197,17 @@
         }
       }
 
-      txUseNap = Number(tx.NAP_Rent || 0) > 0 || tx.Use_NAP === 'Yes';
+      applyTxNapState_(Number(tx.NAP_Rent || 0) > 0 || tx.Use_NAP === 'Yes');
       txHasExercise = Number(tx.Exercise_Client_Charge || 0) > 0 || String(tx.Exercise_Option || '').startsWith('Yes');
       txUseSw = tx.Shockwave === 'S' || Number(tx.Shockwave_Cost || 0) > 0;
       txUseCoach = Number(tx.Coach_Fee || 0) > 0 || tx.Use_Coach === 'Yes';
       txManualPriceMode = true;
-      txNapReportManualMode = false;
+      const savedNapBase = (tx.Discounted_Physio_Fee !== undefined && tx.Discounted_Physio_Fee !== '')
+        ? Number(tx.Discounted_Physio_Fee || 0)
+        : Math.max(0, Number(tx.Original_Fee || 900) - Number(tx.Discount || 0));
       const napRepEdit = document.getElementById('tx-nap-report-amount');
-      if (napRepEdit) napRepEdit.value = String(Number(tx.Net_Fee || 0));
+      if (napRepEdit) napRepEdit.value = String(savedNapBase);
+      txNapReportManualMode = true;
       syncTxEddieTimesWithAppt_(tx.Appointment_Date || tx.Date || '', '', '', txHasExercise);
       syncTxFlagButtons();
       recalcTxPreview();
@@ -5216,7 +5263,7 @@
         Patient_Price: patientPrice,
         Payment_Method: document.getElementById('tx-method').value,
         Payment_Splits: getPaymentSplitsFromDom_(patientPrice),
-        Use_NAP: txUseNap ? 'Yes' : 'No',
+        Use_NAP: (txUseNap && (!document.getElementById('tx-sync-nap') || document.getElementById('tx-sync-nap').checked)) ? 'Yes' : 'No',
         Has_Exercise: txHasExercise ? 'Yes' : 'No',
         Use_Coach: txUseCoach ? 'Yes' : 'No',
         Shockwave: txUseSw ? 'S' : '',
@@ -5243,17 +5290,35 @@
           generatePdf: generatePdf
         });
 
-        // 找數後自動同步更新對應 NAP Kartik 日曆事件（以 NAP Kartik 格作準 + S/E）
+        // 找數／編輯單據後自動同步更新對應 NAP Kartik 日曆事件（若無該日 NAP 格則自動建立一個）
         try {
           const apptD = payloadData.Appt_Date || payloadData.Date || '';
-          const apptS = payloadData.Appt_Start_Time || '';
-          const apptE = payloadData.Appt_End_Time || '';
+          const pNorm = cleanBookingCheckPrefix_(patientName).toLowerCase();
+          let matchedMainEv = linkedMainEvId
+            ? ttItems.find(it => it.source === 'main' && it.eventId === linkedMainEvId)
+            : null;
+          if (!matchedMainEv && apptD) {
+            matchedMainEv = ttItems.find(it => {
+              if (it.source !== 'main' || it.date !== apptD) return false;
+              if (patientId && it.patientId === patientId) return true;
+              const mNorm = cleanBookingCheckPrefix_(it.title || '').toLowerCase();
+              return pNorm && (mNorm.includes(pNorm) || pNorm.includes(mNorm));
+            }) || null;
+          }
+          const apptS = payloadData.Appt_Start_Time || (matchedMainEv && matchedMainEv.startTime) || '10:00';
+          const apptE = payloadData.Appt_End_Time || (matchedMainEv && matchedMainEv.endTime) || '11:00';
+          const syncNapChk = document.getElementById('tx-sync-nap');
+          const shouldKeepOrSyncNap = Boolean(txUseNap && (!syncNapChk || syncNapChk.checked));
+          const napRepRaw = document.getElementById('tx-nap-report-amount') ? document.getElementById('tx-nap-report-amount').value : '';
+          const napAmountNum = napRepRaw !== '' ? Math.max(0, Number(napRepRaw || 0)) : Math.max(0, Number(origFee || 0) - Number(discount || 0));
+          const seSuffix = `${txUseSw ? 'S' : ''}${txHasExercise ? 'E' : ''}`;
+          const napTitle = `${napAmountNum}${seSuffix}`;
+
           let targetNapEv = null;
           if (payloadData.NAP_Event_Id) {
             targetNapEv = ttItems.find(it => it.source === 'nap' && it.eventId === payloadData.NAP_Event_Id) || null;
           }
           if (!targetNapEv && apptD) {
-            const pNorm = cleanBookingCheckPrefix_(patientName).toLowerCase();
             targetNapEv = ttItems.find(it => {
               if (it.source !== 'nap' || it.date !== apptD) return false;
               if (apptS && it.startTime === apptS) return true;
@@ -5261,11 +5326,16 @@
               return pNorm && (tNorm.includes(pNorm) || pNorm.includes(tNorm));
             }) || null;
           }
-          if (targetNapEv) {
-            const napRepRaw = document.getElementById('tx-nap-report-amount') ? document.getElementById('tx-nap-report-amount').value : '';
-            const napAmountNum = napRepRaw !== '' ? Math.max(0, Number(napRepRaw || 0)) : Math.max(0, Number(origFee || 0) - Number(discount || 0));
-            const seSuffix = `${txUseSw ? 'S' : ''}${txHasExercise ? 'E' : ''}`;
-            const napTitle = `${napAmountNum}${seSuffix}`;
+          if (!shouldKeepOrSyncNap) {
+            if (targetNapEv) {
+              await apiPost({
+                action: 'delete_timetable_event',
+                source: 'nap',
+                eventId: targetNapEv.eventId,
+                notifyClient: false
+              });
+            }
+          } else if (targetNapEv) {
             await apiPost({
               action: 'update_timetable_event',
               data: {
@@ -5277,9 +5347,27 @@
                 title: napTitle,
                 phone: '',
                 email: '',
-                patientId: '',
+                patientId: patientId,
                 notes: '',
                 location: targetNapEv.location || '',
+                notifyClient: false
+              }
+            });
+          } else if (apptD) {
+            await apiPost({
+              action: 'create_timetable_event',
+              data: {
+                source: 'nap',
+                date: apptD,
+                startTime: apptS,
+                endTime: apptE,
+                title: napTitle,
+                phone: '',
+                email: '',
+                patientId: patientId,
+                notes: '',
+                addToNapKartik: false,
+                addEddieExercise: false,
                 notifyClient: false
               }
             });
