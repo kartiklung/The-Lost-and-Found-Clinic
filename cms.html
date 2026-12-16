@@ -1921,7 +1921,7 @@
 
       // 先從快取即時畫出上次 Timetable，再與 get_bootstrap 並行同步，載入速度加快一倍
       try {
-        const ttCached = sessionStorage.getItem('TLFC_CMS_TT_CACHE_V2');
+        const ttCached = sessionStorage.getItem('TLFC_CMS_TT_CACHE_V3');
         if (ttCached) {
           const parsedTt = JSON.parse(ttCached);
           if (parsedTt && Array.isArray(parsedTt.items)) {
@@ -2956,7 +2956,7 @@
           endDate: range.endStr
         });
         ttItems = res.items || [];
-        try { sessionStorage.setItem('TLFC_CMS_TT_CACHE_V2', JSON.stringify({ items: ttItems })); } catch (e) {}
+        try { sessionStorage.setItem('TLFC_CMS_TT_CACHE_V3', JSON.stringify({ items: ttItems })); } catch (e) {}
         if (res.calendarColors) ttCalendarColors = Object.assign({}, ttCalendarColors, res.calendarColors);
         const warnEl = document.getElementById('tt-warnings');
         if (warnEl) {
@@ -3135,7 +3135,9 @@
           const heightPx = Math.max(22, ((item.visualEnd - item.rawStart) / 60) * TT_ROW_HEIGHT - 2);
           const leftCss = `calc(${(item.col / item.totalCols) * 100}% + 2px)`;
           const widthCss = `calc(${100 / item.totalCols}% - 4px)`;
-          const isFirstFallback = (ev.source === 'main') && (ev.isFirstCase || /First time seeing Kartik[：:]\s*(是|yes|true)/i.test(String(ev.description || '')) || Boolean(String(ev.eventColor || '').trim()));
+          const descStr = String(ev.description || '');
+          const isUnmatchedCmsNew = (ev.source === 'main') && descStr.includes('Created from CMS Timetable') && !ev.patientId && !descStr.includes('Patient_ID:');
+          const isFirstFallback = (ev.source === 'main') && (ev.isFirstCase || /First time seeing Kartik[：:]\s*(是|yes|true)/i.test(descStr) || isUnmatchedCmsNew || Boolean(String(ev.eventColor || '').trim()));
           const bg = isFirstFallback ? mapGCalColorClient_(ev.firstCaseColor || ev.eventColor, '#0891b2') : (ev.calendarColor || ttCalendarColors[ev.source] || '#0284c7');
           const encId = encodeURIComponent(ev.eventId);
           const matchedP = resolvePatientForTimetableItem_(ev);
