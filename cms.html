@@ -6136,14 +6136,14 @@
       document.getElementById('pf-injury-section').classList.toggle('hidden', !isTd);
       document.getElementById('pf-injury').required = isTd;
 
-      // 視像醫生預約表格（新客及舊客通用）只保留指定 13 項欄位，隱藏非醫生所需欄位
+      // 視像醫生新症表格（?form=teledoc）連同新症個人及安全資料一併顯示，方便新症一次填齊
       ['pf-title-wrap', 'pf-contact-row', 'pf-address-wrap', 'pf-ec-row', 'pf-pref-ref-row', 'pf-safety-row'].forEach(id => {
         const el = document.getElementById(id);
-        if (el) el.classList.toggle('hidden', isTd);
+        if (el) el.classList.remove('hidden');
       });
       ['pf-title-sel', 'pf-phone', 'pf-email', 'pf-ec-phone', 'pf-ec-rel', 'pf-pace', 'pf-metal'].forEach(id => {
         const el = document.getElementById(id);
-        if (el) el.required = !isTd;
+        if (el) el.required = true;
       });
       const healthHeading = document.getElementById('pf-health-heading');
       if (healthHeading) {
@@ -6501,7 +6501,7 @@
         document.getElementById('pf-hkid-p1').focus();
         return;
       }
-      if (!isTd && (!paceVal || !metalVal)) {
+      if (!paceVal || !metalVal) {
         errEl.textContent = '請選擇體內有否心臟起搏器及金屬植入物（必填）。';
         errEl.classList.remove('hidden');
         return;
