@@ -1105,7 +1105,7 @@
 
   <!-- ================= Timetable 預約新增 / 編輯彈窗 ================= -->
   <div id="modal-tt-event" class="fixed inset-0 bg-slate-900/50 hidden items-center justify-center p-2.5 sm:p-4 z-50">
-    <div class="bg-white rounded-2xl max-w-4xl w-full p-4 sm:p-5 max-h-[96vh] overflow-y-auto space-y-3 border border-sky-100 shadow-2xl">
+    <div class="bg-white rounded-2xl max-w-xl w-full p-4 sm:p-5 max-h-[96vh] overflow-y-auto space-y-3 border border-sky-100 shadow-2xl">
       <div class="flex items-center justify-between border-b border-slate-100 pb-2">
         <h3 id="tt-modal-title" class="text-base sm:text-lg font-bold brand-text">新增預約</h3>
         <button onclick="closeTimetableModal()" class="text-slate-400 hover:text-slate-700 text-xl leading-none cursor-pointer">&times;</button>
@@ -1118,8 +1118,8 @@
 
         <select id="tt-ev-source" class="hidden"><option value="main" selected>Main Booking</option></select>
         <input type="hidden" id="tt-patient-search" />
-        <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-start">
-          <div class="md:col-span-7 space-y-2.5">
+        <div class="space-y-3">
+          <div class="space-y-2.5">
             <div>
               <div class="flex items-center justify-between mb-0.5">
                 <label class="block text-[11px] font-semibold text-slate-600">病人／搜尋現有病人（名稱／電話／編號） *</label>
@@ -1159,7 +1159,7 @@
             </div>
           </div>
 
-          <div class="md:col-span-5 space-y-2.5">
+          <div class="space-y-2.5">
             <div id="tt-eddie-linked-badge" class="hidden bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-1.5 text-xs font-bold text-emerald-800"></div>
             <div id="tt-eddie-option-box" class="bg-emerald-50/70 border border-emerald-200 rounded-xl px-3 py-2.5 space-y-2">
               <label class="flex items-center gap-2 text-xs font-bold text-emerald-900 cursor-pointer">
@@ -1201,6 +1201,10 @@
                   <span>通知 Client</span>
                 </label>
               </div>
+              <button type="button" id="tt-btn-confirm-email" onclick="sendConfirmationEmailFromModal()"
+                class="hidden inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-xs font-bold cursor-pointer transition">
+                ✉️ Confirmation Email
+              </button>
             </div>
             <div id="tt-notify-auto-note" class="hidden"></div>
 
@@ -3604,6 +3608,8 @@
       document.getElementById('tt-btn-attendance').classList.add('hidden');
       document.getElementById('tt-btn-add-note').classList.add('hidden');
       document.getElementById('tt-btn-arrive-pay').classList.add('hidden');
+      const ceBtnCreate = document.getElementById('tt-btn-confirm-email');
+      if (ceBtnCreate) ceBtnCreate.classList.add('hidden');
 
       document.getElementById('modal-tt-event').classList.remove('hidden');
       document.getElementById('modal-tt-event').classList.add('flex');
@@ -3713,6 +3719,10 @@
       }
       if (item.source === 'main') {
         refreshTimetableBookingActionBadges_(item, isPaidEvent);
+        updateConfirmEmailButton_(item);
+      } else {
+        const ceBtnHide = document.getElementById('tt-btn-confirm-email');
+        if (ceBtnHide) ceBtnHide.classList.add('hidden');
       }
       if (paidBox) {
         if (isPaidEvent) {
@@ -3761,8 +3771,10 @@
           matchedTx = list[0];
         }
         if (!matchedTx) {
-          txIdEl.textContent = '已標記 ✅';
-          detEl.textContent = '此預約已標記為已到診／入帳，但於當日未找到對應單據（可能已更改單據日期或於其他分頁入帳）。';
+          const paidBoxEl = document.getElementById('tt-paid-summary-box');
+          if (paidBoxEl) paidBoxEl.classList.add('hidden');
+          const payBtnEl = document.getElementById('tt-btn-arrive-pay');
+          if (payBtnEl) payBtnEl.textContent = '💳 Arrive + 付款';
           actEl.classList.add('hidden');
           return;
         }
@@ -7648,14 +7660,29 @@
       if (!box) return;
       const rowsHtml = stockingItems.map((it, idx) => `
         <tr class="hover:bg-sky-50/40">
-          <td class="py-2.5 px-3 font-bold brand-text text-xs">${escapeHtml(it.name)}</td>
-          <td class="py-2.5 px-3 text-center text-xs font-bold">${Number(it.stockQty || 0)}</td>
-          <td class="py-2.5 px-3 text-right text-xs text-slate-600">$${Number(it.unitCost || 0)}</td>
-          <td class="py-2.5 px-3 text-xs text-slate-500">${escapeHtml(it.lastAction || '-')}</td>
-          <td class="py-2.5 px-3 text-right space-x-1.5 whitespace-nowrap">
-            <button type="button" onclick="directDeductStockPrompt(${idx}, '贈送')" class="px-2.5 py-1 bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 rounded-lg text-[11px] font-bold cursor-pointer">🎁 扣存（贈送）</button>
-            <button type="button" onclick="directDeductStockPrompt(${idx}, '自用')" class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 rounded-lg text-[11px] font-bold cursor-pointer">🙋 扣存（自用）</button>
-            <button type="button" onclick="editStockItemPrompt(${idx})" class="px-2.5 py-1 bg-sky-50 hover:bg-sky-100 text-[#0d6c87] border border-sky-200 rounded-lg text-[11px] font-bold cursor-pointer">✏️ 存貨/成本</button>
+          <td class="py-2.5 px-3 font-bold brand-text text-xs whitespace-nowrap">${escapeHtml(it.name)}</td>
+          <td class="py-2.5 px-3 text-center">
+            <input id="stk-qty-${idx}" type="number" min="0" value="${Number(it.stockQty || 0)}"
+              class="w-16 px-2 py-1 border border-slate-300 rounded-lg text-center text-xs font-bold" />
+          </td>
+          <td class="py-2.5 px-3 text-right">
+            <input id="stk-cost-${idx}" type="number" min="0" step="0.5" value="${Number(it.unitCost || 0)}"
+              class="w-20 px-2 py-1 border border-slate-300 rounded-lg text-right text-xs" />
+          </td>
+          <td class="py-2.5 px-3 text-xs text-slate-500 whitespace-nowrap">${escapeHtml(it.lastAction || '-')}</td>
+          <td class="py-2.5 px-3 text-right whitespace-nowrap">
+            <div class="inline-flex items-center gap-1.5">
+              <button type="button" onclick="saveStockInline(${idx})"
+                class="px-2.5 py-1 bg-[#0d6c87] hover:bg-[#09546a] text-white rounded-lg text-[11px] font-bold cursor-pointer">
+                💾 儲存
+              </button>
+              <input id="stk-self-${idx}" type="number" min="1" value="1"
+                class="w-12 px-1.5 py-1 border border-slate-300 rounded-lg text-center text-xs" title="自用數量" />
+              <button type="button" onclick="deductSelfUseInline(${idx})"
+                class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 rounded-lg text-[11px] font-bold cursor-pointer">
+                🙋 扣存（自用）
+              </button>
+            </div>
           </td>
         </tr>
       `).join('');
@@ -7664,8 +7691,8 @@
         <div class="brand-card rounded-2xl p-5 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h3 class="font-bold brand-text text-base">📦 Tape &amp; 產品 Stocking（存貨、成本及直接扣存）</h3>
-              <p class="text-xs text-slate-500">顯示現有存貨與成本；贈送或自用可直接扣存貨，唔會計入賣出單據。</p>
+              <h3 class="font-bold brand-text text-base">📦 Tape &amp; 產品 Stocking（直接輸入存貨／成本／自用扣存）</h3>
+              <p class="text-xs text-slate-500">賣出 Extra Tape 會自動扣存貨；可直接修改數量與成本後按「儲存」，或輸入自用數量按「扣存（自用）」。</p>
             </div>
             <button type="button" onclick="addNewStockItemPrompt()" class="px-3.5 py-1.5 bg-[#0d6c87] hover:bg-[#09546a] text-white rounded-xl text-xs font-bold cursor-pointer">+ 新增存貨項目</button>
           </div>
@@ -7677,7 +7704,7 @@
                   <th class="py-2.5 px-3 text-center">現有存貨</th>
                   <th class="py-2.5 px-3 text-right">成本 ($)</th>
                   <th class="py-2.5 px-3">最近紀錄</th>
-                  <th class="py-2.5 px-3 text-right">操作</th>
+                  <th class="py-2.5 px-3 text-right">直接修改 / 自用扣存</th>
                 </tr>
               </thead>
               <tbody class="divide-y divide-slate-100">${rowsHtml || '<tr><td colspan="5" class="py-4 text-center text-slate-400">載入中...</td></tr>'}</tbody>
@@ -7687,16 +7714,17 @@
       `;
     }
 
-    async function directDeductStockPrompt(idx, reason) {
+    async function saveStockInline(idx) {
       const it = stockingItems[idx];
       if (!it) return;
-      const qtyStr = prompt(`直接扣減「${it.name}」（現有 ${it.stockQty}）作【${reason}】，輸入扣減數量：`, '1');
-      if (qtyStr === null) return;
-      const qty = Math.max(1, Number(qtyStr || 1));
-      setLoading(true, `正在扣減 ${it.name}（${reason}）...`);
+      const qtyEl = document.getElementById('stk-qty-' + idx);
+      const costEl = document.getElementById('stk-cost-' + idx);
+      const nextQty = Math.max(0, Number((qtyEl && qtyEl.value) || 0));
+      const nextCost = Math.max(0, Number((costEl && costEl.value) || 0));
+      setLoading(true, '正在儲存存貨及成本...');
       try {
-        const res = await apiPost({ action: 'adjust_stocking', data: { name: it.name, delta: -qty, reason: reason } });
-        showToast(res.message || '已扣減存貨');
+        await apiPost({ action: 'save_stocking_item', data: { name: it.name, stockQty: nextQty, unitCost: nextCost } });
+        showToast(`已更新 ${it.name}（存貨 ${nextQty}｜成本 $${nextCost}）`);
         await loadStockingItems_();
       } catch (err) {
         showToast(err.message);
@@ -7705,18 +7733,68 @@
       }
     }
 
-    async function editStockItemPrompt(idx) {
+    async function deductSelfUseInline(idx) {
       const it = stockingItems[idx];
       if (!it) return;
-      const nextQtyStr = prompt(`修改「${it.name}」現有存貨數量：`, String(it.stockQty));
-      if (nextQtyStr === null) return;
-      const nextCostStr = prompt(`修改「${it.name}」單位成本 ($)：`, String(it.unitCost));
-      if (nextCostStr === null) return;
-      setLoading(true, '正在更新存貨及成本...');
+      const selfEl = document.getElementById('stk-self-' + idx);
+      const qty = Math.max(1, Number((selfEl && selfEl.value) || 1));
+      setLoading(true, `正在扣減 ${it.name}（自用 x${qty}）...`);
       try {
-        await apiPost({ action: 'save_stocking_item', data: { name: it.name, stockQty: Number(nextQtyStr || 0), unitCost: Number(nextCostStr || 0) } });
-        showToast('已更新存貨及成本');
+        const res = await apiPost({ action: 'adjust_stocking', data: { name: it.name, delta: -qty, reason: '自用' } });
+        showToast(res.message || '已扣減自用存貨');
         await loadStockingItems_();
+      } catch (err) {
+        showToast(err.message);
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    function updateConfirmEmailButton_(item) {
+      const btn = document.getElementById('tt-btn-confirm-email');
+      if (!btn || !item) return;
+      const desc = String(item.description || '');
+      const sent = Boolean(item.confirmEmailSent || /Confirm_Email_Sent:\s*YES|Phone_Confirm_Sent:\s*1|Phone_Match_Email_Sent:\s*YES/i.test(desc));
+      btn.classList.remove('hidden');
+      if (sent) {
+        btn.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-emerald-300 bg-emerald-50 text-emerald-800 text-xs font-bold cursor-pointer transition';
+        btn.textContent = '✅ 已 Send Confirmation';
+        btn.dataset.sent = '1';
+      } else {
+        btn.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-sky-400 bg-sky-50 hover:bg-sky-100 text-[#163a70] text-xs font-bold cursor-pointer transition';
+        btn.textContent = '✉️ 未 Send · 按此補寄';
+        btn.dataset.sent = '0';
+      }
+    }
+
+    async function sendConfirmationEmailFromModal() {
+      const evId = document.getElementById('tt-ev-id').value.trim();
+      if (!evId) return;
+      const btn = document.getElementById('tt-btn-confirm-email');
+      const alreadySent = btn && btn.dataset.sent === '1';
+      if (alreadySent && !confirm('此預約之前已發送過 Confirmation Email，確定要再寄一次嗎？')) return;
+      setLoading(true, '正在發送 Confirmation Email...');
+      try {
+        const res = await apiPost({
+          action: 'send_confirmation_email',
+          data: {
+            eventId: evId,
+            date: document.getElementById('tt-ev-date').value,
+            startTime: document.getElementById('tt-ev-start').value,
+            endTime: document.getElementById('tt-ev-end').value,
+            title: document.getElementById('tt-ev-title').value.trim(),
+            phone: document.getElementById('tt-ev-phone').value.trim(),
+            email: document.getElementById('tt-ev-email').value.trim(),
+            patientId: selectedTtPatient ? selectedTtPatient.Patient_ID : '',
+            notes: document.getElementById('tt-ev-notes').value.trim()
+          }
+        });
+        showToast(res.message || '已發送 Confirmation Email');
+        const target = ttItems.find(it => it.source === 'main' && it.eventId === evId);
+        if (target) {
+          target.confirmEmailSent = true;
+          updateConfirmEmailButton_(target);
+        }
       } catch (err) {
         showToast(err.message);
       } finally {
