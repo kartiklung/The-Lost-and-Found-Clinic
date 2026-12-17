@@ -7758,11 +7758,11 @@
       btn.classList.remove('hidden');
       if (sent) {
         btn.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-emerald-300 bg-emerald-50 text-emerald-800 text-xs font-bold cursor-pointer transition';
-        btn.textContent = '✅ 已 Send Confirmation';
+        btn.textContent = '✅ 已 Send · 再 Resend';
         btn.dataset.sent = '1';
       } else {
         btn.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-sky-400 bg-sky-50 hover:bg-sky-100 text-[#163a70] text-xs font-bold cursor-pointer transition';
-        btn.textContent = '✉️ 未 Send · 按此補寄';
+        btn.textContent = '✉️ Resend Confirmation Email';
         btn.dataset.sent = '0';
       }
     }
