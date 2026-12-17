@@ -7468,6 +7468,10 @@
       document.getElementById('tt-ev-phone').value = p.Phone_WhatsApp || '';
       updateTtWhatsappLink_();
       document.getElementById('tt-ev-email').value = p.Email || '';
+      const notesEl = document.getElementById('tt-ev-notes');
+      if (notesEl && notesEl.value) {
+        notesEl.value = notesEl.value.replace(/^Email:\s*.*$/gim, '').replace(/\n{2,}/g, '\n').trim();
+      }
       document.getElementById('tt-patient-dropdown').classList.add('hidden');
       syncTtPatientLink_();
     }
