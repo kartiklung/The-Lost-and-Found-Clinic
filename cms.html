@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>悠也治療中心 The Lost and Found Clinic — CMS</title>
+  <title>CMS｜悠也治療中心</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     :root {
@@ -3345,21 +3345,6 @@
       }
     }
 
-    function updateTtWhatsappLink_() {
-      const linkEl = document.getElementById('tt-whatsapp-link');
-      const phoneInp = document.getElementById('tt-ev-phone');
-      if (!linkEl || !phoneInp) return;
-      let digits = String(phoneInp.value || '').replace(/\D/g, '');
-      if (digits.length === 8) digits = '852' + digits;
-      if (digits.length >= 8) {
-        linkEl.href = `https://wa.me/${digits}`;
-        linkEl.classList.remove('hidden');
-      } else {
-        linkEl.href = '#';
-        linkEl.classList.add('hidden');
-      }
-    }
-
     function syncTtPatientLink_() {
       const linkBtn = document.getElementById('tt-patient-file-link');
       if (!linkBtn) return;
@@ -3385,57 +3370,8 @@
       updateTtWhatsappLink_();
     }
 
-    function applyTtPatientSelection(p) {
-      if (!p) return;
-      selectedTtPatient = p;
-      const dispName = formatPatientDisplayName(p);
-      const calTitle = (p.Preferred_Name || '').trim() || dispName;
-      document.getElementById('tt-ev-title').value = calTitle;
-      document.getElementById('tt-ev-phone').value = p.Phone_WhatsApp || '';
-      updateTtWhatsappLink_();
-      document.getElementById('tt-ev-email').value = p.Email || '';
-      document.getElementById('tt-patient-search').value = `${dispName} (${p.Patient_ID})`;
-      document.getElementById('tt-patient-dropdown').classList.add('hidden');
-      syncTtPatientLink_();
-    }
-
     function handleTtPatientSearchInput() {
       renderTtPatientDropdown();
-    }
-
-    function renderTtPatientDropdown() {
-      const inp = document.getElementById('tt-patient-search');
-      const dd = document.getElementById('tt-patient-dropdown');
-      if (!inp || !dd) return;
-      const q = inp.value.trim().toLowerCase();
-      const qClean = q.replace(/[\(\)\-\s]/g, '');
-      const matches = currentPatients.filter(p => {
-        if (!q) return true;
-        const hkidMasked = String(p.HKID_Masked || '').toLowerCase();
-        const hkidClean = hkidMasked.replace(/[\*\(\)\-\s]/g, '');
-        const hay = [
-          p.Patient_ID, p.English_Name, p.Chinese_Name, p.Preferred_Name,
-          p.Phone_WhatsApp, p.Email, hkidMasked
-        ].join(' ').toLowerCase();
-        return hay.includes(q) || (qClean && hkidClean.includes(qClean));
-      }).slice(0, 10);
-      if (!matches.length) {
-        dd.innerHTML = `<div class="px-3.5 py-2.5 text-xs text-slate-400">找不到符合「${escapeHtml(q)}」嘅病人（仍可直接輸入新名稱／電話）</div>`;
-        dd.classList.remove('hidden');
-        return;
-      }
-      dd.innerHTML = matches.map(p => {
-        const disp = formatPatientDisplayName(p);
-        const pref = p.Preferred_Name ? ` · 慣稱：${escapeHtml(p.Preferred_Name)}` : '';
-        return `
-          <div onclick="selectTtPatientById('${escapeHtml(p.Patient_ID)}')"
-            class="px-3.5 py-2 hover:bg-sky-50 cursor-pointer border-b border-slate-50 last:border-b-0">
-            <div class="text-xs font-bold brand-text">${escapeHtml(disp)} <span class="font-normal text-slate-400">${escapeHtml(p.Patient_ID)}</span></div>
-            <div class="text-[11px] text-slate-500">${escapeHtml(p.Phone_WhatsApp || '')}${pref}${p.HKID_Masked ? ` · ${escapeHtml(p.HKID_Masked)}` : ''}</div>
-          </div>
-        `;
-      }).join('');
-      dd.classList.remove('hidden');
     }
 
     function selectTtPatientById(patientId) {
@@ -4557,8 +4493,6 @@
     }
 
     function syncTxFlagButtons() {
-      const napBtn = document.getElementById('btn-toggle-nap');
-      if (napBtn) napBtn.classList.toggle('active', txUseNap);
       document.getElementById('btn-toggle-ex').classList.toggle('active', txHasExercise);
       document.getElementById('btn-toggle-sw').classList.toggle('active', txUseSw);
       document.getElementById('btn-toggle-coach').classList.toggle('active', txUseCoach);
@@ -4889,20 +4823,6 @@
         `;
       }).join('');
       dd.classList.remove('hidden');
-    }
-
-    function selectTxPatientById(patientId) {
-      const p = currentPatients.find(item => item.Patient_ID === patientId);
-      if (p) {
-        setTxSelectedPatient(p);
-        if (document.getElementById('tx-mode').value === 'create') {
-          const latestDx = (p.Medical_Notes || p.Injury_Location || '').trim();
-          document.getElementById('tx-dx').value = latestDx;
-          const curDate = document.getElementById('tx-appt-date').value || document.getElementById('tx-date').value;
-          syncTxEddieTimesWithAppt_(curDate, document.getElementById('tx-appt-start').value, document.getElementById('tx-appt-end').value, txHasExercise, p.Patient_ID, formatPatientDisplayName(p));
-        }
-        document.getElementById('tx-patient-dropdown').classList.add('hidden');
-      }
     }
 
     function openTxModalForCurrentPatient() {
@@ -6510,6 +6430,7 @@
       document.getElementById('pf-mode').value = isTd ? (token ? 'existing_prefill' : 'new_combined') : 'intake';
       document.getElementById('pf-draft-id').value = 'DRF-' + Date.now().toString(36);
       document.getElementById('pf-title').textContent = isTd ? '視像醫生預約表格' : '新朋友問卷';
+      document.title = isTd ? '視像醫生預約表格｜悠也治療中心' : '新朋友問卷｜悠也治療中心';
 
       // 視像醫生表格隱藏診所 Logo；兩份表格均隱藏診所地址副標題
       const pfLogo = document.getElementById('pf-logo');
@@ -7258,8 +7179,8 @@
 
       box.innerHTML = list.map((t, idx) => {
         const safeKey = escapeHtml(t.Template_Key);
-        const subjId = `tpl-subj-${idx}`;
-        const bodyId = `tpl-body-${idx}`;
+        const subjId = `tpl-subj-${safeKey}-${idx}`;
+        const bodyId = `tpl-body-${safeKey}-${idx}`;
         const showSubject = !(category === 'SOAP' && t.Template_Key === 'soap_subjective');
         return `
           <div class="bg-white border border-slate-200 rounded-2xl p-5 space-y-3 shadow-2xs">
@@ -7596,6 +7517,10 @@
           <td class="py-2.5 px-3 text-xs text-slate-500 whitespace-nowrap">${escapeHtml(it.lastAction || '-')}</td>
           <td class="py-2.5 px-3 text-right whitespace-nowrap">
             <div class="inline-flex items-center gap-1.5">
+              <button type="button" onclick="addPurchaseStockInline(${idx})"
+                class="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-[11px] font-bold cursor-pointer">
+                ＋ 入貨
+              </button>
               <button type="button" onclick="saveStockInline(${idx})"
                 class="px-2.5 py-1 bg-[#0d6c87] hover:bg-[#09546a] text-white rounded-lg text-[11px] font-bold cursor-pointer">
                 💾 儲存
@@ -7636,6 +7561,37 @@
           </div>
         </div>
       `;
+    }
+
+    async function addPurchaseStockInline(idx) {
+      const it = stockingItems[idx];
+      if (!it) return;
+      const qtyRaw = prompt(`【入貨登記】${it.name}\n請輸入今次入貨數量：`, '10');
+      if (qtyRaw === null) return;
+      const qty = Math.max(0, Number(qtyRaw || 0));
+      if (!qty) {
+        showToast('入貨數量必須大於 0');
+        return;
+      }
+      const costRaw = prompt(`【入貨登記】${it.name} (+${qty})\n今次總共用咗幾多錢 ($HKD)？`, String(Math.round(qty * Number(it.unitCost || 0))));
+      if (costRaw === null) return;
+      const totalCost = Math.max(0, Number(costRaw || 0));
+      const noteRaw = prompt(`【入貨登記】${it.name}\n備註／供應商（可留空）：`, '') || '';
+      const reason = noteRaw.trim() ? `入貨（${noteRaw.trim()}）` : '入貨';
+
+      setLoading(true, `正在登記 ${it.name} 入貨 (+${qty})...`);
+      try {
+        const res = await apiPost({
+          action: 'adjust_stocking',
+          data: { name: it.name, delta: qty, totalCost: totalCost, reason: reason }
+        });
+        showToast(res.message || `已入貨 ${it.name} (+${qty})`);
+        await Promise.all([loadStockingItems_(), loadStockingLogs_()]);
+      } catch (err) {
+        showToast(err.message);
+      } finally {
+        setLoading(false);
+      }
     }
 
     async function saveStockInline(idx) {
