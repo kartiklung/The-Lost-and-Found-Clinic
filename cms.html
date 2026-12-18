@@ -4,6 +4,21 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>CMS｜悠也治療中心</title>
+  <link rel="icon" type="image/jpeg" href="https://kartiklung.github.io/The-Lost-and-Found-Clinic/small%20logo.jpeg" />
+  <link rel="shortcut icon" type="image/jpeg" href="https://kartiklung.github.io/The-Lost-and-Found-Clinic/small%20logo.jpeg" />
+  <link rel="apple-touch-icon" href="https://kartiklung.github.io/The-Lost-and-Found-Clinic/small%20logo.jpeg" />
+  <meta id="meta-og-type" property="og:type" content="website" />
+  <meta id="meta-og-site" property="og:site_name" content="悠也治療中心 The Lost and Found Clinic" />
+  <meta id="meta-og-title" property="og:title" content="CMS｜悠也治療中心" />
+  <meta id="meta-og-desc" property="og:description" content="悠也治療中心 The Lost and Found Clinic 診所管理系統" />
+  <meta id="meta-og-url" property="og:url" content="https://kartiklung.github.io/The-Lost-and-Found-Clinic/cms.html" />
+  <meta id="meta-og-image" property="og:image" content="https://kartiklung.github.io/The-Lost-and-Found-Clinic/%E9%A0%90%E8%A6%BDLogo.jpeg" />
+  <meta id="meta-og-image-sec" property="og:image:secure_url" content="https://kartiklung.github.io/The-Lost-and-Found-Clinic/%E9%A0%90%E8%A6%BDLogo.jpeg" />
+  <meta id="meta-og-image-type" property="og:image:type" content="image/jpeg" />
+  <meta id="meta-tw-card" name="twitter:card" content="summary_large_image" />
+  <meta id="meta-tw-title" name="twitter:title" content="CMS｜悠也治療中心" />
+  <meta id="meta-tw-desc" name="twitter:description" content="悠也治療中心 The Lost and Found Clinic 診所管理系統" />
+  <meta id="meta-tw-image" name="twitter:image" content="https://kartiklung.github.io/The-Lost-and-Found-Clinic/%E9%A0%90%E8%A6%BDLogo.jpeg" />
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     :root {
@@ -6430,7 +6445,17 @@
       document.getElementById('pf-mode').value = isTd ? (token ? 'existing_prefill' : 'new_combined') : 'intake';
       document.getElementById('pf-draft-id').value = 'DRF-' + Date.now().toString(36);
       document.getElementById('pf-title').textContent = isTd ? '視像醫生預約表格' : '新朋友問卷';
-      document.title = isTd ? '視像醫生預約表格｜悠也治療中心' : '新朋友問卷｜悠也治療中心';
+      const pageTitle = isTd ? '視像醫生預約表格｜悠也治療中心' : '新朋友問卷｜悠也治療中心';
+      const pageDesc = isTd
+        ? '悠也治療中心 The Lost and Found Clinic 視像醫生預約表格（痛症復康｜頌缽治療｜筋膜放鬆）'
+        : '悠也治療中心 The Lost and Found Clinic 新朋友問卷（痛症復康｜頌缽治療｜筋膜放鬆）';
+      document.title = pageTitle;
+      const setMeta = (id, val) => { const el = document.getElementById(id); if (el) el.setAttribute('content', val); };
+      setMeta('meta-og-title', pageTitle);
+      setMeta('meta-og-desc', pageDesc);
+      setMeta('meta-og-url', window.location.href);
+      setMeta('meta-tw-title', pageTitle);
+      setMeta('meta-tw-desc', pageDesc);
 
       // 視像醫生表格隱藏診所 Logo；兩份表格均隱藏診所地址副標題
       const pfLogo = document.getElementById('pf-logo');
