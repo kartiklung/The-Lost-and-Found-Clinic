@@ -3273,33 +3273,41 @@
       const newEndTotal = nsh * 60 + nsm + durationMins;
       const newEndHm = `${String(Math.floor(newEndTotal / 60)).padStart(2, '0')}:${String(newEndTotal % 60).padStart(2, '0')}`;
       if (item.date === targetDate && item.startTime === targetStartHm) return;
+
+      // 樂觀更新：先即時搬格，背景靜默同步
+      const prevDate = item.date, prevStart = item.startTime, prevEnd = item.endTime;
+      item.date = targetDate;
+      item.startTime = targetStartHm;
+      item.endTime = newEndHm;
+      renderTimetableGrid_();
+      showToast(`已改期至 ${targetDate} ${targetStartHm}–${newEndHm}（背景同步中）`);
+
       const cleanNotes = String(item.description || '').replace(/\n?\[CMS_META\][\s\S]*$/g, '').trim();
-      setLoading(true, '正在更新預約時間...');
-      try {
-        await apiPost({
-          action: 'update_timetable_event',
-          data: {
-            source: item.source,
-            eventId: item.eventId,
-            date: targetDate,
-            startTime: targetStartHm,
-            endTime: newEndHm,
-            title: item.title,
-            phone: item.phone || '',
-            email: item.email || '',
-            patientId: item.patientId || '',
-            notes: cleanNotes,
-            location: item.location || '',
-            notifyClient: false
-          }
-        });
-        showToast(`已改期至 ${targetDate} ${targetStartHm}–${newEndHm}`);
-        await loadTimetable();
-      } catch (err) {
-        showToast(err.message);
-      } finally {
-        setLoading(false);
-      }
+      apiPost({
+        action: 'update_timetable_event',
+        data: {
+          source: item.source,
+          eventId: item.eventId,
+          date: targetDate,
+          startTime: targetStartHm,
+          endTime: newEndHm,
+          title: item.title,
+          phone: item.phone || '',
+          email: item.email || '',
+          patientId: item.patientId || '',
+          notes: cleanNotes,
+          location: item.location || '',
+          notifyClient: false
+        }
+      }).then(() => {
+        try { sessionStorage.setItem('TLFC_CMS_TT_CACHE_V3', JSON.stringify({ items: ttItems })); } catch (err) {}
+      }).catch(err => {
+        item.date = prevDate;
+        item.startTime = prevStart;
+        item.endTime = prevEnd;
+        renderTimetableGrid_();
+        showToast('同步失敗已還原：' + err.message);
+      });
     }
 
     function addMinutesToHm_(hm, minsToAdd) {
@@ -3846,25 +3854,29 @@
       const evId = document.getElementById('tt-ev-id').value.trim();
       const source = document.getElementById('tt-ev-orig-source').value || document.getElementById('tt-ev-source').value;
       const title = document.getElementById('tt-ev-title').value.trim();
-      const notifyClient = false;
       if (!evId) return;
       if (!confirm(`確定要刪除預約「${title}」嗎？（如該預約已開單／入帳，對應單據及收據亦會一併刪除）`)) return;
-      setLoading(true, '正在刪除預約...');
-      try {
-        const res = await apiPost({
-          action: 'delete_timetable_event',
-          source: source,
-          eventId: evId,
-          notifyClient: notifyClient
-        });
-        closeTimetableModal();
-        showToast(res.message || '已刪除預約');
-        await loadTimetable();
-      } catch (err) {
-        showToast(err.message);
-      } finally {
-        setLoading(false);
-      }
+
+      // 樂觀更新：先即時喺畫面移除並關彈窗
+      const backupItems = ttItems.slice();
+      ttItems = ttItems.filter(it => !(it.source === source && it.eventId === evId));
+      closeTimetableModal();
+      renderTimetableGrid_();
+      showToast('已刪除預約（背景同步中）');
+
+      apiPost({
+        action: 'delete_timetable_event',
+        source: source,
+        eventId: evId,
+        notifyClient: false
+      }).then(res => {
+        showToast(res.message || '已同步刪除');
+        try { sessionStorage.setItem('TLFC_CMS_TT_CACHE_V3', JSON.stringify({ items: ttItems })); } catch (err) {}
+      }).catch(err => {
+        ttItems = backupItems;
+        renderTimetableGrid_();
+        showToast('刪除失敗已還原：' + err.message);
+      });
     }
 
     function resolvePatientForTimetableItem_(item) {
@@ -4523,8 +4535,6 @@
       recalcTxPreview();
     }
 
-
-
     function onPatientPriceManualChange() {
       txManualPriceMode = true;
       recalcTxPreview();
@@ -4931,26 +4941,31 @@
       }
       const title = cleanBookingCheckPrefix_(item.title || '');
       if (!confirm(`確定要刪除預約「${title}」嗎？（如該預約已開單／入帳，對應單據及收據亦會一併刪除）`)) return;
-      setLoading(true, '正在刪除預約...');
-      try {
-        const res = await apiPost({
-          action: 'delete_timetable_event',
-          source: item.source,
-          eventId: item.eventId,
-          notifyClient: false
-        });
-        _contextTtItem = null;
-        window.__TLFC_CTX_ITEM__ = null;
-        showToast(res.message || '已刪除預約');
-        await loadTimetable();
+
+      // 樂觀更新：先即時喺畫面移除
+      const backupItems = ttItems.slice();
+      ttItems = ttItems.filter(it => !(it.source === item.source && it.eventId === item.eventId));
+      _contextTtItem = null;
+      window.__TLFC_CTX_ITEM__ = null;
+      renderTimetableGrid_();
+      showToast('已刪除預約（背景同步中）');
+
+      apiPost({
+        action: 'delete_timetable_event',
+        source: item.source,
+        eventId: item.eventId,
+        notifyClient: false
+      }).then(res => {
+        showToast(res.message || '已同步刪除');
+        try { sessionStorage.setItem('TLFC_CMS_TT_CACHE_V3', JSON.stringify({ items: ttItems })); } catch (err) {}
         if (!document.getElementById('rep-view-schedule').classList.contains('hidden')) {
           loadMonthlyScheduleReport();
         }
-      } catch (err) {
-        showToast('刪除失敗：' + err.message);
-      } finally {
-        setLoading(false);
-      }
+      }).catch(err => {
+        ttItems = backupItems;
+        renderTimetableGrid_();
+        showToast('刪除失敗已還原：' + err.message);
+      });
     }
 
     function onTtEventContextMenu(e, source, encId) {
@@ -5431,8 +5446,6 @@
           data: payloadData,
           generatePdf: generatePdf
         });
-
-
 
         // 同步運動時間至 Eddie Exercise 日曆
         try {
@@ -7484,7 +7497,7 @@
       _resizingExistingEv = null;
       if (info.nextEndMins === info.origEndMins) return;
       const newEndHm = minsToHm_(info.nextEndMins);
-      const cleanNotes = String(info.item.description || '').replace(/\n?[CMS_META][\s\S]*$/g, '').trim();
+      const cleanNotes = String(info.item.description || '').replace(/\n?\[CMS_META\][\s\S]*$/g, '').trim();
       setLoading(true, `更新時長至 ${info.item.startTime}–${newEndHm}...`);
       try {
         await apiPost({
